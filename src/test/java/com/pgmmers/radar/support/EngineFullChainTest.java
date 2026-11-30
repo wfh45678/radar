@@ -290,16 +290,18 @@ class EngineFullChainTest extends AbstractIntegrationTest {
         assertTrue(strategies.containsKey("transaction_scorecard"), "评分卡策略未产出决策: " + strategies);
         assertTrue(strategies.containsKey("transaction_tree"), "决策树策略未产出决策: " + strategies);
 
-        // 评分卡：特征分箱明细（feature_*）；首笔事件（频次=1、金额=500）总分 480 → pass
+        // 评分卡：特征分箱明细；首笔事件（频次=1、金额=500）总分 480 → pass。
+        // 契约（五执行器一致）：HitObject.key=DEFINITION 实体标识裸名，hits2 map 键才带 feature_ 前缀
         assertEquals("pass", strategies.getJSONObject("transaction_scorecard").getString("risk"),
                 "评分卡决策与预期不符: " + strategies);
         JSONArray scorecardHits = upload.getJSONObject("hitsDetail").getJSONArray("transaction_scorecard");
         assertNotNull(scorecardHits, "评分卡命中明细缺失");
-        assertTrue(scorecardHits.stream().map(h -> ((JSONObject) h).getString("key"))
-                        .allMatch(k -> k.startsWith("feature_")),
-                "评分卡明细 key 应为特征标识: " + scorecardHits);
+        String scorecardKeys = scorecardHits.stream().map(h -> ((JSONObject) h).getString("key"))
+                .sorted().reduce((a, b) -> a + "," + b).orElse("");
+        assertEquals("f_ip_amt,f_ip_qty,f_order_amt", scorecardKeys,
+                "评分卡明细 key 应为模板特征名: " + scorecardHits);
 
-        // 决策树：路径明细（node_*）；白名单为空必走 N 分支，后续分支依赖 IP 插件可用性，容忍 pass/reject
+        // 决策树：路径明细（key=裸 nodeId，hits2 map 键带 node_ 前缀）；白名单为空必走 N 分支，容忍 pass/reject
         String treeRisk = strategies.getJSONObject("transaction_tree").getString("risk");
         assertTrue("pass".equals(treeRisk) || "reject".equals(treeRisk),
                 "决策树决策异常: " + strategies);
@@ -311,7 +313,7 @@ class EngineFullChainTest extends AbstractIntegrationTest {
         JSONArray treeHits = upload.getJSONObject("hitsDetail").getJSONArray("transaction_tree");
         assertNotNull(treeHits, "决策树命中明细缺失");
         assertTrue(treeHits.stream().map(h -> ((JSONObject) h).getString("key"))
-                        .anyMatch(k -> "node_n1".equals(k)),
+                        .anyMatch(k -> "n1".equals(k)),
                 "决策树明细应含根节点路径: " + treeHits);
     }
 }
