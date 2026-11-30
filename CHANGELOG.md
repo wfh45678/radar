@@ -2,6 +2,25 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [5.2.2] - 2026-11-30
+
+### Fixed
+- **ENRICH 特征 OUTPUT 声明缺失（自 v1 源码首提交起潜伏）**：种子与三内置场景模板的
+  ENRICH 多列特征（ipLocationPre/mobileLocationPre）OUTPUT 均为 NULL → ES 索引映射退化
+  keyword，多列对象文档写入触发 `document_parsing_exception` → **事件检索自 v4.1 起静默
+  空结果**。修复：种子数据 + 内置模板补全 OUTPUT 声明（country/province/city）
+- `DataListsServiceImpl` 双防护：`getDataListMap` 缓存缺失返回空 Map（原 null，规则脚本与
+  名单匹配执行器 NPE）；datalist 频道 onMessage 空消息守卫
+
+### Changed
+- `engine_strategy_history.MERCHANT_CODE` → `OPERATOR`（该列实存操作人用户名，语义正名；
+  全新安装基线生效，不影响存量数据）
+- init.sql 化妆品残留清理（列注释/索引名对齐 scenario 口径）
+
+### Verification
+- 测试服务器真实升级演练：v5.1.1 → v5.2.1 + ES 7.17→8.18.8（旧数据卷原地升级）→
+  十步链路绿 + 事件检索命中完整多列特征对象 + document_parsing = 0 + 配置推送崩溃 = 0
+
 ## [5.2.1] - 2026-11-28
 
 性能优化：统计聚合特征（AGGREGATE）三种内存敏感聚合不再全量拉内存——
