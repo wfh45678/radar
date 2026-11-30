@@ -37,7 +37,7 @@
 - L1：MedianVarianceSdPipelineTest 8 例（pipeline 断言：$skip/$limit、$stdDevPop、
   奇/偶/空集语义、不再 find 全量）+ 全量 84 例全绿
 
-## [5.2.2] - 2026-11-28
+## [5.2.3] - 2026-11-28
 
 性能优化：规则命中排行（getHitSorts）从逐规则 count（N 次网络往返）改为单次 ES filter 聚合
 （1 次往返，ES8 升级时发现的 N+1 问题收口）。
