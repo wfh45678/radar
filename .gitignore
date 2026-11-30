@@ -17,3 +17,8 @@ radar-plugin-api/target/
 /docs/.vitepress/dist/
 /docs/build.log
 /samples/radar-plugin-demo/test-out.log
+
+# 测试容器/会话日志与本地计划文件（v5.2.1 卫生修复）
+tc.log
+tt.log
+.zcode/
