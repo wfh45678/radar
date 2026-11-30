@@ -84,9 +84,23 @@ jobs:
           echo "$GPG_PRIVATE_KEY" | gpg --batch --import
           mvn -B -f radar-plugin-api/pom.xml deploy -s /tmp/ci/settings.xml -gs /tmp/ci/settings.xml
 
+      # 同 ci.yml：Maven Central 偶发边缘假 404 防御——预取 + 三连退避重试（发布件构建撞 CDN 抖动同样致命）
+      - name: Warm Maven repository (retry transient Central 404)
+        run: |
+          ok=0
+          for i in 1 2 3; do
+            echo "=== dependency prefetch attempt $i/3 ==="
+            if mvn -B -ntp -U -s .mvn/settings.xml dependency:go-offline; then ok=1; break; fi
+            sleep 30
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "::error::依赖预取三次重试仍失败——大概率 Maven Central 服务异常（https://status.maven.org），请稍后 Re-run"
+            exit 1
+          fi
+
       # 质量门禁在 CI workflow（PR/push 已跑全量测试）；此处仅产出发布件
       - name: Package
-        run: mvn -B -s .mvn/settings.xml package -DskipTests
+        run: mvn -B -ntp -U -s .mvn/settings.xml package -DskipTests
 
       - name: Login to GHCR
         uses: docker/login-action@v3

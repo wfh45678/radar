@@ -48,11 +48,28 @@ jobs:
       - name: Install radar-plugin-api SDK
         run: mvn -B -s .mvn/settings.xml -f radar-plugin-api/pom.xml install -Dgpg.skip=true
 
+      # Maven Central 偶发边缘假 404（2026-11-20 maven-resources-plugin / 2026-11-30 ES 8 依赖
+      # 两次实证：工件事后 HEAD 全 200），且 pom 变更→缓存 key 失配→依赖冷解析放大暴露面；
+      # 失败 job 不落缓存，冷状态可能连环红。预取全部依赖 + 三连退避重试把网络抖动挡在廉价步，
+      # -U 强制重查 .lastUpdated 失败标记防粘滞
+      - name: Warm Maven repository (retry transient Central 404)
+        run: |
+          ok=0
+          for i in 1 2 3; do
+            echo "=== dependency prefetch attempt $i/3 ==="
+            if mvn -B -ntp -U -s .mvn/settings.xml dependency:go-offline; then ok=1; break; fi
+            sleep 30
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "::error::依赖预取三次重试仍失败——大概率 Maven Central 服务异常（https://status.maven.org），请稍后 Re-run"
+            exit 1
+          fi
+
       - name: Build and verify
         run: |
           set +e
           set -o pipefail
-          mvn -B -ntp -s .mvn/settings.xml verify 2>&1 | tee /tmp/mvn-verify.log
+          mvn -B -ntp -U -s .mvn/settings.xml verify 2>&1 | tee /tmp/mvn-verify.log
           code=$?
           if [ $code -ne 0 ]; then
             # 测试失败详情转注解（匿名 API 可读，无需日志权限）
