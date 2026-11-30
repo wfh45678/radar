@@ -256,9 +256,10 @@ class EngineFullChainTest extends AbstractIntegrationTest {
                         .anyMatch(t -> "transaction-risk".equals(t.getString("key"))),
                 "模板库缺少 transaction-risk: " + templateList);
 
-        // 导入（label/scenarioName 仅用于本次回查定位，label 唯一）
+        // 导入（label/scenarioName 仅用于本次回查定位，label 唯一；
+        // scenarioName 受 engine_scenario.MODEL_NAME varchar(30) 前置校验约束，前缀必须 <=17 字符）
         JSONObject imported = parse(exchange(HttpMethod.POST,
-                "/services/v1/scenario/templates/transaction-risk/import?scenarioName=it_strategy_types_" + UNIQUE,
+                "/services/v1/scenario/templates/transaction-risk/import?scenarioName=it_sty_" + UNIQUE,
                 withAuth(null)), "模板导入");
         Long treeModelId = imported.getJSONObject("data").getLong("id");
         assertNotNull(treeModelId, "导入模板应返回新模型 id: " + imported);
