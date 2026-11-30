@@ -28,6 +28,17 @@ public interface SearchEngineService {
      */
     long count(String index, Query query, Query filter) throws IOException;
 
+    /**
+     * 批量过滤计数（v5.2.2）：单次 search size=0 请求内，每个命名 filter 聚合
+     * 返回各自的 docCount——取代逐项 count 的 N 次网络往返（N 个命名桶 1 次往返）。
+     *
+     * @param index        索引名
+     * @param namedFilters 聚合名 → filter Query（如 rule_101 → term(hitsDetail.s.rule_101.key, 101)）
+     * @param postFilter   共享 post filter（如时间范围，作用于全部命名桶）
+     * @return 聚合名 → docCount
+     */
+    Map<String, Long> filterCounts(String index, Map<String, Query> namedFilters, Query postFilter) throws IOException;
+
     boolean indexExist(String index) throws IOException;
 
     boolean createIndex(String index, String indexAlias, String jsonMapping) throws IOException;

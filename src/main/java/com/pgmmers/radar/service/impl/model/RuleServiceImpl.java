@@ -286,41 +286,57 @@ public class RuleServiceImpl extends BaseLocalCacheService implements RuleServic
                         .eq(actQuery.getStatus() != null,
                                 StrategyPO::getStatus, actQuery.getStatus()));
         List<StrategyVO> actList = strategyMapping.sourceToTarget(actPage.getRecords());
+
+        // v5.2.2 性能优化：全部规则的命中计数合并为单次 ES 请求（N 个命名 filter 聚合，
+        // N 次网络往返 → 1 次）；时间范围作为共享 post filter 作用于全部桶
+        Map<String, Query> namedFilters = new java.util.LinkedHashMap<>();
+        Map<String, RuleVO> ruleByAggName = new java.util.LinkedHashMap<>();
+        Map<String, StrategyVO> strategyByAggName = new java.util.LinkedHashMap<>();
+        String rangeField = "fields." + (model == null ? "" : model.getReferenceDate());
+        Query postFilter = Query.of(q -> q.range(r -> r.untyped(u -> u
+                .gte(JsonData.of(beginTime))
+                .lte(JsonData.of(endTime))
+                .field(rangeField))));
         for (StrategyVO act : actList) {
             RuleQuery query = new RuleQuery();
             query.setStrategyId(act.getId());
             query.setPageSize(100);
             PageResult<RuleVO> page = queryRulePage(query);
-            List<RuleVO> list = page.getList();
-            for (RuleVO rule : list) {
-                String keyStr = keyTempl.replace("${strategyName}", act.getStrategyName());
-
-                keyStr = keyStr.replace("${ruleId}", rule.getId() + "");
-                long qty = 0;
-                try {
-                    final String fieldKey = keyStr;
-                    final long fromMillis = beginTime;
-                    final long toMillis = endTime;
-                    String rangeField = "fields." + model.getReferenceDate();
-                    Query filter = Query.of(q -> q.range(r -> r.untyped(u -> u
-                            .gte(JsonData.of(fromMillis))
-                            .lte(JsonData.of(toMillis))
-                            .field(rangeField))));
-                    Query hitQuery = Query.of(q -> q.term(t -> t.field(fieldKey).value(v -> v.stringValue(rule.getId() + ""))));
-                    qty = searchService.count(model.getGuid().toLowerCase(), hitQuery, filter);
-                } catch (Exception e) {
-                    logger.error("search error", e);
-                }
-                if (qty > 0){
-                    RuleHitsVO hit = new RuleHitsVO();
-                    hit.setId(rule.getId());
-                    hit.setStrategyName(act.getStrategyName());
-                    hit.setRuleLable(rule.getLabel());
-                    hit.setStrategyLable(act.getLabel());
-                    hit.setCount(qty);
-                    treeSet.add(hit);
-                }
+            for (RuleVO rule : page.getList()) {
+                String fieldKey = keyTempl
+                        .replace("${strategyName}", act.getStrategyName())
+                        .replace("${ruleId}", rule.getId() + "");
+                String aggName = "rule_" + rule.getId();
+                namedFilters.put(aggName, Query.of(q -> q.term(t -> t.field(fieldKey)
+                        .value(v -> v.stringValue(rule.getId() + "")))));
+                ruleByAggName.put(aggName, rule);
+                strategyByAggName.put(aggName, act);
             }
+        }
+
+        Map<String, Long> counts;
+        try {
+            counts = searchService.filterCounts(model.getGuid().toLowerCase(), namedFilters, postFilter);
+        } catch (Exception e) {
+            logger.error("hitsort filter counts error", e);
+            counts = Map.of();
+        }
+
+        // 结果组装逻辑不变：仅 count>0 的规则入 TreeSet（排序/响应结构不变，前端无感）
+        for (Map.Entry<String, Long> entry : counts.entrySet()) {
+            RuleVO rule = ruleByAggName.get(entry.getKey());
+            StrategyVO act = strategyByAggName.get(entry.getKey());
+            long qty = entry.getValue();
+            if (rule == null || act == null || qty <= 0) {
+                continue;
+            }
+            RuleHitsVO hit = new RuleHitsVO();
+            hit.setId(rule.getId());
+            hit.setStrategyName(act.getStrategyName());
+            hit.setRuleLable(rule.getLabel());
+            hit.setStrategyLable(act.getLabel());
+            hit.setCount(qty);
+            treeSet.add(hit);
         }
 
         result.setSuccess(true);

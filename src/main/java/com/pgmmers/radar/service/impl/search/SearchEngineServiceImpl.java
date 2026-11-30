@@ -94,6 +94,35 @@ public class SearchEngineServiceImpl implements SearchEngineService {
     }
 
     @Override
+    public Map<String, Long> filterCounts(String index, Map<String, Query> namedFilters, Query postFilter)
+            throws IOException {
+        if (namedFilters == null || namedFilters.isEmpty()) {
+            return Map.of();
+        }
+        SearchResponse<JsonData> response = client.search(s -> {
+            s.index(index).size(0);
+            if (postFilter != null) {
+                s.postFilter(postFilter);
+            }
+            namedFilters.forEach((aggName, filterQuery) ->
+                    s.aggregations(aggName, a -> a.filter(filterQuery)));
+            return s;
+        }, JsonData.class);
+        return parseFilterCounts(response);
+    }
+
+    /** 解析 filter 聚合响应（包内可见便于单测）：聚合名 → docCount；非 filter 桶忽略。 */
+    Map<String, Long> parseFilterCounts(SearchResponse<JsonData> response) {
+        Map<String, Long> counts = new java.util.HashMap<>();
+        response.aggregations().forEach((aggName, aggregate) -> {
+            if (aggregate.isFilter()) {
+                counts.put(aggName, aggregate.filter().docCount());
+            }
+        });
+        return counts;
+    }
+
+    @Override
     public boolean indexExist(String index) throws IOException {
         return client.indices().exists(e -> e.index(index)).value();
     }

@@ -37,6 +37,21 @@
 - L1：MedianVarianceSdPipelineTest 8 例（pipeline 断言：$skip/$limit、$stdDevPop、
   奇/偶/空集语义、不再 find 全量）+ 全量 84 例全绿
 
+## [5.2.2] - 2026-11-28
+
+性能优化：规则命中排行（getHitSorts）从逐规则 count（N 次网络往返）改为单次 ES filter 聚合
+（1 次往返，ES8 升级时发现的 N+1 问题收口）。
+
+### Changed
+- SearchEngineService 新增 `filterCounts(index, namedFilters, postFilter)`：单次 search size=0
+  内 N 个命名 filter 聚合，一次带回全部规则的 docCount
+- RuleServiceImpl.getHitSorts：全部策略×规则的计数合并为 1 次请求；响应结构（hits TreeSet）
+  与前端零改动
+
+### Verification
+- FilterCountsParsingTest：真实 SearchResponse 解析（含非 filter 聚合忽略）
+- 全量 86 例全绿（响应契约由 L3 EngineFullChainTest step3 CI 回归）
+
 ## [5.2.0] - 2026-11-28
 
 基础设施升级：Elasticsearch 7.17 → **8.18.8**（roadmap P1-3 收口，[升级指南](docs/upgrade-guide.md)）。
