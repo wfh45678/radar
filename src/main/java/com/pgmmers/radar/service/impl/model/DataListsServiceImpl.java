@@ -401,6 +401,10 @@ public class DataListsServiceImpl implements DataListsService, SubscribeHandle {
     public void onMessage(String channel, String message) {
         logger.info("data list sub:{}", message);
         DataListsVO dataListsVO = JSON.parseObject(message, DataListsVO.class);
+        if (dataListsVO == null || dataListsVO.getScenarioId() == null) {
+            logger.warn("data list sub message invalid, skip");
+            return;
+        }
         Map<String, Object> listRecordMap = dataListRecordCacheMap.computeIfAbsent(dataListsVO.getScenarioId(), k -> new HashMap<>());
         if (dataListsVO.getOpt().equals("delete")) {
             listRecordMap.remove(dataListsVO.getName());
@@ -453,8 +457,8 @@ public class DataListsServiceImpl implements DataListsService, SubscribeHandle {
 
     @Override
     public Map<String, Object> getDataListMap(Long scenarioId) {
-        Map<String, Object> listMap = dataListRecordCacheMap.get(scenarioId);
-        return listMap;
+        // v5.1 修复：缓存未加载/场景无名单时返回空 Map（原返回 null，规则脚本与名单匹配执行器会 NPE）
+        return dataListRecordCacheMap.getOrDefault(scenarioId, new HashMap<>());
     }
 
     @Override

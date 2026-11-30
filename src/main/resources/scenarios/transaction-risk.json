@@ -292,7 +292,7 @@
    "featureName": "ipLocationPre",
    "type": "ENRICH",
    "definition": "{\"plugin\":\"IP2LOCATION\",\"reqType\":null,\"args\":\"\",\"sourceFields\":[\"userIP\"]}",
-   "output": null
+   "output": "[{\"column\":\"country\",\"title\":\"国家\",\"type\":\"STRING\"},{\"column\":\"province\",\"title\":\"省份\",\"type\":\"STRING\"},{\"column\":\"city\",\"title\":\"城市\",\"type\":\"STRING\"}]"
   },
   {
    "id": 485,
@@ -306,7 +306,7 @@
    "featureName": "mobileLocationPre",
    "type": "ENRICH",
    "definition": "{\"plugin\":\"MOBILE2LOCATION\",\"reqType\":null,\"args\":\"\",\"sourceFields\":[\"mobile\"]}",
-   "output": null
+   "output": "[{\"column\":\"country\",\"title\":\"国家\",\"type\":\"STRING\"},{\"column\":\"province\",\"title\":\"省份\",\"type\":\"STRING\"},{\"column\":\"city\",\"title\":\"城市\",\"type\":\"STRING\"}]"
   },
   {
    "id": 486,
