@@ -57,8 +57,8 @@ flowchart TB
 
 - **一键环境**：`docker compose up -d`（中间件 + 种子数据），`--profile app` 加应用镜像，
   `--profile monitoring` 加 Prometheus/Grafana 看板（见[运维手册](./operations.md)）；
-- **水平扩展**：引擎端无状态（配置经 Redis pub/sub 推送），可直接多副本；
-  引擎/管理端分离部署 profile 在 [Roadmap](./roadmap.md) P1-6 规划中；
+- **水平扩展**：引擎端无状态（配置经 Redis pub/sub 推送），可直接多副本（分离部署 profile
+  已放弃——见 [Roadmap](./roadmap.md) P1-6，单体为既定形态）；
 - **插件分发**：`plugins/` 目录外置 jar（管理端上传热重载）；
 - **策略分发**：场景导出策略包 JSON，任意实例导入为新场景（见[场景策略包](./scenario-package.md)）。
 
