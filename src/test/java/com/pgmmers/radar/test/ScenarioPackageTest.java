@@ -91,7 +91,7 @@ class ScenarioPackageTest {
         rule.setScenarioId(99L);
         rule.setStrategyId(3L);
         rule.setName("rule_ip");
-        rule.setScripts("def x = 1\nreturn x");
+        rule.setRuleDefinition("{\"linking\":\"All\"}");
         pkg.setRules(List.of(rule));
         return pkg;
     }
@@ -111,7 +111,7 @@ class ScenarioPackageTest {
         // 图内引用键保留（导入时才重映射）
         assertEquals(Long.valueOf(99L), parsed.getFields().get(0).getScenarioId());
         assertEquals(Long.valueOf(3L), parsed.getRules().get(0).getStrategyId());
-        assertTrue(parsed.getRules().get(0).getScripts().contains("def x = 1"));
+        assertTrue(parsed.getRules().get(0).getRuleDefinition().contains("linking"));
     }
 
     @Test
@@ -150,18 +150,18 @@ class ScenarioPackageTest {
     }
 
     @Test
-    void validateWarnsOnBrokenGroovyOnly() {
+    void validateWarnsOnBrokenRuleDefinitionOnly() {
         registerBuiltinPlugins();
         ScenarioPackage pkg = fullPackage();
         RulePO broken = new RulePO();
         broken.setId(5L);
         broken.setStrategyId(3L);
         broken.setName("rule_broken");
-        broken.setScripts("def x = === definitely broken");
+        broken.setRuleDefinition("not-valid-json {{{");
         pkg.setRules(List.of(pkg.getRules().get(0), broken));
 
         List<String> warnings = service.validate(pkg);
-        assertEquals(1, warnings.size(), "合法脚本不应告警，坏脚本应告警");
+        assertEquals(1, warnings.size(), "合法条件不应告警，坏条件应告警");
         assertTrue(warnings.get(0).contains("rule_broken"));
     }
 

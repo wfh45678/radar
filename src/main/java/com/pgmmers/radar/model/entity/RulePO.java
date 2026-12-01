@@ -38,12 +38,6 @@ public class RulePO {
     private String label;
 
     /**
-     * 检验脚本
-     */
-    @TableField("SCRIPTS")
-    private String scripts;
-
-    /**
      * 初始分数
      */
     @TableField("INIT_SCORE")
@@ -178,24 +172,6 @@ public class RulePO {
      */
     public void setLabel(String label) {
         this.label = label;
-    }
-
-    /**
-     * 获取检验脚本
-     *
-     * @return SCRIPTS - 检验脚本
-     */
-    public String getScripts() {
-        return scripts;
-    }
-
-    /**
-     * 设置检验脚本
-     *
-     * @param scripts 检验脚本
-     */
-    public void setScripts(String scripts) {
-        this.scripts = scripts;
     }
 
     /**

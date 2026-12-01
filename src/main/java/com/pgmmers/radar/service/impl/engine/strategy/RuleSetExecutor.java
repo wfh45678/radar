@@ -1,12 +1,12 @@
 package com.pgmmers.radar.service.impl.engine.strategy;
 
 import com.pgmmers.radar.config.EngineMetrics;
-import com.pgmmers.radar.common.util.GroovyScriptUtil;
 import com.pgmmers.radar.enums.Operator;
 import com.pgmmers.radar.enums.StatusType;
 import com.pgmmers.radar.enums.StrategyType;
 import com.pgmmers.radar.model.vo.model.RuleVO;
 import com.pgmmers.radar.model.vo.model.StrategyVO;
+import com.pgmmers.radar.service.engine.strategy.ConditionEvaluator;
 import com.pgmmers.radar.service.engine.strategy.StrategyExecutor;
 import com.pgmmers.radar.service.engine.strategy.StrategyOutcome;
 import com.pgmmers.radar.service.engine.vo.HitObject;
@@ -14,21 +14,16 @@ import com.pgmmers.radar.service.model.RuleService;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
 /**
- * 规则集策略执行器（v4.0）：原 v3.x 激活器执行逻辑原样抽取——
- * 遍历 ACTIVE 规则，Groovy 脚本判命中，按公式计分累加，阈值出决策。
- * 规则明细存 engine_rule，条件仍由前端 ruleDefinition 编译的 Groovy 执行。
+ * 规则集策略执行器：遍历 ACTIVE 规则，条件树 JSON 经 {@link ConditionEvaluator} 后端求值判命中
+ * （v5.3 起取代前端生成的 Groovy 脚本通路），按公式计分累加，阈值出决策。
+ * 规则条件唯一载体：engine_rule.RULE_DEFINITION（JSON 条件树）。
  */
 @Component
 public class RuleSetExecutor implements StrategyExecutor {
-
-    private static final Logger logger = LoggerFactory.getLogger(RuleSetExecutor.class);
 
     @Autowired
     private RuleService ruleService;
@@ -50,38 +45,23 @@ public class RuleSetExecutor implements StrategyExecutor {
             if (!rule.getStatus().equals(StatusType.ACTIVE.getKey())) {
                 continue;
             }
-            String scripts = rule.getScripts();
-            boolean matched = checkRuleScript(scripts, data, lists);
+            boolean matched = ConditionEvaluator.evaluate(rule.getRuleDefinition(), data, lists);
             //规则匹配计算score
             if (matched) {
                 String opt = rule.getOperator();
                 Operator operator = Enum.valueOf(Operator.class, opt);
                 BigDecimal initScore = new BigDecimal(rule.getInitScore());
-                // 后续应该需要增加比例值
                 BigDecimal rate = new BigDecimal(rule.getRate() * 0.01);
                 BigDecimal base = new BigDecimal(rule.getBaseNum());
                 BigDecimal extra = BigDecimal.ZERO;
                 String by = rule.getFeatureName();
                 BigDecimal maxScore = new BigDecimal(rule.getMax());
-                if (!StringUtils.isEmpty(by)) {
-                    if (by.indexOf(".") != -1) {
-                        //目前 被操作数 支持 基础字段和抽象字段。
-                        String[] varNames = by.split("\\.");
-                        Object val = null;
-                        if (varNames[0].equals("fields")) {
-                            val = data.get("fields").get(varNames[1]);
-                        } else if (varNames[0].equals("abstractions")) {
-                            val = data.get("abstractions").get(varNames[1]);
-                        }
-                        if (val instanceof Number) {
-                            extra = new BigDecimal(val.toString());
-                        }
-                    } else {
-                        //兼容以前的处理。
-                        Object abs = data.get("abstractions").get(rule.getFeatureName());
-                        if (abs != null) {
-                            extra = new BigDecimal(abs.toString());
-                        }
+                if (!org.springframework.util.StringUtils.isEmpty(by)) {
+                    // v5.3：统一走 resolveColumn（fields/features/preItems alias/裸名全兼容，
+                    // 修复旧实现只认 fields./abstractions. 前缀导致 features. 引用比例分静默归零的 bug）
+                    Object val = ConditionEvaluator.resolveColumn(by, data);
+                    if (val instanceof Number) {
+                        extra = new BigDecimal(val.toString());
                     }
                 }
                 extra = extra.multiply(rate);
@@ -141,20 +121,5 @@ public class RuleSetExecutor implements StrategyExecutor {
             return "review";
         }
         return "pass";
-    }
-
-    /**
-     * 检查数据是否符合规则条件（Groovy check 脚本，lists 为预加载名单）。
-     */
-    private Boolean checkRuleScript(String ruleScript, Map data, Map<String, ?> lists) {
-        Object[] args = { data, lists };
-        Boolean ret = false;
-        try {
-            ret = (Boolean) GroovyScriptUtil.invokeMethod(ruleScript, "check", args);
-        } catch (Exception e) {
-            logger.info("rule:{}", ruleScript);
-            logger.error("", e);
-        }
-        return ret;
     }
 }

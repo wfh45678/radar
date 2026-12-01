@@ -26,7 +26,6 @@ import com.pgmmers.radar.service.common.CommonResult;
 import com.pgmmers.radar.service.model.RuleService;
 import com.pgmmers.radar.service.search.SearchEngineService;
 import com.pgmmers.radar.common.util.DateUtils;
-import com.pgmmers.radar.common.util.GroovyScriptUtil;
 import com.pgmmers.radar.model.vo.model.*;
 import org.apache.commons.lang3.StringUtils;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
@@ -170,13 +169,6 @@ public class RuleServiceImpl extends BaseLocalCacheService implements RuleServic
     @Override
     public CommonResult save(RuleVO rule,String userCode) {
         CommonResult result = new CommonResult();
-        if (rule.getId() != null) {
-            RuleVO oldRule = get(rule.getId());
-            // 如果规则有更新，以前的编译好的groovy 对象用不到了，应该删除。
-            if (!oldRule.getScripts().equals(rule.getScripts())) {
-                GroovyScriptUtil.removeInactiveScript(oldRule.getScripts());
-            }
-        }
         int count = saveRule(rule);
         if (count > 0) {
         	if(StringUtils.isEmpty(rule.getName())){

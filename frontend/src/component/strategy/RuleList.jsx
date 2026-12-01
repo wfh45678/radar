@@ -102,8 +102,7 @@ class RuleList extends Component{
 			featureName:'',
 			rate:'100',
             max:'0',
-			ruleDefinition:null,
-			scripts:''
+			ruleDefinition:null
         });
 
         this.setState({

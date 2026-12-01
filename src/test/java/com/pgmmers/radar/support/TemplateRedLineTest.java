@@ -121,12 +121,12 @@ class TemplateRedLineTest extends AbstractIntegrationTest {
             Long scenarioId = imported.getJSONObject("data").getLong("id");
             assertNotNull(scenarioId, "导入应返回新模型 id");
 
-            // 质量红线：导入告警必须为零（内置插件齐备 + Groovy 全部可编译）
+            // 质量红线：导入告警必须为零（内置插件齐备 + 规则条件 JSON 全部可解析）
             JSONArray warnings = imported.getJSONObject("data").getJSONArray("warnings");
             assertTrue(warnings == null || warnings.isEmpty(),
                     "模板 " + key + " 导入不应有告警: " + warnings);
 
-            // 构建通过（Groovy/规则在引擎真实编译）
+            // 构建通过（规则条件树在引擎真实求值）
             parse(exchange(HttpMethod.POST, "/services/v1/scenario/build/" + scenarioId,
                     withAuth(null)), "构建 " + key);
             parse(exchange(HttpMethod.POST, "/services/v1/scenario/enable/" + scenarioId,

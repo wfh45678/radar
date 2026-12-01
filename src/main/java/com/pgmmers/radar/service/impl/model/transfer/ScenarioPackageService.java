@@ -23,7 +23,6 @@ import com.pgmmers.radar.model.entity.ScenarioPO;
 import com.pgmmers.radar.model.entity.RulePO;
 import com.pgmmers.radar.service.impl.engine.plugin.PluginManager;
 import com.fasterxml.jackson.databind.JsonNode;
-import groovy.lang.GroovyClassLoader;
 import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -206,21 +205,15 @@ public class ScenarioPackageService {
             }
         }
         for (RulePO rule : pkg.getRules()) {
-            String script = rule.getScripts();
-            if (script == null || script.isBlank()) {
+            if (rule.getRuleDefinition() == null || rule.getRuleDefinition().isBlank()) {
                 continue;
             }
-            GroovyClassLoader loader = new GroovyClassLoader();
             try {
-                loader.parseClass(script);
+                // v5.3：规则条件唯一载体为 ruleDefinition JSON，可解析即通过
+                // （原 v3.x Groovy 预编译校验随脚本通路退役）
+                objectMapper.readTree(rule.getRuleDefinition());
             } catch (Exception e) {
-                warnings.add("规则脚本编译告警（rule=" + rule.getName() + "）: " + e.getMessage());
-            } finally {
-                try {
-                    loader.close();
-                } catch (IOException ignore) {
-                    // 关闭噪音不参与告警判定
-                }
+                warnings.add("规则条件 JSON 解析告警（rule=" + rule.getName() + "）: " + e.getMessage());
             }
         }
         long recordCount = pkg.getDataListRecords().size();

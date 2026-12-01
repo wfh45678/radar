@@ -37,6 +37,36 @@
 - L1：MedianVarianceSdPipelineTest 8 例（pipeline 断言：$skip/$limit、$stdDevPop、
   奇/偶/空集语义、不再 find 全量）+ 全量 84 例全绿
 
+## [5.3.0] - 2026-12-01
+
+架构收口：规则集条件求值迁移到后端（ConditionEvaluator），**Groovy 通路整体退役**
+（全仓最后一个 Groovy 消费者消失，[plan-v5.3](docs/plan-v5.3.md)）。
+
+### Changed
+- **BREAKING｜规则条件唯一载体**：engine_rule.RULE_DEFINITION（条件树 JSON），
+  SCRIPTS 列随基线退役（Groovy 脚本不再存储/编译/执行）；规则执行改经
+  ConditionEvaluator 后端求值（20 操作符语义对齐，12 例单测基线）
+- **BREAKING｜pom**：groovy-all 依赖移除（依赖瘦身）；radar_groovy_compiles_total /
+  radar_groovy_compile_seconds 指标退役
+- 策略包：读端忽略旧包 scripts 键（FAIL_ON_UNKNOWN 已禁用）；写端不再输出 scripts；
+  formatVersion 不变
+- 导入校验：Groovy 预编译告警 → 规则条件 JSON 可解析校验
+
+### Fixed
+- **规则集打分取值 bug（自 v4.1 特征迁移起潜伏）**：得分被操作数只认 fields./abstractions.
+  前缀，features. 引用（v4.1 迁移后的种子口径）比例分静默归零——统一走 resolveColumn
+  （fields/features/preItems alias/裸名全兼容）
+
+### 已知语义差异（升级指南对照表）
+- 名单缺失：NotInList 行为翻转（旧：异常→规则不命中；新：视为"不在名单"→可命中）
+- 数值/字符串混合比较：走数值强转（超集行为）
+- 子条件异常：从"整规则 false"变为"逐条件独立求值"
+
+### Verification
+- SeedRuleDefinitionTest 3 例接管（条件树 JSON 解析 + ConditionEvaluator 合成数据求值）
+- 全量 81 例全绿；pom 零 groovy 依赖；grep 零残留
+- L3 Testcontainers + Playwright CI 回归；规则命中排行 N+1 优化已随 v5.2.2 落地
+
 ## [5.2.3] - 2026-11-28
 
 性能优化：规则命中排行（getHitSorts）从逐规则 count（N 次网络往返）改为单次 ES filter 聚合

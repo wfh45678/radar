@@ -31,7 +31,6 @@ import com.pgmmers.radar.service.model.FieldService;
 import com.pgmmers.radar.service.model.ScenarioService;
 import com.pgmmers.radar.common.util.DateUtils;
 import com.pgmmers.radar.service.engine.strategy.ConditionEvaluator;
-import com.pgmmers.radar.common.util.GroovyScriptUtil;
 import com.pgmmers.radar.model.vo.model.FeatureVO;
 import com.pgmmers.radar.model.vo.model.StrategyVO;
 import com.pgmmers.radar.model.vo.model.DataListRecordVO;

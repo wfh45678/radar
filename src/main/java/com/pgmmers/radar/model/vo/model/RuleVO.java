@@ -21,8 +21,6 @@ public class RuleVO implements Serializable{
 
     private String label;
 
-    private String scripts;
-
 
     private Integer initScore;
 
@@ -91,16 +89,6 @@ public class RuleVO implements Serializable{
 
     public void setName(String name) {
         this.name = name;
-    }
-
-
-    public String getScripts() {
-        return scripts;
-    }
-
-
-    public void setScripts(String scripts) {
-        this.scripts = scripts;
     }
 
 

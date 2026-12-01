@@ -8,7 +8,7 @@ const FormItem = Form.Item;
 
 import ComplexCondition from '../common/ComplexCondition';
 
-import {generateScript,validateRules} from '../utils/groovyUtil';
+import {validateRules} from '../utils/groovyUtil';
 import {FetchUtil} from '../utils/fetchUtil';
 import {trim} from '../utils/validateUtil';
 const { Option } = Select;
@@ -29,8 +29,7 @@ export default class Rule extends React.Component{
 				featureName:rule.featureName,
 				rate:rule.rate,
 				max:rule.max,
-				ruleDefinition:rule.ruleDefinition==undefined?null:rule.ruleDefinition,
-				scripts:rule.scripts
+				ruleDefinition:rule.ruleDefinition==undefined?null:rule.ruleDefinition
 			}
 		}
 		else{
@@ -42,8 +41,7 @@ export default class Rule extends React.Component{
 				featureName:'',
 				rate:'100',
 				max:'0',
-				ruleDefinition:null,
-				scripts:''
+				ruleDefinition:null
 			}
 		}
 
@@ -147,7 +145,6 @@ export default class Rule extends React.Component{
 			param.rate=this.state.rate,
 			param.max=this.state.max,
 			param.ruleDefinition=this.state.ruleDefinition;
-			param.scripts=generateScript(this.state.ruleDefinition,"Strategy");
 			param.status=1;
 
 		    FetchUtil('/rule/','PUT',JSON.stringify(param),

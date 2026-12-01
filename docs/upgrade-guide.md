@@ -78,6 +78,34 @@
 4. 新建一个「衍生表达式」或「组合比率」特征 → 事件命中 → 特征值出现在响应 features 中；
 5. `/actuator/prometheus` 出现 `radar_feature_executions_total{type,result}` 序列。
 
+## v5.2.x → v5.3.0（规则集 Groovy 退役，条件求值后端化）
+
+规则条件唯一载体：engine_rule.RULE_DEFINITION（条件树 JSON）。SCRIPTS 列随基线退役，
+规则执行改经 ConditionEvaluator 后端求值（20 操作符，语义对齐）。详见 [plan-v5.3.md](plan-v5.3.md)。
+
+### 必做步骤
+
+1. 全新安装：导入 radar-init.sql（SCRIPTS 列已删除）。
+2. 前端随 v5.3 安装包发布（规则编辑不再生成 Groovy；packages 读端兼容旧包 scripts 键）。
+3. 二次开发引用：`RuleVO.scripts`/`RulePO.scripts` 字段移除；GroovyScriptUtil 类移除。
+
+### 语义差异对照（升级前逐条核对存量规则）
+
+| 场景 | Groovy（v5.2） | ConditionEvaluator（v5.3） |
+|------|----------------|---------------------------|
+| 名单缺失 + InList | 规则不命中 | 不命中（一致） |
+| 名单缺失 + **NotInList** | 规则不命中（异常降级） | **可命中（行为翻转）**——白名单放行类规则升级后注意 |
+| 数值 vs 字符串比较 | "35"==35 为 false | 数值比较 true（超集） |
+| 非数值排序比较 | 异常→规则不命中 | 字符串 compareTo |
+| StartsWith/Contains receiver 非字符串 | 异常→false | 字符串化后比较 |
+
+### 不变（兼容承诺）
+
+- 规则命中判定语义（InList 命中名单存在时一致）、计分公式、阈值决策、RuleHistory 不变
+- 策略包读端兼容旧包 scripts 键（自动忽略）；formatVersion 不变
+- 打分公式修复：features. 前缀被操作数引用的比例分不再静默归零（v4.1 迁移起潜伏的 bug 修复，
+  存量规则的命中分可能有变化——原本被吞掉的 features 比例分开始生效）
+
 ## v5.1.x → v5.2.0（ES 8 升级，基础设施破坏性）
 
 Elasticsearch 服务端 7.17.15 → **8.18.8**，客户端从已停止演进的 RestHighLevelClient（7.17 末版）
