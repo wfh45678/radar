@@ -11,8 +11,8 @@ public enum FeatureStage {
     /** 入库前阶段：ENRICH 插件加工 + DERIVED 衍生表达式（产出随事件进 Mongo/ES） */
     ENTRY(List.of(FeatureType.ENRICH, FeatureType.DERIVED)),
 
-    /** 分析阶段：AGGREGATE 统计聚合 + RATIO 组合比率（事件落库后执行） */
-    ANALYSIS(List.of(FeatureType.AGGREGATE, FeatureType.RATIO));
+    /** 分析阶段：AGGREGATE 统计聚合 + RATIO 组合比率 + MODEL 模型评分（事件落库后执行，模型输入为聚合特征） */
+    ANALYSIS(List.of(FeatureType.AGGREGATE, FeatureType.RATIO, FeatureType.MODEL));
 
     private final List<FeatureType> types;
 

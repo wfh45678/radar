@@ -19,8 +19,8 @@ import java.util.List;
  * <p>范围对齐 copyScenario 全图：字段/特征（features，v4.1 统一原 preItem+抽象）/数据名单
  * (+meta+record)/策略/规则。文件内保留原 ID 作为图内引用键（strategyId/dataListId 等），
  * 导入时整图重映射分配新 ID。v4.0 包（preItems/abstractions 键）导入时自动转换为特征形态，
- * 见 {@link PackageV1Converter}。engine_model_conf(+param) 为 ML 休眠特征配置
- * （Estimator 零实现），不入包——待 P1-5 ML 重做时随新方案扩展子集合。</p>
+ * 见 {@link PackageV1Converter}。MODEL 模型评分（v5.4 轻量级路线）复用 engine_feature 存储，
+ * 随 features 子集合入包；原 engine_model_conf(+param) 两表已随 v5.4 ML 遗留栈退役。</p>
  *
  * @since 3.2.0
  */
@@ -36,7 +36,8 @@ public class ScenarioPackage {
     private List<DataListMetaPO> dataListMeta = new ArrayList<>();
     private List<DataListRecordPO> dataListRecords = new ArrayList<>();
     /**
-     * 特征列表（v4.1 特征工程：ENRICH/AGGREGATE/DERIVED/RATIO 统一；取代 v4.0 包的 preItems+abstractions）。
+     * 特征列表（v4.1 特征工程：ENRICH/AGGREGATE/DERIVED/RATIO 统一，v5.4 增 MODEL；
+     * 取代 v4.0 包的 preItems+abstractions）。
      */
     @JsonProperty("features")
     private List<FeaturePO> features = new ArrayList<>();

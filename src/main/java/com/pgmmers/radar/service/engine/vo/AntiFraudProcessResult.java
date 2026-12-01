@@ -12,11 +12,10 @@ import java.util.Map;
 public class AntiFraudProcessResult extends CommonResult {
 
     /**
-     * 特征执行结果（v4.1 特征工程：合并原 preItems+abstractions，键 features）。
+     * 特征执行结果（v4.1 特征工程：合并原 preItems+abstractions，键 features；
+     * v5.4 起含 MODEL 模型评分）。
      */
     private Map<String, ?> features;
-
-    private Map<String, ?> adaptations;
 
     /**
      * 策略执行结果（v4.1：响应键由 v4.0 的 activations 更名 strategies，
@@ -34,14 +33,6 @@ public class AntiFraudProcessResult extends CommonResult {
 
     public void setFeatures(Map<String, ?> features) {
         this.features = features;
-    }
-
-    public Map<String, ?> getAdaptations() {
-        return adaptations;
-    }
-
-    public void setAdaptations(Map<String, ?> adaptations) {
-        this.adaptations = adaptations;
     }
 
     public Map<String, ?> getStrategies() {

@@ -37,11 +37,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 特征 API（v4.1 特征工程重构）：取代原 /preitem 与 /abstraction 两套接口，
- * 统一管理 ENRICH/AGGREGATE/DERIVED/RATIO 四类特征。
+ * 统一管理 ENRICH/AGGREGATE/DERIVED/RATIO/MODEL 五类特征。
  */
 @RestController
 @RequestMapping("/services/v1/feature")
-@Tag(name = "特征API", description = "特征工程相关操作（v4.1 起统一特征体系：插件加工/衍生表达式/统计聚合/组合比率）")
+@Tag(name = "特征API", description = "特征工程相关操作（v4.1 起统一特征体系：插件加工/衍生表达式/统计聚合/组合比率/模型评分）")
 public class FeatureApiController {
 
     @Autowired

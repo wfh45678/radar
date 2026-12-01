@@ -8,7 +8,6 @@ import com.pgmmers.radar.config.EngineMetrics;
 import com.pgmmers.radar.enums.FieldType;
 import com.pgmmers.radar.enums.StatusType;
 import com.pgmmers.radar.enums.StrategyType;
-import com.pgmmers.radar.service.dnn.Estimator;
 import com.pgmmers.radar.service.engine.AntiFraudEngine;
 import com.pgmmers.radar.service.engine.feature.FeatureExecutor;
 import com.pgmmers.radar.service.engine.feature.FeatureOutcome;
@@ -16,10 +15,8 @@ import com.pgmmers.radar.service.engine.strategy.StrategyExecutor;
 import com.pgmmers.radar.service.engine.strategy.StrategyOutcome;
 import com.pgmmers.radar.service.engine.vo.FeatureResult;
 import com.pgmmers.radar.service.engine.vo.StrategyResult;
-import com.pgmmers.radar.service.engine.vo.AdaptationResult;
 import com.pgmmers.radar.service.engine.vo.HitObject;
 import com.pgmmers.radar.service.engine.vo.RiskObject;
-import com.pgmmers.radar.service.impl.dnn.EstimatorContainer;
 import com.pgmmers.radar.service.impl.engine.feature.FeatureExecutorRegistry;
 import com.pgmmers.radar.service.impl.engine.strategy.StrategyExecutorRegistry;
 import com.pgmmers.radar.service.impl.util.JsonParserUtil;
@@ -48,7 +45,6 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -57,8 +53,6 @@ public class AntiFraudEngineImpl implements AntiFraudEngine {
     private static Logger logger = LoggerFactory.getLogger(AntiFraudEngineImpl.class);
 
     private static Map<Long, Map<String, Object>> dataListCacheMap = new HashMap<>();
-    @Value("${sys.conf.machine-learning: false}")
-    private boolean machineLearning;
     @Autowired
     private EntityService entityService;
 
@@ -82,9 +76,6 @@ public class AntiFraudEngineImpl implements AntiFraudEngine {
 
     @Autowired
     private StrategyExecutorRegistry executorRegistry;
-
-    @Autowired
-    private EstimatorContainer estimatorContainer;
 
     @Autowired
     private EngineMetrics engineMetrics;
@@ -174,22 +165,6 @@ public class AntiFraudEngineImpl implements AntiFraudEngine {
         }
         dataListCacheMap.put(scenarioId, dataListMap);
         return dataListMap;
-    }
-
-    @Override
-    public AdaptationResult executeAdaptation(Long scenarioId, Map<String, Map<String, ?>> data) {
-        AdaptationResult result = new AdaptationResult();
-//      启动机器学习
-        if (machineLearning){
-            Estimator estimator = estimatorContainer.getByScenarioId(scenarioId);
-            if(estimator != null) {
-                float score = estimator.predict(scenarioId, data);
-                result.getAdaptationMap().put("score", score);
-            }
-        }
-        result.setSuccess(true);
-        data.put("adaptations", result.getAdaptationMap());
-        return result;
     }
 
     @Override

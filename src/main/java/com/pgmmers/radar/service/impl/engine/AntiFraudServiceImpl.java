@@ -13,7 +13,6 @@ import com.pgmmers.radar.service.engine.feature.FeatureExecutor;
 import com.pgmmers.radar.service.engine.feature.FeatureOutcome;
 import com.pgmmers.radar.service.engine.vo.FeatureResult;
 import com.pgmmers.radar.service.engine.vo.StrategyResult;
-import com.pgmmers.radar.service.engine.vo.AdaptationResult;
 import com.pgmmers.radar.service.engine.vo.AntiFraudProcessResult;
 import com.pgmmers.radar.service.impl.engine.feature.FeatureExecutorRegistry;
 import com.pgmmers.radar.service.model.FeatureService;
@@ -60,7 +59,7 @@ public class AntiFraudServiceImpl implements AntiFraudService {
         long start = 0;
         long end = 0;
 
-        // do features（ANALYSIS 阶段：AGGREGATE/RATIO）
+        // do features（ANALYSIS 阶段：AGGREGATE/RATIO/MODEL）
         logger.info("start features(analysis)...");
         start = System.currentTimeMillis();
         FeatureResult featResult = antiFraudEngine.executeFeatures(scenarioId, context, FeatureStage.ANALYSIS);
@@ -73,21 +72,6 @@ public class AntiFraudServiceImpl implements AntiFraudService {
             return analysisResult;
         } else {
             analysisResult.setFeatures(context.get("features"));
-        }
-
-        // do adaptation
-        logger.info("start adaptation...");
-        start = System.currentTimeMillis();
-        AdaptationResult adaptResult = antiFraudEngine.executeAdaptation(scenarioId, context);
-        end = System.currentTimeMillis();
-        analysisResult.getRespTimes().put("adaptations", end - start);
-        engineMetrics.recordStage("adaptations", end - start);
-        logger.info("takes:{}ms", end - start);
-        if (!adaptResult.isSuccess()) {
-            analysisResult.setMsg("adaptation 异常");
-            return analysisResult;
-        } else {
-            analysisResult.setAdaptations(context.get("adaptations"));
         }
 
         // do strategy

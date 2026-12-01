@@ -11,8 +11,9 @@ import {validateRules} from '../../utils/groovyUtil';
 const formItemLayout = {labelCol: {span: 6}, wrapperCol: {span: 17}};
 
 /**
- * 特征新建/编辑弹窗（v4.1）：按类型渲染四类编辑表单，
+ * 特征新建/编辑弹窗（v4.1，v5.4 增 MODEL）：按类型渲染五类编辑表单，
  * 统一保存 PUT /feature（definition 按 TYPE 组装 JSON）。
+ * MODEL（模型评分）与 ENRICH 同构：definition {plugin, args, sourceFields} 委托模型评分插件。
  */
 export default class FeatureModal extends React.Component {
 
@@ -141,7 +142,7 @@ export default class FeatureModal extends React.Component {
                 return '特征标识必须为字母开头的字母/数字/下划线（引用键 features.<标识>）';
             }
         }
-        if (s.type === 'ENRICH') {
+        if (s.type === 'ENRICH' || s.type === 'MODEL') {
             if (!s.plugin) { return '请选择插件'; }
             if (!s.featureName) { return '请填写特征标识'; }
         }
@@ -169,7 +170,7 @@ export default class FeatureModal extends React.Component {
 
     buildDefinition = () => {
         const s = this.state;
-        if (s.type === 'ENRICH') {
+        if (s.type === 'ENRICH' || s.type === 'MODEL') {
             let args = null;
             if (s.argsText && s.argsText.trim().startsWith('{')) {
                 try { args = JSON.parse(s.argsText); } catch (e) { args = s.argsText; }
@@ -326,9 +327,9 @@ export default class FeatureModal extends React.Component {
 
                         <div style={{borderTop: '1px dashed #ddd', margin: '8px 0 16px'}}></div>
 
-                        {s.type === 'ENRICH' && (
+                        {(s.type === 'ENRICH' || s.type === 'MODEL') && (
                             <div>
-                                <FormItem {...formItemLayout} label="插件：" required>
+                                <FormItem {...formItemLayout} label={s.type === 'MODEL' ? '模型评分插件：' : '插件：'} required>
                                     <Select showSearch style={{width: 300}} value={s.plugin || undefined}
                                         placeholder="选择插件"
                                         onChange={this.handleState.bind(this, 'plugin')}

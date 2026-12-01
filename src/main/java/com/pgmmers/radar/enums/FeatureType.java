@@ -20,7 +20,10 @@ public enum FeatureType {
     AGGREGATE("统计聚合"),
 
     /** 组合比率：两个统计特征的组合运算（如 金额/笔数=客单价），带除零策略 */
-    RATIO("组合比率");
+    RATIO("组合比率"),
+
+    /** 模型评分（v5.4）：模型评分插件（ONNX/远程服务等）产出分数落 features，五类策略统一引用 */
+    MODEL("模型评分");
 
     private final String label;
 

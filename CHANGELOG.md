@@ -2,6 +2,35 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [5.4.0] - 2026-12-01
+
+架构收口：第五类特征 **MODEL（模型评分）** 落地 + ML 遗留栈整体退役
+（roadmap P1-5 轻量级路线：模型评分 = 一种特征类型，经插件委托承载，零 core 侵入）。
+
+### Added
+- **FeatureType.MODEL（模型评分）**：definition `{plugin, args, sourceFields}`（与 ENRICH 同构），
+  经 PluginManager 委托模型评分插件（ONNX Runtime 推理插件/远程推理服务插件均可承载），
+  分数落 `features.<featureName>`，五类策略经 `features.<name>` 统一引用；归属 ANALYSIS 阶段
+  （落库后执行，模型输入为聚合特征）
+- `AbstractPluginExecutor`：插件委托型特征执行器基类（自 EnrichExecutor 抽出骨架，
+  Enrich/Model 共用隔离语义与指标埋点）
+- 前端特征工程：MODEL 类型徽标与编辑表单（插件选择/动态参数/来源字段，与 ENRICH 同构）
+
+### BREAKING（ML 遗留栈退役）
+- **响应/ES 文档顶层 `adaptations` 键消失**（v2.x 休眠通路：Estimator 零实现期间恒为空对象，
+  删除无数据影响）；模型评分改经 `features.<name>` 承载
+- engine_model_conf / engine_model_conf_param 两表退役（init.sql 基线移除）；
+  `/services/v1/scenarioConfig(+Param)` 管理 API 与 `sys.conf.machine-learning` 开关删除
+- 引擎阶段指标 `radar_engine_stage_seconds{stage="adaptations"}` 不再产出
+- 顺手同步 v5.3 遗留文档过期表述（architecture/scenario-package 中 Groovy 脚本引用 → 条件树 JSON）
+
+### Verification
+- ModelExecutorTest 5 例（委托产出/缺失隔离/异常隔离/strict/注册表分发）；
+  EngineFullChainTest step4 增 MODEL 特征端到端（SUBSTRING 顶替评分插件，
+  验证 ANALYSIS 编排 → features.model_score 落点）
+- 全量 86 例全绿（81 存量 + 5 新增）；前端构建通过；
+  grep 零残留（Estimator/ModelConf/machine-learning/adaptation）
+
 ## [5.2.2] - 2026-11-30
 
 ### Fixed

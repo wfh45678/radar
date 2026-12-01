@@ -6,7 +6,8 @@
 ## v4.x → v5.0（场景化更名，破坏性大版本）
 
 "模型（model）"更名为"**场景（scenario）**"——它本来就是场景级决策配置；"模型"一词自 v5.0 起
-专指**算法模型**（评分卡/ONNX 模型，休眠配置 `engine_model_conf` 保留原名即为此用途）。
+专指**算法模型**（评分卡/ONNX 模型；休眠配置 `engine_model_conf` 已随 v5.4 退役，
+模型评分改经 MODEL 特征类型承载，见 v5.3.x → v5.4.0 章节）。
 
 **升级路径 = 重新安装 + 配置按术语对照表重建**：v5.0 不提供数据迁移脚本、不兼容旧 API 参数与
 旧格式策略包（1.0/2.0 不可导入）——存量用户均为二次开发用户，请按对照表重建配置并调整
@@ -23,7 +24,7 @@
 | `/services/v1/model/**` | `/services/v1/scenario/**` | 管理端 API 基路径 |
 | 模型策略包 | 场景策略包 | formatVersion **3.0**（信封键 `model`→`scenario`，正名 `strategyId`/`featureName`/`strategyName`） |
 | Plugin v3 契约插件 | **不再支持** | PluginManager legacy 桥移除，必须 FeatureProcessor（radar-plugin-api 4.x） |
-| 算法模型配置 engine_model_conf(+param) | **保留原名** | "模型"一词的正当归属（休眠，P1-5 回归本体） |
+| 算法模型配置 engine_model_conf(+param) | **保留原名** | "模型"一词的正当归属（休眠，P1-5 回归本体；**v5.4 已退役**，见下方 v5.4 章节） |
 
 ### 必做步骤
 
@@ -77,6 +78,43 @@
 3. 上传测试事件 → 决策结果与升级前一致（分数/命中明细对比）；
 4. 新建一个「衍生表达式」或「组合比率」特征 → 事件命中 → 特征值出现在响应 features 中；
 5. `/actuator/prometheus` 出现 `radar_feature_executions_total{type,result}` 序列。
+
+## v5.3.x → v5.4.0（MODEL 特征落地，ML 遗留栈退役）
+
+第五类特征 **MODEL（模型评分）**：模型评分 = 一种特征类型（definition `{plugin, args, sourceFields}`，
+与 ENRICH 同构），经插件委托承载（ONNX Runtime 推理插件 / 远程推理服务插件均可），分数落
+`features.<featureName>`，五类策略统一经 `features.<name>` 引用（roadmap P1-5 轻量级路线）。
+ML 遗留栈整体退役。
+
+### 必做步骤
+
+1. 全新安装：导入 radar-init.sql（engine_model_conf / engine_model_conf_param 两表已删除）。
+2. **调用方改键**：引擎响应与 ES 文档顶层 `adaptations` 键消失（v2.x 休眠通路，Estimator 零实现
+   期间恒为空对象，删除无数据影响）——读取该键的对接代码请移除；模型评分改读
+   `features.<modelFeatureName>`。
+3. 二次开发引用：`AntiFraudEngine.executeAdaptation` / `AdaptationResult` / `Estimator` /
+   `EstimatorContainer` / `ModelConf*`（PO/Mapper/Service/VO）/ `/services/v1/scenarioConfig(+Param)`
+   管理 API 全部移除；`sys.conf.machine-learning` 配置项删除（application.yml 有配置的请清理）。
+4. 模型评分接入（可选）：实现 FeatureProcessor 契约的评分插件（输入经
+   `FeatureRequest.getFeatures()` 读前序特征、产出数值分数），管理端「特征工程」新建
+   MODEL 类型特征并选择该插件——开发方式同 ENRICH 插件（见插件开发指南，
+   示例工程 samples/radar-plugin-demo）。
+
+### BREAKING 变更对照
+
+| 项 | v5.3 | v5.4 | 对策 |
+|----|------|------|------|
+| 响应/ES 文档 `adaptations` 键 | 恒空对象（休眠） | **键消失** | 调用方移除读取 |
+| 算法模型配置 | engine_model_conf(+param) 两表 + scenarioConfig API + machine-learning 开关 | **全部退役** | 模型评分改用 MODEL 特征 |
+| ML 评分落点 | `data.adaptations.score`（恒空） | `features.<name>`（插件产出） | 策略经 `features.<name>` 引用 |
+| 阶段指标 | `radar_engine_stage_seconds{stage="adaptations"}` | 不再产出 | Grafana 看板移除该序列 |
+
+### 不变（兼容承诺）
+
+- `features` 响应键与 flatten 落库结构不变（MODEL 产出为新特征名，无历史键变化）；
+- 引擎阶段指标 entity/features/strategies 不变；
+- ENRICH/AGGREGATE/DERIVED/RATIO 特征语义与编排不变（MODEL 归属 ANALYSIS 阶段）；
+- 策略包：MODEL 特征随 features 子集合正常导出导入（复用 engine_feature 存储），formatVersion 不变。
 
 ## v5.2.x → v5.3.0（规则集 Groovy 退役，条件求值后端化）
 
@@ -198,6 +236,8 @@ v4.0 把"激活器（Activation）"更名"策略（Strategy）"并类型化（�
 | v4.0.0 | 2026-11-27 | 策略板块重构：激活器更名策略 + 类型化（规则集/评分卡/决策树），见下方 v3.x → v4.0 章节 |
 | v4.1.0 | 2026-11-28 | 特征工程重构：PreItem+抽象统一特征（Feature 四类型）+ 插件 SDK 4.0，见上方 v4.0 → v4.1 章节 |
 | v5.2.0 | 2026-11-28 | ES 8 升级（P1-3 收口）：服务端 7.17→8.18.8 + elasticsearch-java 客户端，见顶部 v5.1.x → v5.2.0 章节 |
+| v5.3.0 | 2026-12-01 | 规则集 Groovy 退役：条件求值后端化（ConditionEvaluator），SCRIPTS 列与 groovy-all 依赖移除，见 v5.2.x → v5.3.0 章节 |
+| v5.4.0 | 2026-12-01 | 第五类特征 MODEL（模型评分，插件委托）落地 + ML 遗留栈退役（P1-5 收口），见顶部 v5.3.x → v5.4.0 章节 |
 
 ## 什么没变（心智可以全盘保留）
 

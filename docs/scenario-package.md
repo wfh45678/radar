@@ -1,7 +1,7 @@
 # Radar 场景策略包（v5.0 场景导入导出）
 
-场景策略包是场景配置全图的文件形态：一个 JSON 文件带走字段、特征（v4.1 四类型：插件加工/统计聚合/
-衍生/组合比率）、数据名单、策略（v4.0 类型化：规则集/评分卡/决策树）与规则，
+场景策略包是场景配置全图的文件形态：一个 JSON 文件带走字段、特征（v4.1 四类型 + v5.4 MODEL：
+插件加工/统计聚合/衍生/组合比率/模型评分）、数据名单、策略（v4.0 类型化：规则集/评分卡/决策树）与规则，
 可在任意 Radar 实例导入为一个新场景。适用于**环境迁移、备份归档、求助支持（把 json 发社区/作者）
 与策略分享**——与插件生态构成双护城河：插件共享"数据接入"，场景包共享"风控策略"。
 
@@ -19,16 +19,17 @@
   "dataLists":    [ "..." ],
   "dataListMeta":     [ "..." ],
   "dataListRecords":  [ "..." ],
-  "features":     [ { "featureName": "...", "type": "ENRICH|AGGREGATE|DERIVED|RATIO", "definition": "类型化定义（JSON 字符串形态，v4.1）", "...": "..." } ],
+  "features":     [ { "featureName": "...", "type": "ENRICH|AGGREGATE|DERIVED|RATIO|MODEL", "definition": "类型化定义（JSON 字符串形态，v4.1）", "...": "..." } ],
   "strategies":   [ { "strategyName": "...", "type": "RULE_SET|SCORECARD|DECISION_TREE|DECISION_TABLE|LIST_MATCH", "definition": "类型化定义（JSON 字符串形态）", "...": "..." } ],
-  "rules":        [ { "strategyId": "...", "featureName": "features.xxx", "scripts": "内嵌 Groovy 规则脚本" } ]
+  "rules":        [ { "strategyId": "...", "featureName": "features.xxx", "ruleDefinition": "条件树 JSON（v5.3 起唯一条件载体）" } ]
 }
 ```
 
 - 范围对齐单实例「复制」：`engine_scenario` + `engine_field/data_lists(+meta/record)/feature/strategy/rule`；
   事件流水、规则历史**不在包内**（运行数据不随策略分发）；
-- `engine_model_conf(+param)`（算法模型配置，v5.0 起"模型"一词专属此概念）**不入包**——
-  Estimator 零实现期间休眠，待 ML 模块重做（roadmap P1-5）后随新方案扩展；
+- **MODEL 模型评分特征（v5.4）随 features 子集合入包**（复用 engine_feature 存储）；原
+  `engine_model_conf(+param)`（算法模型配置两表）已随 v5.4 ML 遗留栈退役（roadmap P1-5
+  轻量级路线落地），模型评分 = MODEL 特征类型经插件委托承载；
 - 文件内保留原 ID 作为**图内引用键**（`strategyId`/`dataListId` 等），导入时整图重映射分配新 ID；
 - **v5.0 起仅支持 3.0 格式**：历史 1.0/2.0 包不再导入（v5.0 断包袱决策，见
   [plan-v5.0.md](plan-v5.0.md)）；如需迁移历史包，请用 v4.1.5 引擎导出后按
@@ -49,9 +50,10 @@
 
 导入成功时可能附带告警，帮助你"带着已知问题决策"：
 
-- **未安装插件**：ENRICH 特征按 key 引用插件，目标实例缺失时该插件在事件执行时被隔离跳过
+- **未安装插件**：ENRICH/MODEL 特征按 key 引用插件，目标实例缺失时该插件在事件执行时被隔离跳过
   （场景仍可用，仅对应字段无数据）→ 可先装插件再重新导入，或接受降级；
-- **规则脚本编译告警**：Groovy 预编译失败的规则 → 构建场景时会在该规则上报错，请修正后保存；
+- **规则条件告警**：ruleDefinition JSON 解析失败的规则 → 导入报告告警（v5.3 起条件唯一载体为
+  条件树 JSON），请修正后保存；
 - **名单记录超阈值**：仅提示行数（默认 10 万行，`scenario.package.record-warn-threshold` 可调），不截断。
 
 ## 3. 接口
@@ -96,5 +98,5 @@
 |------|------|
 | "格式版本不支持: 2.0/1.0" | v5.0 起仅支持 3.0 格式——用 v4.1.5 导出后按术语对照表手工调整，或重建配置 |
 | 导入后事件里某特征字段为 `__plugin_error__` | 报告里的"未安装插件"告警生效——按插件开发指南安装对应插件 |
-| 导入成功但构建失败 | 查看构建报错的规则（多为 Groovy 告警规则），修正脚本后保存再构建 |
+| 导入成功但构建失败 | 查看构建报错的规则（多为条件树 JSON 告警），修正后保存再构建 |
 | 大名单导入慢 | 正常现象（逐行落库），阈值告警仅提示；导入有单事务保护，失败全回滚 |

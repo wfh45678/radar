@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>标签纪律：不引入 scenarioGuid 等高基数标签（防指标爆炸），模型维度分析由 hitsSort 报表承担。
  * 埋点位置：事件入口 {@code RiskAnalysisEngineServiceImpl.uploadInfo}、
- * 各阶段 {@code AntiFraudServiceImpl.process}（features/adaptations/strategies）/ entity 落库、
+ * 各阶段 {@code AntiFraudServiceImpl.process}（features/strategies）/ entity 落库、
  * 决策分布 {@code AntiFraudEngineImpl.executeStrategy}。</p>
  *
  * <p>暴露端点：/actuator/prometheus（见 application.yml management 配置）。</p>
@@ -56,7 +56,7 @@ public class EngineMetrics {
         (success ? eventsSuccess : eventsFail).increment();
     }
 
-    /** 记录引擎阶段耗时（毫秒）。stage: entity / features / adaptations / strategies */
+    /** 记录引擎阶段耗时（毫秒）。stage: entity / features / strategies（adaptations 随 v5.4 ML 遗留栈退役消失） */
     public void recordStage(String stage, long elapsedMillis) {
         Timer.builder(STAGE).tag("stage", stage)
                 .description("引擎各阶段耗时")

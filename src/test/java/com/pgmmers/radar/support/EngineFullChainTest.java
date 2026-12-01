@@ -269,6 +269,30 @@ class EngineFullChainTest extends AbstractIntegrationTest {
         parse(exchange(HttpMethod.POST, "/services/v1/scenario/enable/" + treeModelId,
                 withAuth(null)), "策略类型模板 enable");
 
+        // v5.4：MODEL 模型评分特征端到端——轻量级路线为插件委托（真实评分插件见 samples/radar-plugin-demo），
+        // 此处以 SUBSTRING(0,2) 顶替评分插件，验证 MODEL 类型经 ANALYSIS 编排 → ModelExecutor
+        // → features.model_score 全链路落点（特征保存即生效，无需 rebuild）
+        JSONObject modelFeature = new JSONObject();
+        modelFeature.put("id", null);
+        modelFeature.put("scenarioId", treeModelId);
+        modelFeature.put("featureName", "model_score");
+        modelFeature.put("label", "模型评分");
+        modelFeature.put("type", "MODEL");
+        modelFeature.put("orderNo", 99);
+        modelFeature.put("status", 1);
+        JSONObject modelDef = new JSONObject();
+        modelDef.put("plugin", "SUBSTRING");
+        JSONObject modelArgs = new JSONObject();
+        modelArgs.put("start", 0);
+        modelArgs.put("end", 2);
+        modelDef.put("args", modelArgs);
+        JSONArray modelSources = new JSONArray();
+        modelSources.add("fields.mobile");
+        modelDef.put("sourceFields", modelSources);
+        modelFeature.put("definition", modelDef);
+        parse(exchange(HttpMethod.PUT, "/services/v1/feature",
+                withAuth(modelFeature.toJSONString())), "MODEL 特征创建");
+
         // 取 GUID 上传事件
         JSONObject modelDetail = parse(exchange(HttpMethod.GET, "/services/v1/scenario/" + treeModelId,
                 withAuth(null)), "模板模型详情");
@@ -310,6 +334,9 @@ class EngineFullChainTest extends AbstractIntegrationTest {
         assertNotNull(features, "features 缺失: " + upload);
         assertTrue(features.containsKey("tran_ip_1_day_qty") || features.containsKey("log_ip_1_day_qty"),
                 "AGGREGATE 特征产出缺失: " + features);
+        // v5.4：MODEL 特征产出（委托 SUBSTRING 于 fields.mobile 前 2 位 → "18"）
+        assertEquals("18", features.getString("model_score"),
+                "MODEL 特征产出缺失或值不符: " + features);
         JSONArray treeHits = upload.getJSONObject("hitsDetail").getJSONArray("transaction_tree");
         assertNotNull(treeHits, "决策树命中明细缺失");
         assertTrue(treeHits.stream().map(h -> ((JSONObject) h).getString("key"))

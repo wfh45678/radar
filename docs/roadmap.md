@@ -1,6 +1,6 @@
 # Radar 开源项目技术演进 Roadmap
 
-> 版本：v1.9（2026-11-28：场景化更名立项 v5.0（model→scenario，彻底断历史包袱：无迁移 SQL/无兼容双读/无旧包导入，只留全新安装），原 v4.2 内容顺延 v5.1。v1.8（2026-11-28：策略类型补全 + v4 收口立项 v4.2（决策表/名单匹配/列改名/死代码清理）。v1.7（2026-11-23：P2-7 模板库 v3.4 实施完成标记。v1.6（2026-11-23：生态内容补强立项 v3.5（新增 P2-9）。v1.5（2026-11-23：官方模板库立项 v3.4（P2-7 拉伸项转正）。v1.4（2026-11-21：开源健康度盘点——新增 P2-7 模型导入导出立项 v3.2、P2-8 开源基建三件事立项 v3.3。v1.3 2026-11-21：新增 P2-6 插件生态深化并立项 v3.1。v1.2 2026-11-20：P2-2/P2-3 挂起——开源版暂不考虑 SaaS 化能力；新增 P2-5 SDK 发布 Maven Central。v1.1 2026-11-14：新增 P1-7 前端现代化，v2.3 存储演进暂缓顺延为 v2.4；v1.0 初稿）
+> 版本：v2.0（2026-12-01：P1-5 ML 评分轻量级路线落地（MODEL 特征类型 + 插件委托），ML 遗留栈（Estimator/ModelConf 两表/adaptation）随 v5.4.0 整体退役，P1-5 就此收口。v1.9（2026-11-28：场景化更名立项 v5.0（model→scenario，彻底断历史包袱：无迁移 SQL/无兼容双读/无旧包导入，只留全新安装），原 v4.2 内容顺延 v5.1。v1.8（2026-11-28：策略类型补全 + v4 收口立项 v4.2（决策表/名单匹配/列改名/死代码清理）。v1.7（2026-11-23：P2-7 模板库 v3.4 实施完成标记。v1.6（2026-11-23：生态内容补强立项 v3.5（新增 P2-9）。v1.5（2026-11-23：官方模板库立项 v3.4（P2-7 拉伸项转正）。v1.4（2026-11-21：开源健康度盘点——新增 P2-7 模型导入导出立项 v3.2、P2-8 开源基建三件事立项 v3.3。v1.3 2026-11-21：新增 P2-6 插件生态深化并立项 v3.1。v1.2 2026-11-20：P2-2/P2-3 挂起——开源版暂不考虑 SaaS 化能力；新增 P2-5 SDK 发布 Maven Central。v1.1 2026-11-14：新增 P1-7 前端现代化，v2.3 存储演进暂缓顺延为 v2.4；v1.0 初稿）
 > 范围：v2.0（Java 17 + Spring Boot 3.5 单体）完成后的技术方向规划
 > 状态：规划稿，优先级会随社区反馈调整
 > 前置文档：[upgrade-plan-java17-boot3.md](upgrade-plan-java17-boot3.md)
@@ -49,7 +49,7 @@ v2.0 已完成工程现代化：Java 17 + Spring Boot 3.5、8 模块合并单模
 | P1-2 | 可观测性 | Micrometer + Prometheus 暴露：事件 QPS、规则命中率、引擎延迟 P99、Groovy 编译耗时。风控是延迟敏感系统，专业度必备 |
 | P1-3 | ES 8 升级 | **已实施完成**（2026-11-28，随 v5.2.0 发布）：服务端 7.17→8.18.8 + elasticsearch-java 客户端迁移，Testcontainers 全链路回归；升级路径见 [upgrade-guide](upgrade-guide.md) |
 | P1-4 | 事件存储演进（调研） | hitsSort 等聚合报表是 MongoDB/ES 弱项，评估 ClickHouse 作为报表侧可选存储 |
-| P1-5 | ML 评分重接（ONNX） | Estimator 接口已保留、零实现（TensorDnnEstimator 因 TF Java 不兼容 Java 17 移除，2026-11-14 拍板暂缓）。将来重接**选 ONNX Runtime 而非 TF Java**：features 特征层即特征工程（v4.1 已统一），接入即闭环；`sys.conf.machine-learning` 开关与 EstimatorContainer 注册机制均无需改动 |
+| P1-5 | ML 评分重接 | **已实施完成**（2026-12-01，随 v5.4.0 发布，轻量级路线）：第五类特征 **MODEL（模型评分）**——definition {plugin, args, sourceFields}（与 ENRICH 同构）经 PluginManager 委托评分插件（ONNX Runtime 推理插件/远程推理服务均可承载，零 core 侵入），分数落 features.<featureName>，五类策略统一引用；ML 遗留栈（Estimator/EstimatorContainer、engine_model_conf(+param) 两表、scenarioConfig API、adaptation 阶段与响应键、`sys.conf.machine-learning` 开关）整体退役。深度集成（core 内嵌 ONNX）不做——需要时以插件立项 |
 | P1-6 | 引擎/管理端分离部署 profile | 单体仍为默认形态；增加 profile 使 engine 可独立水平扩展、admin 留单实例。Redis pub/sub 已解耦配置推送，改造成本低 |
 | P1-7 | 前端现代化（radar-web 复活） | 管理端前端源码（2022-08 封存：React 16.8/antd 3/webpack 4，现代 Node 无法安装）合入主仓 `frontend/`（git subtree），迁移 React 18.3 + antd 5 + Vite + router 7；class 组件保留不 hooks 化、UI 不改版；产物继续内嵌 jar。见 [plan-v2.4.md](plan-v2.4.md)（v2.4.0，v2.3 存储演进暂缓顺延） |
 
@@ -63,7 +63,7 @@ v2.0 已完成工程现代化：Java 17 + Spring Boot 3.5、8 模块合并单模
 | P2-4 | GitHub 镜像自动同步 | **已完成**：Gitee 自带镜像功能自动推送 GitHub（比原定 Actions 方案更省维护），CI/Release 随 push 自动触发 |
 | P2-5 | radar-plugin-api 发布 Maven Central | **已完成**（2026-11-20）：坐标迁移 `cn.riskengine`（riskengine.cn 反向域名，Central 命名空间硬要求，Java 包名不变），`cn.riskengine:radar-plugin-api:3.0.0` 上架（jar/sources/javadoc/GPG 签名全齐）；插件开发者一句依赖即可编译插件，生态采用路径闭环；tag 驱动自动发布接入 release.yml（幂等：版本已存在自动跳过） |
 | P2-6 | 插件生态深化 | **已完成**（2026-11-21 实施完成，随 v3.1.0 发布）：管理端插件生命周期（上传/启停/删除，loader 代际热重载可回退）、HTTP 出访 allowlist 模式（v3.0 列后续项）、radar-plugin-api 3.1.0 向后兼容演进（paramSchema options、version/provider 元信息、testkit 工件）、远程插件官方示例、PLUGIN_REGISTRY 社区索引。见 [plan-v3.1.md](plan-v3.1.md) |
-| P2-7 | 模型导入导出（策略包） | **已完成**（2026-11-21 实施完成，随 v3.2.0 发布）：模型配置全图文件化（JSON 策略包：字段/preItem/名单/抽象/激活/规则；engine_model_conf 为 ML 休眠配置不入包，随 P1-5 ML 重做再议）、导入校验报告（缺插件/Groovy 预编译/名单行数）；（拉伸）官方模板库一键导入 → **已实施完成（2026-11-23，随 v3.4.0 发布，见下）**。模型文件化 = 环境迁移/求助支持/模板分发的分发单元，与插件生态构成双护城河（插件共享数据接入，模型包共享风控策略）。见 [plan-v3.2.md](plan-v3.2.md) |
+| P2-7 | 模型导入导出（策略包） | **已完成**（2026-11-21 实施完成，随 v3.2.0 发布）：模型配置全图文件化（JSON 策略包：字段/preItem/名单/抽象/激活/规则；engine_model_conf 为 ML 休眠配置不入包——该两表已随 v5.4 ML 遗留栈退役，MODEL 特征随 features 子集合入包）、导入校验报告（缺插件/名单行数；规则条件告警改 JSON 可解析校验随 v5.3）；（拉伸）官方模板库一键导入 → **已实施完成（2026-11-23，随 v3.4.0 发布，见下）**。模型文件化 = 环境迁移/求助支持/模板分发的分发单元，与插件生态构成双护城河（插件共享数据接入，模型包共享风控策略）。见 [plan-v3.2.md](plan-v3.2.md) |
 | P2-8 | 开源基建三件事 | **已完成**（2026-11-21 实施完成，随 v3.3.0 发布）：Dependabot + CodeQL 自动依赖与安全扫描、VitePress 文档站 + mermaid 架构图 + 运维手册、Playwright 五步 E2E 冒烟（防白屏类回归）。零业务代码改动，约 5 人日。见 [plan-v3.3.md](plan-v3.3.md) |
 | P2-9 | 生态内容补强 | **已实施完成**（2026-11-23，随 v3.5.0 发布）：官方种子插件三件套（ID_CARD_VALIDATE 身份证校验 / USER_AGENT_PARSE UA 解析 / BANK_CARD_CHECK 银行卡校验，扩展 radar-plugin-demo，零外呼零依赖，官方示例定位不进内置）+ Playwright E2E 扩面（插件管理页/策略包/模板库三个独立 spec，覆盖追平 v3.1~v3.4 功能面）。零引擎改动、SDK 不发版。见 [plan-v3.5.md](plan-v3.5.md) |
 
