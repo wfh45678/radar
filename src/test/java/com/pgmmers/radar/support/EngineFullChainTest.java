@@ -287,7 +287,7 @@ class EngineFullChainTest extends AbstractIntegrationTest {
         modelArgs.put("end", 2);
         modelDef.put("args", modelArgs);
         JSONArray modelSources = new JSONArray();
-        modelSources.add("fields.mobile");
+        modelSources.add("mobile");
         modelDef.put("sourceFields", modelSources);
         modelFeature.put("definition", modelDef);
         parse(exchange(HttpMethod.PUT, "/services/v1/feature",
