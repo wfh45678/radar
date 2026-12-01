@@ -30,6 +30,8 @@ public class EngineMetrics {
     private static final String RULE_HITS = "radar_rule_hits_total";
     private static final String PLUGIN_EXEC = "radar_plugin_executions_total";
     private static final String PLUGIN_SECONDS = "radar_plugin_seconds";
+    private static final String AI_REQ = "radar_ai_requests_total";
+    private static final String AI_DURATION = "radar_ai_duration_seconds";
 
     private final MeterRegistry registry;
 
@@ -61,6 +63,21 @@ public class EngineMetrics {
         Timer.builder(STAGE).tag("stage", stage)
                 .description("引擎各阶段耗时")
                 .publishPercentiles(0.5, 0.95, 0.99)
+                .register(registry)
+                .record(elapsedMillis, TimeUnit.MILLISECONDS);
+    }
+
+    /** AI 调用计数（v6.0 基座：feature=decision_explain/health_explain，outcome=success/error） */
+    public void recordAiRequest(String feature, String outcome) {
+        Counter.builder(AI_REQ).tag("feature", feature).tag("outcome", outcome)
+                .description("AI 调用计数").register(registry).increment();
+    }
+
+    /** AI 调用耗时（毫秒入参，秒口径暴露） */
+    public void recordAiDuration(String feature, long elapsedMillis) {
+        Timer.builder(AI_DURATION).tag("feature", feature)
+                .description("AI 调用耗时")
+                .publishPercentiles(0.5, 0.95)
                 .register(registry)
                 .record(elapsedMillis, TimeUnit.MILLISECONDS);
     }

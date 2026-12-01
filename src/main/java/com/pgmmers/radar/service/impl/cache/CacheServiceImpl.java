@@ -5,6 +5,7 @@ import com.pgmmers.radar.service.cache.CacheService;
 import com.pgmmers.radar.service.cache.RedisService;
 import com.pgmmers.radar.service.cache.SubscribeHandle;
 import com.pgmmers.radar.service.common.CommonResult;
+import com.pgmmers.radar.model.vo.ai.AiConfigVO;
 import com.pgmmers.radar.model.vo.model.StrategyVO;
 import com.pgmmers.radar.model.vo.model.DataListRecordVO;
 import com.pgmmers.radar.model.vo.model.DataListsVO;
@@ -31,6 +32,7 @@ public class CacheServiceImpl implements CacheService {
     public static final String PUB_SUB_STRATEGY_CHANNEL = "radar_channel_strategy";
     public static final String PUB_SUB_LISTRECORD_CHANNEL = "radar_channel_listrecord";
     public static final String PUB_SUB_DATALIST_CHANNEL = "radar_channel_datalist";
+    public static final String PUB_SUB_AICONFIG_CHANNEL = "radar_channel_aiconfig";
     public static final String LOGIN_CAPTCHA_PREFIX = "log_captcha_";
 
 
@@ -129,6 +131,16 @@ public class CacheServiceImpl implements CacheService {
     @Override
     public void subscribeDataList(SubscribeHandle handler) {
         redisService.subscribe(PUB_SUB_DATALIST_CHANNEL, handler);
+    }
+
+    @Override
+    public void publishAiConfig(AiConfigVO config) {
+        redisService.publish(PUB_SUB_AICONFIG_CHANNEL, JSON.toJSONString(config));
+    }
+
+    @Override
+    public void subscribeAiConfig(SubscribeHandle handler) {
+        redisService.subscribe(PUB_SUB_AICONFIG_CHANNEL, handler);
     }
 
     @Override

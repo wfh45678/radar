@@ -2,6 +2,7 @@ package com.pgmmers.radar.service.cache;
 
 
 import com.pgmmers.radar.service.common.CommonResult;
+import com.pgmmers.radar.model.vo.ai.AiConfigVO;
 import com.pgmmers.radar.model.vo.model.StrategyVO;
 import com.pgmmers.radar.model.vo.model.DataListRecordVO;
 import com.pgmmers.radar.model.vo.model.DataListsVO;
@@ -44,6 +45,10 @@ public interface CacheService {
 
      void publishDataList(DataListsVO dataList);
      void subscribeDataList(SubscribeHandle handler);
+
+     /** AI 配置变更广播（v6.0 基座，多副本内存缓存失效用）。 */
+     void publishAiConfig(AiConfigVO config);
+     void subscribeAiConfig(SubscribeHandle handler);
 
 
      void cacheCaptcha(String captcha);

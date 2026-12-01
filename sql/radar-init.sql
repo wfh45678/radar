@@ -421,6 +421,29 @@ CREATE TABLE `engine_plugin_registry` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci COMMENT='插件注册表（v3.1 插件生命周期）';
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 
+--
+-- Table structure for table `engine_ai_config` (v6.0 AI 风控助手基座，单行配置)
+--
+
+DROP TABLE IF EXISTS `engine_ai_config`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `engine_ai_config` (
+  `ID` bigint NOT NULL AUTO_INCREMENT COMMENT '主键（单行配置）',
+  `BASE_URL` varchar(255) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL COMMENT 'OpenAI 兼容端点（如 https://api.deepseek.com/v1，不含 /chat/completions）',
+  `API_KEY` varchar(512) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL COMMENT 'API Key（AES-GCM 密文，密钥 RADAR_AI_SECRET 环境变量/radar.ai.secret 配置）',
+  `MODEL` varchar(64) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL COMMENT '模型名（如 deepseek-chat/qwen-plus/gpt-4o-mini）',
+  `TIMEOUT_MS` int NOT NULL DEFAULT 60000 COMMENT '请求超时（毫秒）',
+  `TEMPERATURE` decimal(3,2) NOT NULL DEFAULT 0.20 COMMENT '采样温度（默认 0.2）',
+  `MAX_TOKENS` int NOT NULL DEFAULT 1024 COMMENT '输出上限（token）',
+  `MASK_SENSITIVE` int NOT NULL DEFAULT 1 COMMENT '敏感值脱敏（1 开 0 关，默认开）',
+  `STATUS` int NOT NULL DEFAULT 0 COMMENT '1=启用 0=停用（停用时全部 AI 按钮不渲染）',
+  `CREATE_TIME` datetime NOT NULL,
+  `UPDATE_TIME` datetime NOT NULL,
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci COMMENT='AI 助手配置（v6.0 基座，BYOK 单行）';
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2026-11-14  8:56:37
