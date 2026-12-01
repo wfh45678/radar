@@ -164,7 +164,7 @@ public class FieldServiceImpl extends BaseLocalCacheService implements FieldServ
         }
         int count = fieldMapper.delete(
                 new LambdaQueryWrapper<FieldPO>().in(FieldPO::getId, Arrays.asList(id)));
-        // TODO 删除关联子表
+        // 字段为叶子表：规则/特征对字段的引用是字符串型列引用，无 DB 级子表可级联
         if (count > 0) {
             result.setSuccess(true);
             // 通知更新

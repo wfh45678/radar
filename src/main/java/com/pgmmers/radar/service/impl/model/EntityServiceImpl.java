@@ -5,7 +5,6 @@ import com.pgmmers.radar.service.model.EntityService;
 import com.pgmmers.radar.service.model.ScenarioService;
 import com.pgmmers.radar.model.vo.model.ScenarioVO;
 import java.util.Date;
-import java.util.List;
 import org.bson.Document;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,12 +40,6 @@ public class EntityServiceImpl implements EntityService {
         }
         mongoService.insert(tmpUrl, doc);
         return 1;
-    }
-
-    @Override
-    public List<Object> find(Long scenarioId, String conds) {
-        // TODO Auto-generated method stub
-        return null;
     }
 
     @Override

@@ -235,7 +235,9 @@ public class RuleServiceImpl extends BaseLocalCacheService implements RuleServic
         RuleVO rule = get(id[0]);
         int count = ruleMapper.delete(
                 new LambdaQueryWrapper<RulePO>().in(RulePO::getId, Arrays.asList(id)));
-        // TODO 删除关联子表
+        // 级联清理子表：规则删除时同步删除其命中历史（防孤儿数据）
+        ruleHistoryMapper.delete(
+                new LambdaQueryWrapper<RuleHistoryPO>().in(RuleHistoryPO::getRuleId, Arrays.asList(id)));
         if (count > 0) {
             result.setSuccess(true);
             // 通知更新

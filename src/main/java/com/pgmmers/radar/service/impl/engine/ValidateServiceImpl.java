@@ -96,10 +96,4 @@ public class ValidateServiceImpl implements ValidateService {
         return result;
     }
 
-    @Override
-    public Map<String, Object> validate(List<FieldVO> fieldList, Map data) {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
 }

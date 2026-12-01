@@ -189,7 +189,11 @@ public class DataListsServiceImpl implements DataListsService, SubscribeHandle {
         DataListsVO dataList = get(id[0]);
         int count = dataListMapper.delete(
                 new LambdaQueryWrapper<DataListsPO>().in(DataListsPO::getId, Arrays.asList(id)));
-        // TODO 删除关联子表
+        // 级联清理子表：名单删除时同步删除其结构与记录数据（防孤儿数据）
+        dataListMetaMapper.delete(
+                new LambdaQueryWrapper<DataListMetaPO>().in(DataListMetaPO::getDataListId, Arrays.asList(id)));
+        dataListRecordMapper.delete(
+                new LambdaQueryWrapper<DataListRecordPO>().in(DataListRecordPO::getDataListId, Arrays.asList(id)));
         if (count > 0) {
             result.setSuccess(true);
             // 通知更新
@@ -289,12 +293,29 @@ public class DataListsServiceImpl implements DataListsService, SubscribeHandle {
     @Override
     public CommonResult deleteMeta(List<Long> listId) {
         CommonResult result = new CommonResult();
+        // 先取受影响名单 id（删除前），meta 变更语义对齐 saveMeta：清除对应 Record 数据
+        List<DataListMetaPO> metas = dataListMetaMapper.selectBatchIds(listId);
         int count = dataListMetaMapper.delete(
                 new LambdaQueryWrapper<DataListMetaPO>().in(DataListMetaPO::getId, listId));
-        // TODO 删除关联子表
         if (count > 0) {
             result.setSuccess(true);
-            // 通知更新 TODO
+            java.util.Set<Long> dataListIds = new java.util.HashSet<>();
+            for (DataListMetaPO meta : metas) {
+                if (meta.getDataListId() != null) {
+                    dataListIds.add(meta.getDataListId());
+                }
+            }
+            for (Long dataListId : dataListIds) {
+                deleteRecordByDataListId(dataListId);
+                // 通知引擎刷新（名单通道无"清空记录"语义，按 delete+new 对重建空名单条目）
+                DataListsVO dataList = get(dataListId);
+                if (dataList != null) {
+                    dataList.setOpt("delete");
+                    cacheService.publishDataList(dataList);
+                    dataList.setOpt("new");
+                    cacheService.publishDataList(dataList);
+                }
+            }
         }
         return result;
     }
@@ -376,7 +397,6 @@ public class DataListsServiceImpl implements DataListsService, SubscribeHandle {
         DataListRecordVO record = getRecord(id[0]);
         int count = dataListRecordMapper.delete(
                 new LambdaQueryWrapper<DataListRecordPO>().in(DataListRecordPO::getId, Arrays.asList(id)));
-        // TODO 删除关联子表
         if (count > 0) {
             result.setSuccess(true);
             // 通知更新

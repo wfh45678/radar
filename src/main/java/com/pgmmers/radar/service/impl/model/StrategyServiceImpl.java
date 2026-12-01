@@ -11,9 +11,11 @@ import com.pgmmers.radar.converter.RuleMapping;
 import com.pgmmers.radar.mapper.StrategyHistoryMapper;
 import com.pgmmers.radar.mapper.StrategyMapper;
 import com.pgmmers.radar.mapper.RuleMapper;
+import com.pgmmers.radar.mapper.RuleHistoryMapper;
 import com.pgmmers.radar.model.entity.StrategyHistoryPO;
 import com.pgmmers.radar.model.entity.StrategyPO;
 import com.pgmmers.radar.model.entity.RulePO;
+import com.pgmmers.radar.model.entity.RuleHistoryPO;
 import com.pgmmers.radar.service.cache.CacheService;
 import com.pgmmers.radar.service.cache.SubscribeHandle;
 import com.pgmmers.radar.service.common.CommonResult;
@@ -63,6 +65,9 @@ public class StrategyServiceImpl extends BaseLocalCacheService implements Strate
 
     @Autowired
     private RuleMapper ruleMapper;
+
+    @Autowired
+    private RuleHistoryMapper ruleHistoryMapper;
     @Resource
     private RuleMapping ruleMapping;
 
@@ -211,7 +216,16 @@ public class StrategyServiceImpl extends BaseLocalCacheService implements Strate
         StrategyVO act = get(id[0]);
         int count = strategyMapper.delete(
                 new LambdaQueryWrapper<StrategyPO>().in(StrategyPO::getId, Arrays.asList(id)));
-        // TODO 删除关联子表
+        // 级联清理子表：策略删除时同步删除其规则与规则历史（防孤儿数据）
+        List<Long> strategyIds = Arrays.asList(id);
+        List<RulePO> rules = ruleMapper.selectList(
+                new LambdaQueryWrapper<RulePO>().in(RulePO::getStrategyId, strategyIds));
+        if (!rules.isEmpty()) {
+            List<Long> ruleIds = rules.stream().map(RulePO::getId).collect(java.util.stream.Collectors.toList());
+            ruleHistoryMapper.delete(
+                    new LambdaQueryWrapper<RuleHistoryPO>().in(RuleHistoryPO::getRuleId, ruleIds));
+        }
+        ruleMapper.delete(new LambdaQueryWrapper<RulePO>().in(RulePO::getStrategyId, strategyIds));
         if (count > 0) {
             result.setSuccess(true);
             // 通知更新
