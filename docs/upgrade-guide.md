@@ -79,6 +79,34 @@
 4. 新建一个「衍生表达式」或「组合比率」特征 → 事件命中 → 特征值出现在响应 features 中；
 5. `/actuator/prometheus` 出现 `radar_feature_executions_total{type,result}` 序列。
 
+## v5.5.x → v6.0.0（AI 风控助手一期，非破坏性）
+
+AI 基座（OpenAI 兼容协议 BYOK，零新依赖）+ 决策解释（SSE 流式）+ 规则健康巡检（零 Token）。
+四军规：AI 不碰生产、数值聚合引擎侧完成、巡检引擎侧现算、全部调用按钮触发——
+**功能默认关闭，未配置 AI 时行为与 v5.x 完全一致**。详见 [plan-v6.0.md](plan-v6.0.md) 与
+[operations.md](operations.md)「AI 配置」章节。
+
+### 必做步骤
+
+1. 存量库执行 `engine_ai_config` 建表 SQL（见 operations.md「AI 配置」章节；全新安装随基线自动建表）；
+2. 前端随 v6.0 安装包发布（顶栏新增「AI 设置」，报表新增「规则体检」Tab，风险详情新增 AI 解释按钮——未配置 AI 时按钮不渲染）；
+3. 可选：配置 LLM（管理端「AI 设置」，BYOK 填 baseUrl/apiKey/model，连接测试后启用）；
+   自托管 Ollama/vLLM 可完全数据不出域；
+4. 生产环境通过环境变量 `RADAR_AI_SECRET` 配置 API Key 加密密钥。
+
+### BREAKING 变更对照
+
+| 项 | v5.5 | v6.0 | 对策 |
+|----|------|------|------|
+| 引擎行为/接口契约 | — | **无破坏**（AI 全部旁路，默认关闭） | 升级零动作 |
+| DB 结构 | — | 新增 `engine_ai_config` 表（单行） | 存量库执行升级 SQL |
+| Redis 频道 | — | 新增 `radar_channel_aiconfig`（配置热生效广播） | 无需动作 |
+
+### 不变（兼容承诺）
+
+- 引擎主链路（uploadInfo/getScore/配置推送）零改动；未配置 AI 时接口面与 v5.5.1 完全一致；
+- 策略包/规则条件/特征体系契约不变（AI 只读不写，解释与解读不落任何存储）。
+
 ## v5.3.x → v5.4.0（MODEL 特征落地，ML 遗留栈退役）
 
 第五类特征 **MODEL（模型评分）**：模型评分 = 一种特征类型（definition `{plugin, args, sourceFields}`，
@@ -238,6 +266,9 @@ v4.0 把"激活器（Activation）"更名"策略（Strategy）"并类型化（�
 | v5.2.0 | 2026-11-28 | ES 8 升级（P1-3 收口）：服务端 7.17→8.18.8 + elasticsearch-java 客户端，见顶部 v5.1.x → v5.2.0 章节 |
 | v5.3.0 | 2026-12-01 | 规则集 Groovy 退役：条件求值后端化（ConditionEvaluator），SCRIPTS 列与 groovy-all 依赖移除，见 v5.2.x → v5.3.0 章节 |
 | v5.4.0 | 2026-12-01 | 第五类特征 MODEL（模型评分，插件委托）落地 + ML 遗留栈退役（P1-5 收口），见顶部 v5.3.x → v5.4.0 章节 |
+| v5.5.0 | 2026-12-01 | 决策树编辑器可视化画布（零依赖 SVG，definition 契约不变） |
+| v5.5.1 | 2026-12-01 | 条件树前端校验 ReferenceError 修复（v5.3 退役生成器残留 getExpression 调用） |
+| v6.0.0 | 2026-12-01 | AI 风控助手一期（P3-1）：AI 基座（OpenAI 兼容 BYOK）+ 决策解释 + 规则健康巡检（零 Token），非破坏性升级，见顶部 v5.5.x → v6.0.0 章节 |
 
 ## 什么没变（心智可以全盘保留）
 

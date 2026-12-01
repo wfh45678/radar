@@ -50,6 +50,42 @@
 | 管理端白屏/页面异常 | 确认 jar 为最新构建（前端产物内嵌）；浏览器控制台报错 + 版本号贴 Issue |
 | 登录提示"验证码无效" | 服务端 Redis 会话失效或时钟漂移；自部署演示环境可用 `SYSCONF_CAPTCHAENABLED=false` 绕过 |
 | 事件无某字段数据 | 对应 preItem 插件缺失/失败：看管理端「插件管理」与 `radar_plugin_http_blocked_total` |
-| 导入场景后构建失败 | 见[策略包故障排查](./scenario-package.md)——多为 Groovy 告警规则，修正脚本后重建 |
+| 导入场景后构建失败 | 见[策略包故障排查](./scenario-package.md)——多为条件树 JSON 告警，修正后重建 |
 | ES 检索无结果 | ES 未就绪或重建索引中；`/actuator/health` 与容器日志 |
 | 插件上传后未生效 | 管理端「插件管理」看状态（热重载关闭时需重启）；Windows 下宽限期内文件占用属预期 |
+
+## 6. AI 配置（v6.0）
+
+管理端顶栏「AI 设置」（`/services/v1/ai/**`，JWT 鉴权）：OpenAI 兼容协议 **BYOK**——
+自带 baseUrl/apiKey/model（覆盖 OpenAI/DeepSeek/Qwen/GLM/自托管 Ollama/vLLM），零内置 LLM 依赖。
+
+- **功能面**：决策解释（风险详情弹窗一键流式解读）+ 规则健康巡检 AI 解读（巡检本身零 Token）；
+  全部按钮触发，**未配置/停用时 AI 按钮不渲染**，行为与 v5.x 一致；
+- **隐私**：事件字段值（默认按字段校验类型脱敏：手机/身份证前 3 后 4、银行卡后 4、邮箱留首字符与域名）
+  与命中规则定义会发送至你配置的 LLM 端点——**数据出域请自行评估**；自托管 Ollama/vLLM 可完全不出域
+  （BASE_URL 指向内网服务）；`MASK_SENSITIVE=0` 可关闭脱敏（不推荐）；
+- **密钥安全**：API Key 经 AES-256-GCM 加密落库（`engine_ai_config.API_KEY`），接口仅掩码返回；
+  加密密钥优先环境变量 **`RADAR_AI_SECRET`**，缺省回退 `radar.ai.secret` 配置——生产环境务必用环境变量
+  且妥善保管（更换密钥后历史密文不可解，需重新输入 API Key）；
+- **nginx 反代注记**：SSE 流式响应已带 `X-Accel-Buffering: no`；若反代仍缓冲，检查
+  `proxy_buffering off;` 与 `proxy_read_timeout`（解释生成可能超过默认读超时）；
+- **可观测**：`radar_ai_requests_total{feature,outcome}`、`radar_ai_duration_seconds{feature}`；
+- **多副本**：配置变更经 Redis 频道 `radar_channel_aiconfig` 广播失效，各副本下次调用自动重读；
+- **存量库升级**：v6.0 新增 `engine_ai_config` 表（全新安装随 `sql/radar-init.sql`），存量库执行：
+
+```sql
+CREATE TABLE IF NOT EXISTS `engine_ai_config` (
+  `ID` bigint NOT NULL AUTO_INCREMENT COMMENT '主键（单行配置）',
+  `BASE_URL` varchar(255) NOT NULL COMMENT 'OpenAI 兼容端点',
+  `API_KEY` varchar(512) NOT NULL COMMENT 'API Key（AES-GCM 密文）',
+  `MODEL` varchar(64) NOT NULL COMMENT '模型名',
+  `TIMEOUT_MS` int NOT NULL DEFAULT 60000,
+  `TEMPERATURE` decimal(3,2) NOT NULL DEFAULT 0.20,
+  `MAX_TOKENS` int NOT NULL DEFAULT 1024,
+  `MASK_SENSITIVE` int NOT NULL DEFAULT 1,
+  `STATUS` int NOT NULL DEFAULT 0,
+  `CREATE_TIME` datetime NOT NULL,
+  `UPDATE_TIME` datetime NOT NULL,
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci COMMENT='AI 助手配置（v6.0 基座）';
+```

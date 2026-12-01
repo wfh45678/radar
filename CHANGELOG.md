@@ -2,6 +2,41 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [6.0.0] - 2026-12-01
+
+AI 风控助手一期（roadmap P3-1，[plan-v6.0](docs/plan-v6.0.md)）：AI 基座 + 决策解释 + 规则健康巡检。
+四军规：AI 不碰生产 / 数值聚合引擎侧完成 / 巡检引擎侧现算零 Token / 全部调用按钮触发
+（**未配置 AI 时零成本、行为与 v5.x 完全一致**）。
+
+### Added
+- **AI 基座**：LLM 接入仅 OpenAI 兼容协议 BYOK（baseUrl/apiKey/model 自定义——覆盖
+  OpenAI/DeepSeek/Qwen/GLM/自托管 Ollama/vLLM，Spring RestClient 手写 SSE 解析零新依赖）；
+  API Key AES-256-GCM 密文落库（加密密钥 `RADAR_AI_SECRET` 环境变量优先）、接口掩码返回；
+  新表 `engine_ai_config`（单行）+ Redis 频道 `radar_channel_aiconfig` 多副本热生效；
+  连接测试（1-token 探活，失败重试一次）；指标 `radar_ai_requests_total{feature,outcome}` /
+  `radar_ai_duration_seconds{feature}`；AiSanitizer 按字段校验类型脱敏（手机/身份证前 3 后 4、
+  银行卡后 4、邮箱留首字符与域名，MASK_SENSITIVE 默认开）
+- **决策解释**：调用查询/规则查询风险详情一键「AI 解释」SSE 流式解读——材料：ES 决策上下文
+  （脱敏）+ 命中规则条件树中文渲染（上下文裁剪只送命中规则）+ 策略阈值与计分公式；
+  材料封闭 system prompt（数据非指令的注入防护声明）；流式渲染 + 复制
+- **规则健康巡检**：报表新增「规则体检」Tab（零 Token）——三类体检项引擎侧现算：
+  僵尸规则（观察窗零命中）/ 命中骤降（近端 vs 基线 ≥ 阈值且基线 ≥ 下限防小基数误报）/
+  新规则未命中；观察窗/近端窗/骤降阈值/基线下限可调；「AI 解读」为可选耗 Token 按钮
+- 前端：SseUtil（fetch 手解 SSE，可携带 x-auth-token）+ 顶栏「AI 设置」页（BYOK 表单/
+  连接测试/隐私说明）；`/ai/config/status` 降级约定——未配置时全部 AI 按钮不渲染
+
+### BREAKING
+- 无（默认关闭；全新安装随基线建 `engine_ai_config` 表，存量库升级 SQL 见 operations.md「AI 配置」章节）
+
+### Verification
+- 本地 105 例全绿（+19：client SSE 解析/错误映射/探活重试（JDK HttpServer 桩零新 test 依赖）、
+  脱敏四类、条件树中文渲染、巡检三类边界）
+- L3 AiAssistantIntegrationTest（CI/Testcontainers）：未配置降级（status=false + 409
+  AI_NOT_CONFIGURED）→ 配置指向嵌入式 SSE 桩 → 事件上传命中 → 决策解释流出完整内容 →
+  探活 → 停用降级回归
+- 测试服务器部署实测；文档收口：README/operations（AI 配置章节含 nginx SSE 注记与升级 SQL）/
+  architecture（AI 旁路小节）/ roadmap P3-1 完成标记
+
 ## [5.5.1] - 2026-12-01
 
 ### Fixed
