@@ -111,30 +111,38 @@ public class RuleHealthCheckServiceImpl implements RuleHealthCheckService {
         for (Map.Entry<String, RulePO> entry : ruleByAgg.entrySet()) {
             RulePO rule = entry.getValue();
             String agg = entry.getKey();
-            long r = recentCounts.getOrDefault(agg, 0L);
-            long b = baselineCounts.getOrDefault(agg, 0L);
-            long windowTotal = r + b;
-            // 僵尸规则：窗口期零命中
-            if (windowTotal == 0) {
-                if (isNewRule(rule, windowStart)) {
-                    items.add(new HealthItem(HealthItem.TYPE_NEW, rule.getId(), rule.getLabel(),
-                            strategyByAgg.get(agg), r, b,
-                            "新规则窗口期零命中：确认已启用、流量是否覆盖该规则条件场景"));
-                } else {
-                    items.add(new HealthItem(HealthItem.TYPE_ZOMBIE, rule.getId(), rule.getLabel(),
-                            strategyByAgg.get(agg), r, b, "建议评估停用或修正条件（长期零命中）"));
-                }
-                continue;
-            }
-            // 命中骤降：近端 vs 基线，防小基数误报
-            if (b >= minBase && r <= b * (1 - drop)) {
-                items.add(new HealthItem(HealthItem.TYPE_DROP, rule.getId(), rule.getLabel(),
-                        strategyByAgg.get(agg), r, b,
-                        "近端命中相对基线显著下降：排查上游输入变化、前置规则拦截或业务波动"));
+            HealthItem item = classify(rule, strategyByAgg.get(agg),
+                    recentCounts.getOrDefault(agg, 0L),
+                    baselineCounts.getOrDefault(agg, 0L),
+                    drop, minBase, isNewRule(rule, windowStart));
+            if (item != null) {
+                items.add(item);
             }
         }
         logger.info("health check done, scenarioId={}, rules={}, items={}", scenarioId, rules.size(), items.size());
         return new HealthReport(scenarioId, window, recent, rules.size(), items);
+    }
+
+    /**
+     * 分类判定（公开静态供单测边界覆盖）：窗口零命中 → 新规则未命中/僵尸规则；
+     * 近端 vs 基线降幅 ≥ dropRatio 且基线 ≥ minBase → 命中骤降；否则 null。
+     */
+    public static HealthItem classify(RulePO rule, String strategyName, long recent, long baseline,
+                                      double dropRatio, long minBaselineHits, boolean newRule) {
+        long windowTotal = recent + baseline;
+        if (windowTotal == 0) {
+            if (newRule) {
+                return new HealthItem(HealthItem.TYPE_NEW, rule.getId(), rule.getLabel(), strategyName,
+                        recent, baseline, "新规则窗口期零命中：确认已启用、流量是否覆盖该规则条件场景");
+            }
+            return new HealthItem(HealthItem.TYPE_ZOMBIE, rule.getId(), rule.getLabel(), strategyName,
+                    recent, baseline, "建议评估停用或修正条件（长期零命中）");
+        }
+        if (baseline >= minBaselineHits && recent <= baseline * (1 - dropRatio)) {
+            return new HealthItem(HealthItem.TYPE_DROP, rule.getId(), rule.getLabel(), strategyName,
+                    recent, baseline, "近端命中相对基线显著下降：排查上游输入变化、前置规则拦截或业务波动");
+        }
+        return null;
     }
 
     @Override

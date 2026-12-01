@@ -22,10 +22,10 @@ import java.util.regex.Pattern;
 @Service
 public class AiSanitizer {
 
-    /** 身份证正则形（15/18 位含 X） */
-    private static final Pattern ID_CARD_ARGS = Pattern.compile("d\\{15\\}|d\\{17\\}[0-9Xx]|d\\{18\\}");
-    /** 银行卡正则形（16-19 位数字） */
-    private static final Pattern BANK_CARD_ARGS = Pattern.compile("d\\{1[6-9]\\}");
+    /** 身份证正则形（\d{15} / \d{17}[0-9Xx] / \d{18} 三种规范写法；先判避免 17 位区间被误归银行卡） */
+    private static final Pattern ID_CARD_ARGS = Pattern.compile("d\\{15\\}|d\\{17\\}[^,}]{0,10}|d\\{18\\}");
+    /** 银行卡正则形（16-19 位数字，含 {16,19} 区间写法） */
+    private static final Pattern BANK_CARD_ARGS = Pattern.compile("d\\{1[6-9]([,][0-9]{1,2})?\\}");
 
     /** 脱敏字段值（可变副本，原 Map 不动）。maskSensitive=0 时原样返回副本。 */
     public Map<String, Object> maskFields(Map<String, Object> fields, List<FieldVO> fieldMetas, boolean maskSensitive) {
