@@ -2,6 +2,27 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [5.4.1] - 2026-12-01
+
+v5.4.0 发布后测试环境部署实测暴露的修复收口（CI/E2E 自 v5.3.0 起全红的根因在此）。
+
+### Fixed
+- **init.sql engine_rule 双括号（v5.3.0 起阻断全新安装）**：f53 列退役脚本重写位置式
+  INSERT 时未剥离元组外层括号 → `VALUES ((85,...))` → MySQL 8 导入 ERROR 1136 →
+  Testcontainers MySQL 初始化失败 → CI 全量集成测试毫秒级报错、E2E compose 起不来
+  （本地 L1/L2 无导库路径未暴露）。修复 + SeedRuleDefinitionTest 增 ID/UPDATE_TIME
+  形态守卫断言；服务器 scratch 库真实导入验证（13 表 + 35 规则零错误）
+- **插件 args 对象形态静默清空（v4.1 起潜伏）**：executeV4 以 asText 读 definition.args，
+  JSON 对象节点得空串 → schema 类型化参数被跳过 → 插件 legacy 兜底失败
+  （FeatureModal 保存的 schema 插件参数一直受影响）。容器节点统一序列化后进 parseArgs
+  （字符串/legacy 自由文本行为不变）；PluginTest 增 SUBSTRING 双形态回归
+- EngineFullChainTest step4 MODEL 特征 sourceFields 改裸字段名（fields map 裸键契约）
+
+### Verification
+- 测试服务器 124.221.202.39 部署实测：十步冒烟全绿 + MODEL 特征端到端
+  （features.model_score=18，SUBSTRING 顶替评分插件验证委托链）
+- 本地 86 例全绿；CI/E2E 随本系列提交恢复
+
 ## [5.4.0] - 2026-12-01
 
 架构收口：第五类特征 **MODEL（模型评分）** 落地 + ML 遗留栈整体退役
