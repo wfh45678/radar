@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, Outlet } from 'react-router';
 
 import {Tooltip} from 'antd';
-import {HomeOutlined, LineChartOutlined, ApiOutlined, LogoutOutlined} from '@ant-design/icons';
+import {HomeOutlined, LineChartOutlined, ApiOutlined, RobotOutlined, LogoutOutlined} from '@ant-design/icons';
 import './Index.less';
 import {FetchUtil} from './utils/fetchUtil';
 
@@ -37,7 +37,7 @@ export default class Index extends React.Component{
             <Tooltip title="插件管理"><Link to="/plugins"><ApiOutlined /></Link></Tooltip>
           </div>
           <div className="ant-layout-logo">
-            {/*<Tooltip title="配置中心"><Link to="/config"><SettingOutlined /></Link></Tooltip>*/}
+            <Tooltip title="AI 设置"><Link to="/aiSetting"><RobotOutlined /></Link></Tooltip>
           </div>
 
           <div className="ant-layout-logo" style={{float:"right",marginRight:0}}>

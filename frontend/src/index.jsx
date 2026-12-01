@@ -26,6 +26,8 @@ import ListRule from './component/report/ListRule';
 import DashBoard from './component/report/dashboard';
 import ConfigCenter from './component/config/ConfigCenter';
 import PluginManagement from './component/plugin/PluginManagement';
+import AiSetting from './component/ai/AiSetting';
+import RulesHealthCheck from './component/report/RulesHealthCheck';
 
 import Index from './component/Index';
 import Login from './component/Login';
@@ -102,10 +104,12 @@ const router = createHashRouter([
               { path: 'rule', element: <ListRule /> },
               { path: 'ruleid/:scenarioId/:ruleId/:strategyName', element: <ListEvent /> },
               { path: 'dashboard', element: <DashBoard /> },
+              { path: 'health', element: <RulesHealthCheck /> },
             ],
           },
           { path: 'config', element: <ConfigCenter /> },
           { path: 'plugins', element: <PluginManagement /> },
+          { path: 'aiSetting', element: <AiSetting /> },
         ],
       },
       { path: '*', element: <Index />, children: [{ index: true, element: <NotFound /> }] },

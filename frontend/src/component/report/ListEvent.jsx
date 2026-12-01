@@ -1,5 +1,6 @@
 import React from 'react';
-import {Form,Button,Table,Pagination,Input,Select,Modal,DatePicker,Cascader} from 'antd';
+import {Form,Button,Table,Pagination,Input,Select,Modal,DatePicker,Cascader,message} from 'antd';
+import {RobotOutlined} from '@ant-design/icons';
 import {withParams, withOutletCtx} from '../utils/routerUtil';
 import dayjs from 'dayjs';
 
@@ -12,6 +13,7 @@ import {trim} from '../utils/validateUtil';
 import './ListEvent.less';
 
 import ExportField from './modal/ExportField';
+import AiExplainModal from '../ai/AiExplainModal';
 
 class ListEvent extends React.Component{
 
@@ -130,6 +132,11 @@ class ListEvent extends React.Component{
 
     componentDidMount(){
         this.fetchTableData();
+        // v6.0：AI 解释入口降级判定（未配置 AI 时按钮不渲染）+ 场景 entryName（事件唯一键）
+        FetchUtil('/ai/config/status','GET','',
+            (data)=>{ this.setState({aiEnabled:data.data.enabled===true}); });
+        FetchUtil('/scenario/'+this.props.scenarioId,'GET','',
+            (data)=>{ this.setState({modelEntryName:(data.data.model&&data.data.model.entryName)||'eventId'}); });
     }
 
 
@@ -322,10 +329,27 @@ class ListEvent extends React.Component{
 						pagination={false}
 						loading={this.state.loading}
 					/>
+					{this.state.aiEnabled
+						? <Button type="primary" ghost icon={<RobotOutlined/>} style={{marginTop:16}}
+							onClick={()=>this.openAiExplain(record)}>AI 解释</Button>
+						: null}
 				</div>
 		    )
 		});
-	}	
+	}
+
+	/** v6.0：AI 决策解释（流式弹窗）。未配置 AI 时按钮不渲染（降级约定）。 */
+	openAiExplain=(record)=>{
+		const raw=record&&record['__raw'];
+		const entryName=(this.props.model&&this.props.model.entryName)
+			||this.state.modelEntryName||'eventId';
+		const reqId=raw&&raw.fields?raw.fields[entryName]:null;
+		if(!reqId){
+			message.warning('无法定位事件唯一键（entryName='+entryName+'），请检查场景入参配置');
+			return;
+		}
+		this.setState({aiExplain:{open:true,url:'/ai/explain/decision/'+this.props.scenarioId,body:{reqId:reqId}}});
+	}
 
 	render(){
 		let columns = [
@@ -394,6 +418,7 @@ class ListEvent extends React.Component{
 
         	data['hitsDetail']=info.hitsDetail;
         	data['strategies']=info.strategies;
+        	data['__raw']=info; // v6.0：AI 解释需原始文档（fields.entryName 定位事件唯一键）
 
         	dataList.push(data);
         });
@@ -492,8 +517,13 @@ class ListEvent extends React.Component{
                             <div style={{float:"right"}}>
                             <Pagination onChange={this.selectPage} defaultCurrent={this.state.pageNo} defaultPageSize={this.state.pageSize} total={this.state.rowCount} />
                             </div>
-                        </div>                 
+                        </div>
                     </div>
+                    {this.state.aiExplain
+                        ? <AiExplainModal open={this.state.aiExplain.open} url={this.state.aiExplain.url}
+                            body={this.state.aiExplain.body} title="AI 决策解释"
+                            onClose={()=>this.setState({aiExplain:null})}/>
+                        : null}
                 </div>);
 	}
 }

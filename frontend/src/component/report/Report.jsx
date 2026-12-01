@@ -1,6 +1,6 @@
 import React from 'react';
 import {Breadcrumb, Menu, Form, Select} from 'antd';
-import {FileTextOutlined, PushpinOutlined} from '@ant-design/icons';
+import {FileTextOutlined, PushpinOutlined, SafetyCertificateOutlined} from '@ant-design/icons';
 
 const FormItem=Form.Item;
 
@@ -126,6 +126,7 @@ class Report extends React.Component{
                               { key:'event', label:<><FileTextOutlined />调用查询</> },
                               { key:'graph', label:<><PushpinOutlined />规则命中</> },
                               { key:'dashboard', label:<><FileTextOutlined />数据看板</> },
+                              { key:'health', label:<><SafetyCertificateOutlined />规则体检</> },
                             ]}
                         />
                     </div>
