@@ -96,6 +96,34 @@ public class PluginTest extends AbstractIntegrationTest {
         logger.info("{}", result);
     }
 
+    /** args 双形态回归（v5.4.0）：JSON 对象（v4.1 起 FeatureModal 保存契约）与 legacy "start,end" 字符串均可达插件。
+     *  对象形态此前经 asText 静默清空 → schema 参数丢失 → 插件 legacy 兜底失败。 */
+    @Test
+    public void substringArgsObjectAndLegacy() throws Exception {
+        // 对象形态（v4.1 UI 契约）
+        FeatureVO feature = new FeatureVO();
+        feature.setType("ENRICH");
+        com.fasterxml.jackson.databind.node.ObjectNode definition = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        definition.put("plugin", "SUBSTRING");
+        com.fasterxml.jackson.databind.node.ObjectNode args = definition.putObject("args");
+        args.put("start", 0);
+        args.put("end", 7);
+        definition.putArray("sourceFields").add("mobile");
+        feature.setDefinition(definition);
+        jsonInfo.put("mobile", "18516249909");
+        Assertions.assertEquals("1851624", execute("SUBSTRING", feature));
+
+        // legacy 自由字符串形态（parseArgs 解析失败 → 插件 getRawArgs 兜底）
+        FeatureVO legacy = new FeatureVO();
+        legacy.setType("ENRICH");
+        com.fasterxml.jackson.databind.node.ObjectNode legacyDef = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+        legacyDef.put("plugin", "SUBSTRING");
+        legacyDef.put("args", "0,7");
+        legacyDef.putArray("sourceFields").add("mobile");
+        legacy.setDefinition(legacyDef);
+        Assertions.assertEquals("1851624", execute("SUBSTRING", legacy));
+    }
+
     @Test
     public void GPS2LOCATION() {
         // 外部免费服务不可靠，链路级验证由 HTTP_UTIL 兼容路径承担

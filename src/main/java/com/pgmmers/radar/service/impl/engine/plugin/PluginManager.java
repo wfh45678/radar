@@ -153,7 +153,19 @@ public class PluginManager implements ApplicationContextAware {
                 sourceValues.add(jsonInfo == null ? null : jsonInfo.get(f));
             }
         }
-        String rawArgs = feature.getDefinition() == null ? null : feature.getDefinition().path("args").asText(null);
+        // args 兼容两种存储形态：JSON 对象（v4.1 起 FeatureModal 保存即对象）与字符串
+        // （v3 约定：JSON 对象字符串或自由文本 legacy 兜底）——容器形态直接 asText 会得空串
+        // 导致 schema 参数被静默清空，故统一序列化为字符串后走 schema 解析
+        com.fasterxml.jackson.databind.JsonNode argsNode =
+                feature.getDefinition() == null ? null : feature.getDefinition().path("args");
+        String rawArgs;
+        if (argsNode == null || argsNode.isMissingNode() || argsNode.isNull()) {
+            rawArgs = null;
+        } else if (argsNode.isContainerNode()) {
+            rawArgs = argsNode.toString();
+        } else {
+            rawArgs = argsNode.asText(null);
+        }
         Map<String, Object> typedArgs = parseArgs(schema, rawArgs);
         FeatureContext featureContext = contextFactory.createFeature(processor.key());
         FeatureRequest request = new FeatureRequest(
@@ -166,8 +178,9 @@ public class PluginManager implements ApplicationContextAware {
 
     /**
      * 按 schema 把管理端存储的 args 解析为类型化参数。
-     * v3 约定：schema 非空时 args 为 JSON 对象字符串；解析失败（存量行为：
-     * args 为自由字符串如 "0,7"、url、格式串）返回空 Map，由插件自行兜底。
+     * args 兼容 JSON 对象（v4.1 起 UI 契约，v5.4.0 起对象形态统一序列化后进入本解析）与
+     * JSON 对象字符串（v3 约定）；解析失败（存量行为：args 为自由字符串如 "0,7"、url、格式串）
+     * 返回空 Map，由插件自行兜底。
      */
     private Map<String, Object> parseArgs(List<ParamDescriptor> schema, String rawArgs) {
         if (schema == null || schema.isEmpty() || rawArgs == null || rawArgs.isBlank()) {
