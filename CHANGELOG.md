@@ -2,6 +2,21 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [5.5.1] - 2026-12-01
+
+### Fixed
+- **条件树前端校验 ReferenceError（v5.3.0 起潜伏，v5.5.0 发布后用户实测暴露）**：
+  v5.3 退役 Groovy 生成器时 validateRule 的操作符分支残留对已删除 getExpression 的
+  调用 → 保存含操作符的条件即抛 `getExpression is not defined`（决策树节点条件 /
+  规则编辑器条件 / 聚合特征过滤三个保存路径全中）。构建期不检查未定义标识符 +
+  E2E 未覆盖保存路径，故连续四个版本未暴露
+- 复原为纯完整性判定：ENTATTR 需已选列、CONST 需已填值，其余返回 null
+  （与退役前 getExpression 的真值语义对齐并收紧空操作数）
+
+### Verification
+- 测试服务器部署实测：决策树保存通过（用户确认）
+- 同类残留扫描（generateScript/processRule/processRules/getIndent）零引用
+
 ## [5.5.0] - 2026-12-01
 
 管理端体验升级：决策树编辑器可视化画布（前端单点改造，零新增依赖，definition 契约不变、后端零改动）。
