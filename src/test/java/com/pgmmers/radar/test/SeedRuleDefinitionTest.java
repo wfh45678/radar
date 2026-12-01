@@ -135,6 +135,11 @@ public class SeedRuleDefinitionTest {
                     if (depth == 0) {
                         List<String> fields = splitTuple(body.substring(start, i));
                         assertEquals(15, fields.size(), "元组列数异常");
+                        // v5.3 双括号回归守卫：ID 必须为纯数字（((85,...)) 形态会让首字段混入 '('
+                        // ——本地无 MySQL 导库验证，此断言拦住 Testcontainers/MySQL 8 import ERROR 1136 级别的基线损坏）
+                        assertTrue(fields.get(0).matches("\\d+"), "ID 字段应为纯数字: " + fields.get(0));
+                        assertTrue(fields.get(fields.size() - 1).matches("'\\d{4}-\\d{2}-\\d{2}.*'"),
+                                "UPDATE_TIME 字段形态异常: " + fields.get(fields.size() - 1));
                         String ruleDef = unescape(fields.get(12));
                         assertNotNull(ruleDef);
                         JsonNode node = MAPPER.readTree(ruleDef);
