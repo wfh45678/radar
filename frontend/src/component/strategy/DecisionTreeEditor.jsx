@@ -1,6 +1,6 @@
 import React,{Component} from 'react';
-import {Row,Col,Input,Button,Card,Tooltip,Select,InputNumber,Tag,Popconfirm,message,Spin,Tree,Empty,Divider} from 'antd';
-import {PlusOutlined,QuestionCircleOutlined,DeleteOutlined,SaveOutlined,ArrowLeftOutlined,BranchesOutlined,FlagOutlined,ApartmentOutlined,HistoryOutlined} from '@ant-design/icons';
+import {Row,Col,Input,Button,Card,Tooltip,Select,InputNumber,Tag,Popconfirm,message,Spin,Empty,Divider} from 'antd';
+import {PlusOutlined,QuestionCircleOutlined,DeleteOutlined,SaveOutlined,ArrowLeftOutlined,ApartmentOutlined,HistoryOutlined} from '@ant-design/icons';
 import {withParams} from '../utils/routerUtil';
 import { Link } from 'react-router';
 import {FetchUtil} from '../utils/fetchUtil';
@@ -8,6 +8,7 @@ import {strategyTypeOf} from './strategyTypes';
 import {validateRules} from '../utils/groovyUtil';
 import ComplexCondition from '../common/ComplexCondition';
 import DefinitionHistoryModal from './DefinitionHistoryModal';
+import TreeCanvas from './TreeCanvas';
 
 const DECISIONS = [
     {value:'pass', label:'通过(pass)', color:'green'},
@@ -16,11 +17,13 @@ const DECISIONS = [
 ];
 
 /**
- * 决策树编辑器（v4.0）：编辑策略 DEFINITION JSON（rootId + nodes 扁平节点表），
- * 保存 PUT /strategy/；执行由后端 DecisionTreeExecutor 解释（叶节点直出决策）。
+ * 决策树编辑器（v4.0；v5.5 左侧升级为可视化画布）：编辑策略 DEFINITION JSON
+ * （rootId + nodes 扁平节点表），保存 PUT /strategy/；执行由后端 DecisionTreeExecutor
+ * 解释（叶节点直出决策）。
  *
- * 布局：左侧 antd Tree 结构预览（画布版列入后续规划），右侧选中节点编辑面板；
- * 条件编辑复用 ComplexCondition/SimpleCondition 条件树组件（与规则编辑器同源）。
+ * 布局：左侧 TreeCanvas 画布（二叉树自动布局 + 是/否连线 + 平移缩放，点击选中），
+ * 右侧选中节点编辑面板；条件编辑复用 ComplexCondition/SimpleCondition 条件树组件
+ * （与规则编辑器同源）。
  */
 class DecisionTreeEditor extends Component{
 
@@ -139,47 +142,6 @@ class DecisionTreeEditor extends Component{
 
     nodeById=(id)=>{
         return this.state.nodes.find(n=>n.id===id)||null;
-    }
-
-    buildTreeData=()=>{
-        const title=(n)=>{
-            const isRoot=n.id===this.state.rootId;
-            const color=n.type==='LEAF'?(DECISIONS.find(d=>d.value===n.decision)||{color:'green'}).color:'blue';
-            return (
-                <span onClick={()=>this.setState({selectedId:n.id})}>
-                    {n.type==='LEAF'?<FlagOutlined style={{color:color}}/>:<BranchesOutlined style={{color:'#1890ff'}}/>}
-                    {' '}<Tag color={color}>{n.type==='LEAF'?(DECISIONS.find(d=>d.value===n.decision)||{label:'叶'}).label:'条件'}</Tag>
-                    {n.label||'（未命名）'}
-                    {isRoot?<Tag color="purple">根</Tag>:null}
-                    <span style={{color:'#bbb',fontSize:12,marginLeft:4}}>{n.id}</span>
-                </span>
-            );
-        };
-        const toTreeData=(n)=>{
-            const children=[];
-            if(n.type==='CONDITION'){
-                const t=this.nodeById(n.trueChild);
-                const f=this.nodeById(n.falseChild);
-                if(t){ children.push({key:t.id,title:title(t),children:toTreeData(t)}); }
-                if(f){ children.push({key:f.id,title:title(f),children:toTreeData(f)}); }
-            }
-            return children;
-        };
-        const root=this.nodeById(this.state.rootId);
-        const treeData=[];
-        if(root){
-            treeData.push({key:root.id,title:title(root),children:toTreeData(root)});
-        }
-        // 未挂接节点分组
-        const attached=new Set();
-        const walk=(n)=>{ attached.add(n.id); if(n.type==='CONDITION'){ const t=this.nodeById(n.trueChild); const f=this.nodeById(n.falseChild); if(t){walk(t);} if(f){walk(f);} } };
-        if(root){ walk(root); }
-        const orphans=this.state.nodes.filter(n=>!attached.has(n.id));
-        if(orphans.length>0){
-            treeData.push({key:'__orphans__',title:<span><Tag color="orange">未挂接</Tag>游离节点</span>,
-                children:orphans.map(n=>({key:n.id,title:title(n),children:[]}))});
-        }
-        return treeData;
     }
 
     // ===== 校验与保存 =====
@@ -377,11 +339,10 @@ class DecisionTreeEditor extends Component{
                                         {' '}<Button size="small" type="dashed" icon={<PlusOutlined/>} onClick={this.addNode.bind(this,'LEAF')}>叶节点</Button>
                                     </span>
                                 }>
-                                {this.buildTreeData().length>0
-                                    ? <Tree treeData={this.buildTreeData()}
-                                        selectedKeys={this.state.selectedId?[this.state.selectedId]:[]}
-                                        onSelect={(keys)=>{ if(keys.length>0){ this.setState({selectedId:keys[0]}); } }}
-                                        defaultExpandAll/>
+                                {this.state.nodes.length>0
+                                    ? <TreeCanvas nodes={this.state.nodes} rootId={this.state.rootId}
+                                        selectedId={this.state.selectedId}
+                                        onSelect={(id)=>this.setState({selectedId:id})}/>
                                     : <Empty description="空树：添加条件节点作为起点"/>
                                 }
                             </Card>
