@@ -123,6 +123,31 @@ public class SearchEngineServiceImpl implements SearchEngineService {
     }
 
     @Override
+    public Map<String, Long> termsCounts(String index, String field, Query query) throws IOException {
+        SearchResponse<JsonData> response = client.search(s -> {
+            s.index(index).size(0);
+            if (query != null) {
+                s.query(query);
+            }
+            s.aggregations("terms", a -> a.terms(t -> t.field(field).size(10)));
+            return s;
+        }, JsonData.class);
+        return parseTermsCounts(response);
+    }
+
+    /** 解析 terms 聚合响应（包内可见便于单测）：keyword 桶名 → docCount；非 terms 桶忽略。 */
+    Map<String, Long> parseTermsCounts(SearchResponse<JsonData> response) {
+        Map<String, Long> counts = new java.util.HashMap<>();
+        response.aggregations().forEach((aggName, aggregate) -> {
+            if (aggregate.isSterms()) {
+                aggregate.sterms().buckets().array()
+                        .forEach(b -> counts.put(b.key()._toJsonString(), b.docCount()));
+            }
+        });
+        return counts;
+    }
+
+    @Override
     public boolean indexExist(String index) throws IOException {
         return client.indices().exists(e -> e.index(index)).value();
     }

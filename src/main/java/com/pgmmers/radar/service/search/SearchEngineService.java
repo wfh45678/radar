@@ -39,6 +39,13 @@ public interface SearchEngineService {
      */
     Map<String, Long> filterCounts(String index, Map<String, Query> namedFilters, Query postFilter) throws IOException;
 
+    /**
+     * 词条分布计数（v6.1 异因分析）：keyword 字段 terms 聚合 → 桶名 → docCount
+     * （如 strategies.&lt;name&gt;.risk 决策分布、fields.&lt;x&gt; 值分布）。size 固定 10，
+     * 按 docCount 降序（ES 默认）；query 为作用域过滤（如时间范围），可空。
+     */
+    Map<String, Long> termsCounts(String index, String field, Query query) throws IOException;
+
     boolean indexExist(String index) throws IOException;
 
     boolean createIndex(String index, String indexAlias, String jsonMapping) throws IOException;

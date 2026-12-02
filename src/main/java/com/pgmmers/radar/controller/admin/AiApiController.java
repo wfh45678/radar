@@ -3,7 +3,9 @@ package com.pgmmers.radar.controller.admin;
 import com.pgmmers.radar.model.vo.ai.AiConfigVO;
 import com.pgmmers.radar.service.ai.AiChatService;
 import com.pgmmers.radar.service.ai.AiConfigService;
+import com.pgmmers.radar.service.ai.AnomalyAnalysisService;
 import com.pgmmers.radar.service.ai.DecisionExplainService;
+import com.pgmmers.radar.service.ai.RuleDraftService;
 import com.pgmmers.radar.service.ai.RuleHealthCheckService;
 import com.pgmmers.radar.service.ai.client.OpenAiCompatClient;
 import com.pgmmers.radar.service.common.CommonResult;
@@ -60,6 +62,12 @@ public class AiApiController {
 
     @Autowired
     private RuleHealthCheckService ruleHealthCheckService;
+
+    @Autowired
+    private AnomalyAnalysisService anomalyAnalysisService;
+
+    @Autowired
+    private RuleDraftService ruleDraftService;
 
     // ===== T1 配置 =====
 
@@ -153,6 +161,48 @@ public class AiApiController {
         CommonResult result = new CommonResult();
         result.setMsg(e.getMessage());
         result.getData().put("code", "AI_NOT_CONFIGURED");
+        return result;
+    }
+
+    // ===== v6.1 T4 异因分析 =====
+
+    /** 双时间窗对比（零 Token，引擎侧现算）。 */
+    @PostMapping("/anomaly/{scenarioId}")
+    public CommonResult anomaly(@PathVariable Long scenarioId,
+                                @RequestParam(required = false) Integer windowDays,
+                                @RequestParam(required = false) Integer recentWindow) {
+        CommonResult result = new CommonResult();
+        result.getData().put("report", anomalyAnalysisService.compare(scenarioId, windowDays, recentWindow));
+        result.setSuccess(true);
+        return result;
+    }
+
+    /** 归因解读（可选耗 Token，流式）。 */
+    @PostMapping(value = "/anomaly/{scenarioId}/explain", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter explainAnomaly(@PathVariable Long scenarioId,
+                                     @RequestParam(required = false) Integer windowDays,
+                                     @RequestParam(required = false) Integer recentWindow,
+                                     HttpServletResponse response) {
+        AiConfigVO config = aiChatService.requireConfig();
+        AnomalyAnalysisService.AnomalyReport report =
+                anomalyAnalysisService.compare(scenarioId, windowDays, recentWindow);
+        DecisionExplainService.ExplainMaterial material = anomalyAnalysisService.buildExplainMaterial(report);
+        return stream(material, AiChatService.FEATURE_ANOMALY_EXPLAIN, config, response);
+    }
+
+    // ===== v6.1 T5 NL 起草规则 =====
+
+    /** 起草：一句话描述 → 双闸门校验 → 可填充草稿 / 逐条原因（非流式，不落库）。 */
+    @PostMapping("/draft-rule/{scenarioId}")
+    public CommonResult draftRule(@PathVariable Long scenarioId,
+                                  @RequestBody Map<String, String> body) {
+        CommonResult result = new CommonResult();
+        String description = body == null ? null : body.get("description");
+        RuleDraftService.DraftResult draft = ruleDraftService.draft(scenarioId, description);
+        result.getData().put("success", draft.success());
+        result.getData().put("draft", draft.draft());
+        result.getData().put("violations", draft.violations());
+        result.setSuccess(true);
         return result;
     }
 

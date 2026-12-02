@@ -25,6 +25,8 @@ public class AiChatService {
 
     public static final String FEATURE_DECISION_EXPLAIN = "decision_explain";
     public static final String FEATURE_HEALTH_EXPLAIN = "health_explain";
+    public static final String FEATURE_ANOMALY_EXPLAIN = "anomaly_explain";
+    public static final String FEATURE_DRAFT_RULE = "draft_rule";
 
     /** AI 未配置/停用（控制器转为 409 明确错误码，前端据此隐藏 AI 入口）。 */
     public static class AiNotConfiguredException extends RuntimeException {
@@ -74,6 +76,27 @@ public class AiChatService {
         } catch (Exception e) {
             engineMetrics.recordAiRequest(feature, "error");
             logger.warn("ai chat failed, feature={}, reason={}", feature, e.getMessage());
+            throw e instanceof AiCallException ae ? ae : new AiCallException(e.getMessage());
+        } finally {
+            engineMetrics.recordAiDuration(feature, System.currentTimeMillis() - start);
+        }
+    }
+
+    /**
+     * 非流式对话（v6.1 NL 起草用，结构化输出无流式价值）。
+     * 指标口径与流式一致（feature=draft_rule）。
+     */
+    public String chat(String feature, AiConfigVO config, List<OpenAiCompatClient.ChatMessage> messages) {
+        long start = System.currentTimeMillis();
+        try {
+            OpenAiCompatClient.ChatResult result = client.chat(config, messages);
+            engineMetrics.recordAiRequest(feature, "success");
+            logger.info("ai chat done (non-stream), feature={}, promptTokens={}, completionTokens={}",
+                    feature, result.promptTokens(), result.completionTokens());
+            return result.text();
+        } catch (Exception e) {
+            engineMetrics.recordAiRequest(feature, "error");
+            logger.warn("ai chat failed (non-stream), feature={}, reason={}", feature, e.getMessage());
             throw e instanceof AiCallException ae ? ae : new AiCallException(e.getMessage());
         } finally {
             engineMetrics.recordAiDuration(feature, System.currentTimeMillis() - start);

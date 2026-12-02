@@ -180,6 +180,47 @@ public class OpenAiCompatClient {
         }
     }
 
+    /**
+     * 非流式对话（v6.1 NL 起草用）：一次返回完整回复文本 + token 用量。
+     * HTTP 非 2xx 抛 IllegalStateException（同流式口径）。
+     */
+    public ChatResult chat(AiConfigVO cfg, List<ChatMessage> messages) {
+        RestClient client = buildClient(cfg);
+        Map<String, Object> payload = Map.of(
+                "model", cfg.getModel(),
+                "messages", messages,
+                "temperature", cfg.getTemperature() == null ? 0.2 : cfg.getTemperature(),
+                "max_tokens", cfg.getMaxTokens() == null ? 1024 : cfg.getMaxTokens());
+        long[] usage = new long[2];
+        StringBuilder text = new StringBuilder();
+        client.post()
+                .uri("/chat/completions")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + cfg.getPlainApiKey())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(payload)
+                .exchange((request, response) -> {
+                    if (response.getStatusCode().isError()) {
+                        throw toError("对话", response);
+                    }
+                    try {
+                        JsonNode root = MAPPER.readTree(response.getBody().readAllBytes());
+                        JsonNode content = root.path("choices").path(0).path("message").path("content");
+                        if (!content.isMissingNode() && !content.isNull()) {
+                            text.append(content.asText());
+                        }
+                        JsonNode usageNode = root.path("usage");
+                        if (usageNode.isObject()) {
+                            usage[0] = usageNode.path("prompt_tokens").asLong(0);
+                            usage[1] = usageNode.path("completion_tokens").asLong(0);
+                        }
+                    } catch (IOException e) {
+                        throw new IllegalStateException("响应解析失败: " + e.getMessage(), e);
+                    }
+                    return null;
+                });
+        return new ChatResult(text.toString(), usage[0], usage[1]);
+    }
+
     /** 便捷：单轮 system+user 消息列表。 */
     public static List<ChatMessage> messages(String system, String user) {
         List<ChatMessage> list = new ArrayList<>();
