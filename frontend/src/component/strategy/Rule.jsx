@@ -2,7 +2,7 @@
 import React from 'react';
 
 import {Form, Input, InputNumber, Breadcrumb, Row, Col, Card, Select, Button, Cascader, Tooltip, message, Modal} from 'antd';
-import {PlusOutlined, QuestionCircleOutlined} from '@ant-design/icons';
+import {PlusOutlined, QuestionCircleOutlined, RobotOutlined} from '@ant-design/icons';
 
 const FormItem = Form.Item;
 
@@ -11,6 +11,7 @@ import ComplexCondition from '../common/ComplexCondition';
 import {validateRules} from '../utils/groovyUtil';
 import {FetchUtil} from '../utils/fetchUtil';
 import {trim} from '../utils/validateUtil';
+import AiDraftModal from '../ai/AiDraftModal';
 const { Option } = Select;
 
 export default class Rule extends React.Component{
@@ -394,10 +395,36 @@ export default class Rule extends React.Component{
 				      	<Col span={4} offset={4}>
                         	<Button type="primary" onClick={this.handleSubmit.bind(this,isValidated)}>保存</Button>{' '}
                         	<Button type="primary" onClick={this.props.delete}>删除</Button>
+                        	{this.state.aiEnabled
+                        		? <Button ghost type="primary" icon={<RobotOutlined/>} style={{marginLeft:8}}
+                        			onClick={()=>this.setState({aiDraftOpen:true})}>AI 起草</Button>
+                        		: null}
                         </Col>
                     </Row>
                 </div>
+				{this.state.aiDraftOpen
+					? <AiDraftModal open={this.state.aiDraftOpen} scenarioId={this.props.scenarioId}
+						onClose={()=>this.setState({aiDraftOpen:false})}
+						onFill={(draft)=>{
+							this.setState({
+								label:draft.label||'',
+								initScore:String(draft.initScore==null?'0':draft.initScore),
+								baseNum:String(draft.baseNum==null?'0':draft.baseNum),
+								operator:draft.operator||'ADD',
+								featureName:draft.featureName||'',
+								rate:String(draft.rate==null?'100':draft.rate),
+								max:String(draft.max==null?'0':draft.max),
+								ruleDefinition:draft.ruleDefinition||null
+							});
+						}}/>
+					: null}
         	</div>
 		);
+	}
+
+	componentDidMount(){
+		// v6.1：AI 起草入口降级判定（未配置 AI 时按钮不渲染）
+		FetchUtil('/ai/config/status','GET','',
+			(data)=>{ this.setState({aiEnabled:data.data.enabled===true}); });
 	}
 }

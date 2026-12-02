@@ -28,6 +28,7 @@ import ConfigCenter from './component/config/ConfigCenter';
 import PluginManagement from './component/plugin/PluginManagement';
 import AiSetting from './component/ai/AiSetting';
 import RulesHealthCheck from './component/report/RulesHealthCheck';
+import AnomalyAnalysis from './component/report/AnomalyAnalysis';
 
 import Index from './component/Index';
 import Login from './component/Login';
@@ -105,6 +106,7 @@ const router = createHashRouter([
               { path: 'ruleid/:scenarioId/:ruleId/:strategyName', element: <ListEvent /> },
               { path: 'dashboard', element: <DashBoard /> },
               { path: 'health', element: <RulesHealthCheck /> },
+              { path: 'anomaly', element: <AnomalyAnalysis /> },
             ],
           },
           { path: 'config', element: <ConfigCenter /> },

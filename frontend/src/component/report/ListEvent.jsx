@@ -135,8 +135,10 @@ class ListEvent extends React.Component{
         // v6.0：AI 解释入口降级判定（未配置 AI 时按钮不渲染）+ 场景 entryName（事件唯一键）
         FetchUtil('/ai/config/status','GET','',
             (data)=>{ this.setState({aiEnabled:data.data.enabled===true}); });
-        FetchUtil('/scenario/'+this.props.scenarioId,'GET','',
-            (data)=>{ this.setState({modelEntryName:(data.data.model&&data.data.model.entryName)||'eventId'}); });
+        if(this.props.scenarioId){
+            FetchUtil('/scenario/'+this.props.scenarioId,'GET','',
+                (data)=>{ this.setState({modelEntryName:(data.data.model&&data.data.model.entryName)||'eventId'}); });
+        }
     }
 
 
