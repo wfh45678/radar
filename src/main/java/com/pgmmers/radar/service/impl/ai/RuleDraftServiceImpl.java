@@ -119,8 +119,8 @@ public class RuleDraftServiceImpl implements RuleDraftService {
         return new DraftResult(success, success ? draft : null, violations);
     }
 
-    /** 取文本中首个 `{` 到末个 `}` 之间的内容（剥离 fence/解释文本）；无 JSON 返回 null。 */
-    static JsonNode extractJson(String raw) {
+    /** 取文本中首个 `{` 到末个 `}` 之间的内容（剥离 fence/解释文本）；无 JSON 返回 null。公开静态供单测。 */
+    public static JsonNode extractJson(String raw) {
         if (raw == null) {
             return null;
         }

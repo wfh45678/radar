@@ -46,6 +46,14 @@ class AiAssistantIntegrationTest extends AbstractIntegrationTest {
     private static final String CAPTCHA = "ITCAP" + UNIQUE;
     private static final String STUB_MARKER = "AI_STUB_OK_该笔交易命中大额规则";
 
+    /** NL 起草桩返回的 fence 包裹 JSON（字段/特征为 transaction 模板字典内合法名）。 */
+    private static final String DRAFT_JSON = "{\"label\":\"大额交易\",\"comment\":\"金额>4000\",\"initScore\":20,"
+            + "\"baseNum\":1,\"operator\":\"ADD\",\"rate\":100,\"max\":0,"
+            + "\"featureName\":\"features.tran_ip_1_day_qty\","
+            + "\"ruleDefinition\":{\"class\":\"PDCT\",\"linking\":\"All\",\"conditions\":[{"
+            + "\"class\":\"SMPL\",\"operator\":\"Greater\",\"expressions\":["
+            + "{\"class\":\"ENTATTR\",\"column\":\"amount\"},{\"class\":\"CONST\",\"type\":\"DOUBLE\",\"value\":\"4000\"}]}]}}";
+
     @Autowired
     private org.springframework.boot.test.web.client.TestRestTemplate rest;
 
@@ -178,16 +186,28 @@ class AiAssistantIntegrationTest extends AbstractIntegrationTest {
     @Test
     @Order(4)
     void step4_configureStubAndExplain() throws Exception {
-        // SSE 桩：两段 delta + usage + [DONE]
+        // LLM 桩：按请求体分流——stream=true 返回 SSE 帧；否则返回 JSON message.content
+        // （起草内容为 fence 包裹 JSON，验证容错解析路径）
         stub = HttpServer.create(new InetSocketAddress(0), 0);
         stub.createContext("/v1/chat/completions", (HttpExchange exchange) -> {
-            StringBuilder sse = new StringBuilder();
-            sse.append("data: {\"choices\":[{\"delta\":{\"content\":\"" + STUB_MARKER.substring(0, 10) + "\"}}]}\n");
-            sse.append("data: {\"choices\":[{\"delta\":{\"content\":\"" + STUB_MARKER.substring(10) + "\"}}]}\n");
-            sse.append("data: {\"choices\":[],\"usage\":{\"prompt_tokens\":42,\"completion_tokens\":8}}\n");
-            sse.append("data: [DONE]\n");
-            byte[] body = sse.toString().getBytes(StandardCharsets.UTF_8);
-            exchange.getResponseHeaders().set("Content-Type", "text/event-stream");
+            String req = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            byte[] body;
+            String contentType;
+            if (req.contains("\"stream\":true")) {
+                StringBuilder sse = new StringBuilder();
+                sse.append("data: {\"choices\":[{\"delta\":{\"content\":\"" + STUB_MARKER.substring(0, 10) + "\"}}]}\n");
+                sse.append("data: {\"choices\":[{\"delta\":{\"content\":\"" + STUB_MARKER.substring(10) + "\"}}]}\n");
+                sse.append("data: {\"choices\":[],\"usage\":{\"prompt_tokens\":42,\"completion_tokens\":8}}\n");
+                sse.append("data: [DONE]\n");
+                body = sse.toString().getBytes(StandardCharsets.UTF_8);
+                contentType = "text/event-stream";
+            } else {
+                String content = "好的，起草如下：```json\\n" + DRAFT_JSON.replace("\"", "\\\"").replace("\n", "\\n") + "\\n```";
+                body = ("{\"choices\":[{\"message\":{\"content\":\"" + content + "\"}},"
+                        + "\"usage\":{\"prompt_tokens\":88,\"completion_tokens\":60}}").getBytes(StandardCharsets.UTF_8);
+                contentType = "application/json";
+            }
+            exchange.getResponseHeaders().set("Content-Type", contentType);
             exchange.sendResponseHeaders(200, body.length);
             try (OutputStream out = exchange.getResponseBody()) {
                 out.write(body);
@@ -227,7 +247,7 @@ class AiAssistantIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     @Order(5)
-    void step5_probeAndDisable() {
+    void step5_probeAnomalyDraft() {
         // 探活：命中桩，返回延迟
         Map<String, Object> config = new HashMap<>();
         config.put("baseUrl", "http://localhost:" + stubPort + "/v1");
@@ -239,11 +259,35 @@ class AiAssistantIntegrationTest extends AbstractIntegrationTest {
                 withAuth(new JSONObject(config).toJSONString()));
         Assertions.assertTrue(parse(test, "探活").getBooleanValue("success"), test.getBody());
 
+        // v6.1 异因分析：双窗对比结构（零 Token，LLM 不参与）
+        ResponseEntity<String> anomaly = exchange(HttpMethod.POST,
+                "/services/v1/ai/anomaly/" + scenarioId + "?windowDays=30&recentWindow=7", withAuth(null));
+        Assertions.assertTrue(parse(anomaly, "异因分析").getBooleanValue("success"), anomaly.getBody());
+        Assertions.assertNotNull(parse(anomaly, "异因分析").getJSONObject("data")
+                .getJSONObject("report").getJSONArray("strategies"), anomaly.getBody());
+
+        // v6.1 NL 起草：fence 包裹 JSON → 容错解析 → 双闸门（字段/特征均为模板字典合法名）→ 草稿
+        ResponseEntity<String> draft = exchange(HttpMethod.POST,
+                "/services/v1/ai/draft-rule/" + scenarioId,
+                withAuth("{\"description\":\"单笔金额大于 4000 的交易加 20 分\"}"));
+        JSONObject draftJson = parse(draft, "NL 起草");
+        Assertions.assertTrue(draftJson.getBooleanValue("success"), draft.getBody());
+        Assertions.assertTrue(draftJson.getJSONObject("data").getBooleanValue("success"),
+                "草稿应通过双闸门: " + draft.getBody());
+        Assertions.assertEquals("大额交易",
+                draftJson.getJSONObject("data").getJSONObject("draft").getString("label"), draft.getBody());
+    }
+
+    @Test
+    @Order(6)
+    void step6_disable() {
         // 停用 → status=false（清理 + 降级约定回归）
-        Map<String, Object> disable = new HashMap<>(config);
-        disable.put("status", 0);
+        Map<String, Object> disable = new HashMap<>();
         disable.put("baseUrl", "http://localhost:" + stubPort + "/v1");
+        disable.put("plainApiKey", "sk-it-stub");
         disable.put("model", "stub-model");
+        disable.put("timeoutMs", 10000);
+        disable.put("status", 0);
         ResponseEntity<String> save = exchange(HttpMethod.PUT, "/services/v1/ai/config",
                 withAuth(new JSONObject(disable).toJSONString()));
         Assertions.assertTrue(parse(save, "停用保存").getBooleanValue("success"), save.getBody());

@@ -167,14 +167,15 @@ public class AnomalyAnalysisServiceImpl implements AnomalyAnalysisService {
 
     // ===== 内部 =====
 
-    /** 通过率 = pass 占比（pass+review+reject）；总基数 0 → null（无数据）。 */
-    static Double passRateOf(Map<String, Long> dist) {
+    /** 通过率 = pass 占比（pass+review+reject）；总基数 0 → null（无数据）。公开静态供单测。 */
+    public static Double passRateOf(Map<String, Long> dist) {
         long pass = dist.getOrDefault("pass", 0L);
         long total = pass + dist.getOrDefault("review", 0L) + dist.getOrDefault("reject", 0L);
         return total == 0 ? null : (double) pass / total;
     }
 
-    static Double deltaPassRate(Map<String, Long> recent, Map<String, Long> baseline) {
+    /** Δ通过率 = 近端 − 基线；任一侧无数据返回 null。公开静态供单测。 */
+    public static Double deltaPassRate(Map<String, Long> recent, Map<String, Long> baseline) {
         Double r = passRateOf(recent);
         Double b = passRateOf(baseline);
         return r == null || b == null ? null : r - b;

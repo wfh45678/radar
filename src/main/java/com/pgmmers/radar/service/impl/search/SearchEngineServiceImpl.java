@@ -135,8 +135,8 @@ public class SearchEngineServiceImpl implements SearchEngineService {
         return parseTermsCounts(response);
     }
 
-    /** 解析 terms 聚合响应（包内可见便于单测）：keyword 桶名 → docCount；非 terms 桶忽略。 */
-    Map<String, Long> parseTermsCounts(SearchResponse<JsonData> response) {
+    /** 解析 terms 聚合响应（公开静态便于跨包单测）：keyword 桶名 → docCount；非 terms 桶忽略。 */
+    public Map<String, Long> parseTermsCounts(SearchResponse<JsonData> response) {
         Map<String, Long> counts = new java.util.HashMap<>();
         response.aggregations().forEach((aggName, aggregate) -> {
             if (aggregate.isSterms()) {
