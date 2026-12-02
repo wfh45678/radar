@@ -2,6 +2,36 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [6.1.0] - 2026-12-03
+
+AI 风控助手二期（roadmap P3-2/P3-3，[plan-v6.1](docs/plan-v6.1.md)）：异因分析（应用内版）+
+NL 起草规则（简化版）。复用 v6.0 基座（无新表/无新频道），四军规不变，未配置 AI 行为与 v6.0 一致。
+
+### Added
+- **异因分析**（报表新增「异因分析」Tab，零 Token）：双时间窗对比——逐 ACTIVE 策略决策分布
+  （terms 聚合 `strategies.<name>.risk`，通过率/Δ通过率，事件量零基数标无数据）+ Top 变化规则
+  命中量（filterCounts 双窗，delta 降序 Top 10，基线 ≥50 防小基数误报）；观察窗/近端窗可调；
+  「AI 归因解读」可选耗 Token（材料封闭，只描述对比事实不下操作结论）
+- **NL 起草规则**（规则编辑器「AI 起草」按钮）：一句话业务描述 → LLM 结构化规则 JSON
+  （非流式，markdown fence 容错解析，字典上下文全量进 prompt）→ **双闸门校验**：
+  条件树递归结构（PDCT/SMPL、操作符 ∈ ConditionOperator 20 枚举白名单、操作数完备）
+  + 字典校验（ENTATTR ∈ 字段∪特征、InList 常量 ∈ 名单）——任一失败整体拒绝并逐条展示原因；
+  通过则填充现有 Rule 表单（label/计分参数/条件树），人工核对后走既有保存通路——
+  LLM 输出无绕过人工保存的落库路径
+- SearchEngineService 新增 `termsCounts`（keyword terms 聚合）；AiChatService 新增非流式
+  `chat` 入口（指标同口径 feature=draft_rule）
+
+### BREAKING
+- 无（无新表/无新频道；功能未配置时按钮不渲染，行为与 v6.0 一致）
+
+### Verification
+- 本地 118 例全绿（+13：terms 解析真 SearchResponse 构造、通过率/Δ边界、双闸门全套
+  8 边界含 fence 容错）
+- L3 AiAssistantIntegrationTest 扩步：桩按请求体分流 SSE/JSON → 异因双窗结构断言 →
+  NL 起草 fence JSON 双闸门通过路径 → 停用降级回归（CI 执行）
+- E2E ai-admin.spec.ts（CI）：未配置默认态——AI 设置页渲染、异因 Tab 可用且 AI 按钮不渲染、
+  规则编辑器 AI 起草按钮不渲染
+
 ## [6.0.0] - 2026-12-01
 
 AI 风控助手一期（roadmap P3-1，[plan-v6.0](docs/plan-v6.0.md)）：AI 基座 + 决策解释 + 规则健康巡检。
