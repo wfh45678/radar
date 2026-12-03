@@ -148,6 +148,71 @@ public class SearchEngineServiceImpl implements SearchEngineService {
     }
 
     @Override
+    public Map<String, Map<String, Double>> multiAgg(String index, Map<String, AggSpec> specs, Query query)
+            throws IOException {
+        if (specs == null || specs.isEmpty()) {
+            return Map.of();
+        }
+        SearchResponse<JsonData> response = client.search(s -> {
+            s.index(index).size(0);
+            if (query != null) {
+                s.query(query);
+            }
+            specs.forEach((name, spec) -> {
+                switch (spec.kind()) {
+                case TERMS -> s.aggregations(name, a -> a.terms(t -> t.field(spec.field()).size(10)));
+                case AVG -> s.aggregations(name, a -> a.stats(st -> st.field(spec.field())));
+                case P95 -> s.aggregations(name, a -> a.percentiles(p -> p.field(spec.field())));
+                }
+            });
+            return s;
+        }, JsonData.class);
+        return parseMultiAgg(response);
+    }
+
+    /** 解析多聚合响应（公开静态便于跨包单测）：聚合名 → (键 → 值)；未知聚合类型忽略。 */
+    public Map<String, Map<String, Double>> parseMultiAgg(SearchResponse<JsonData> response) {
+        Map<String, Map<String, Double>> out = new java.util.HashMap<>();
+        response.aggregations().forEach((aggName, aggregate) -> {
+            if (aggregate.isSterms()) {
+                Map<String, Double> buckets = new java.util.HashMap<>();
+                aggregate.sterms().buckets().array()
+                        .forEach(b -> buckets.put(b.key()._toJsonString(), (double) b.docCount()));
+                out.put(aggName, buckets);
+            } else if (aggregate.isStats()) {
+                Map<String, Double> stats = new java.util.HashMap<>();
+                stats.put("count", (double) aggregate.stats().count());
+                stats.put("avg", aggregate.stats().avg());
+                stats.put("min", aggregate.stats().min());
+                stats.put("max", aggregate.stats().max());
+                out.put(aggName, stats);
+            } else if (aggregate.isTdigestPercentiles()) {
+                // percentiles 聚合默认 tdigest 变体：values().keyed() 为 Map<String,String>（"95.0"→"123.0"）
+                out.put(aggName, stringsToDoubles(aggregate.tdigestPercentiles().values().keyed()));
+            } else if (aggregate.isHdrPercentiles()) {
+                out.put(aggName, stringsToDoubles(aggregate.hdrPercentiles().values().keyed()));
+            }
+        });
+        return out;
+    }
+
+    /** 字符串数值 Map → Double Map（Infinity/NaN 等空桶哨兵跳过）。 */
+    private static Map<String, Double> stringsToDoubles(Map<String, String> keyed) {
+        Map<String, Double> out = new java.util.HashMap<>();
+        keyed.forEach((k, v) -> {
+            try {
+                double d = Double.parseDouble(v);
+                if (!Double.isNaN(d) && !Double.isInfinite(d)) {
+                    out.put(k, d);
+                }
+            } catch (NumberFormatException ignore) {
+                // 非数值哨兵（如空桶 "NaN"）跳过
+            }
+        });
+        return out;
+    }
+
+    @Override
     public boolean indexExist(String index) throws IOException {
         return client.indices().exists(e -> e.index(index)).value();
     }

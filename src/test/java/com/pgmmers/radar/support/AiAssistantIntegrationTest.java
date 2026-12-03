@@ -280,7 +280,33 @@ class AiAssistantIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     @Order(6)
-    void step6_disable() {
+    void step6_distributionWatch() {
+        // v6.2 特征分布监控：混合清单（合法字段 + 合法特征 + 不存在字段），零 Token 现算
+        // 不可聚合项进 unavailable 容错；监控结果 AI 解读命中 SSE 桩
+        String body = "{\"items\":["
+                + "{\"kind\":\"FIELD\",\"name\":\"amount\"},"
+                + "{\"kind\":\"FEATURE\",\"name\":\"tran_ip_1_day_qty\"},"
+                + "{\"kind\":\"FIELD\",\"name\":\"notExistField\"}"
+                + "],\"windowDays\":30,\"recentWindow\":7,\"shiftThreshold\":0.2,\"minCount\":50}";
+        ResponseEntity<String> watch = exchange(HttpMethod.POST,
+                "/services/v1/ai/distribution/" + scenarioId, withAuth(body));
+        JSONObject watchJson = parse(watch, "特征分布监控");
+        Assertions.assertTrue(watchJson.getBooleanValue("success"), watch.getBody());
+        JSONObject report = watchJson.getJSONObject("data").getJSONObject("report");
+        Assertions.assertNotNull(report, watch.getBody());
+        Assertions.assertTrue(report.getIntValue("checked") >= 2, "至少应检查 amount 与特征: " + report);
+        Assertions.assertTrue(report.getJSONArray("unavailable").stream()
+                .anyMatch(u -> String.valueOf(u).contains("notExistField")), "不存在字段应进 unavailable: " + report);
+
+        ResponseEntity<String> explain = exchange(HttpMethod.POST,
+                "/services/v1/ai/distribution/" + scenarioId + "/explain", withAuth(body));
+        Assertions.assertEquals(200, explain.getStatusCode().value(), explain.getBody());
+        Assertions.assertTrue(explain.getBody().contains("[DONE]"), explain.getBody());
+    }
+
+    @Test
+    @Order(7)
+    void step7_disable() {
         // 停用 → status=false（清理 + 降级约定回归）
         Map<String, Object> disable = new HashMap<>();
         disable.put("baseUrl", "http://localhost:" + stubPort + "/v1");

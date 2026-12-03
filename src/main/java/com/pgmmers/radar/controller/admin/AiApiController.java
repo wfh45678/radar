@@ -5,6 +5,7 @@ import com.pgmmers.radar.service.ai.AiChatService;
 import com.pgmmers.radar.service.ai.AiConfigService;
 import com.pgmmers.radar.service.ai.AnomalyAnalysisService;
 import com.pgmmers.radar.service.ai.DecisionExplainService;
+import com.pgmmers.radar.service.ai.DistributionWatchService;
 import com.pgmmers.radar.service.ai.RuleDraftService;
 import com.pgmmers.radar.service.ai.RuleHealthCheckService;
 import com.pgmmers.radar.service.ai.client.OpenAiCompatClient;
@@ -13,6 +14,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -68,6 +70,9 @@ public class AiApiController {
 
     @Autowired
     private RuleDraftService ruleDraftService;
+
+    @Autowired
+    private DistributionWatchService distributionWatchService;
 
     // ===== T1 配置 =====
 
@@ -204,6 +209,53 @@ public class AiApiController {
         result.getData().put("violations", draft.violations());
         result.setSuccess(true);
         return result;
+    }
+
+    // ===== v6.2 特征分布监控 =====
+
+    /** 监控项：kind（FIELD/FEATURE）+ 裸名。 */
+    public record WatchRequestItem(String kind, String name) {
+    }
+
+    public record WatchRequest(List<WatchRequestItem> items, Integer windowDays, Integer recentWindow,
+                               Double shiftThreshold, Long minCount) {
+    }
+
+    /** 双窗漂移检测（零 Token，引擎侧现算）。 */
+    @PostMapping("/distribution/{scenarioId}")
+    public CommonResult distribution(@PathVariable Long scenarioId,
+                                     @RequestBody WatchRequest request) {
+        CommonResult result = new CommonResult();
+        WatchRequest req = request == null ? new WatchRequest(List.of(), null, null, null, null) : request;
+        result.getData().put("report", distributionWatchService.watch(scenarioId,
+                toWatchItems(req), req.windowDays(), req.recentWindow(), req.shiftThreshold(), req.minCount()));
+        result.setSuccess(true);
+        return result;
+    }
+
+    /** 监控结果 AI 解读（可选耗 Token，流式）。 */
+    @PostMapping(value = "/distribution/{scenarioId}/explain", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter explainDistribution(@PathVariable Long scenarioId,
+                                          @RequestBody WatchRequest request,
+                                          HttpServletResponse response) {
+        AiConfigVO config = aiChatService.requireConfig();
+        WatchRequest req = request == null ? new WatchRequest(List.of(), null, null, null, null) : request;
+        DistributionWatchService.WatchReport report = distributionWatchService.watch(scenarioId,
+                toWatchItems(req), req.windowDays(), req.recentWindow(), req.shiftThreshold(), req.minCount());
+        DecisionExplainService.ExplainMaterial material = distributionWatchService.buildExplainMaterial(report);
+        return stream(material, FEATURE_DISTRIBUTION_EXPLAIN, config, response);
+    }
+
+    private static final String FEATURE_DISTRIBUTION_EXPLAIN = "distribution_explain";
+
+    private List<DistributionWatchService.WatchItem> toWatchItems(WatchRequest req) {
+        if (req.items() == null) {
+            return List.of();
+        }
+        return req.items().stream()
+                .filter(i -> i != null && i.name() != null && !i.name().isBlank())
+                .map(i -> new DistributionWatchService.WatchItem(i.kind(), i.name()))
+                .toList();
     }
 
     // ===== SSE 流式（公共） =====

@@ -29,6 +29,7 @@ import PluginManagement from './component/plugin/PluginManagement';
 import AiSetting from './component/ai/AiSetting';
 import RulesHealthCheck from './component/report/RulesHealthCheck';
 import AnomalyAnalysis from './component/report/AnomalyAnalysis';
+import DistributionWatch from './component/report/DistributionWatch';
 
 import Index from './component/Index';
 import Login from './component/Login';
@@ -107,6 +108,7 @@ const router = createHashRouter([
               { path: 'dashboard', element: <DashBoard /> },
               { path: 'health', element: <RulesHealthCheck /> },
               { path: 'anomaly', element: <AnomalyAnalysis /> },
+              { path: 'watch', element: <DistributionWatch /> },
             ],
           },
           { path: 'config', element: <ConfigCenter /> },

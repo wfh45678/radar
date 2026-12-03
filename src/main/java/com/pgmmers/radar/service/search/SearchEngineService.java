@@ -46,6 +46,21 @@ public interface SearchEngineService {
      */
     Map<String, Long> termsCounts(String index, String field, Query query) throws IOException;
 
+    /** 聚合规格（v6.2 特征分布监控）：字段 + 聚合类型。 */
+    enum AggKind { TERMS, AVG, P95 }
+
+    record AggSpec(String field, AggKind kind) {
+    }
+
+    /**
+     * 多聚合合并（v6.2 特征分布监控）：单次 search size=0 内挂 N 个聚合
+     * （TERMS→keyword 桶名→docCount；AVG→stats 的 avg/min/max/count/sum；
+     * P95→percentiles 的 "95.0"→值），返回 聚合名 → (键 → 值)。
+     * 请求次数与监控项数无关（对比双窗共 2 次）。
+     */
+    Map<String, Map<String, Double>> multiAgg(String index, Map<String, AggSpec> specs, Query query)
+            throws IOException;
+
     boolean indexExist(String index) throws IOException;
 
     boolean createIndex(String index, String indexAlias, String jsonMapping) throws IOException;

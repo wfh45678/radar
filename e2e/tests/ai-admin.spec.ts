@@ -58,6 +58,16 @@ test.describe.serial('AI 助手未配置默认态', () => {
     await expect(page.getByRole('button', { name: 'AI 归因解读' })).toHaveCount(0);
   });
 
+  test('step2b 特征分布监控 Tab：零 Token UI 可用且 AI 解读按钮不渲染（未配置降级）', async ({ page }) => {
+    await gotoWithAuth(page, '#/report', authToken);
+    await page.locator('.ant-select').first().click();
+    await page.locator('.ant-select-item-option').first().click();
+    await page.getByText('特征分布监控').click();
+    await expect(page.getByText('四类信号零 Token 引擎侧现算')).toBeVisible({ timeout: 20_000 });
+    // 未配置 AI：AI 解读按钮不渲染（降级约定）
+    await expect(page.getByRole('button', { name: 'AI 解读' })).toHaveCount(0);
+  });
+
   test('step3 规则编辑器：AI 起草按钮不渲染（未配置降级）', async ({ page }) => {
     await gotoWithAuth(page, `#/strategy/${modelId}`, authToken);
     await page.getByText('异常交易').waitFor({ state: 'visible', timeout: 20_000 });
