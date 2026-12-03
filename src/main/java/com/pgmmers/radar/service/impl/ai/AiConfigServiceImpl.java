@@ -84,6 +84,7 @@ public class AiConfigServiceImpl implements AiConfigService {
                 : java.math.BigDecimal.valueOf(config.getTemperature()));
         po.setMaxTokens(config.getMaxTokens() == null ? 1024 : config.getMaxTokens());
         po.setMaskSensitive(config.getMaskSensitive() == null ? 1 : config.getMaskSensitive());
+        po.setReasoning(config.getReasoning() == null ? 0 : config.getReasoning());
         po.setStatus(config.getStatus() == null ? 0 : config.getStatus());
         po.setUpdateTime(now);
         if (config.getPlainApiKey() != null && !config.getPlainApiKey().isBlank()) {
@@ -161,6 +162,7 @@ public class AiConfigServiceImpl implements AiConfigService {
         vo.setTemperature(po.getTemperature() == null ? 0.2 : po.getTemperature().doubleValue());
         vo.setMaxTokens(po.getMaxTokens());
         vo.setMaskSensitive(po.getMaskSensitive());
+        vo.setReasoning(po.getReasoning());
         vo.setStatus(po.getStatus());
         return vo;
     }

@@ -21,6 +21,8 @@ public class AiConfigVO {
     private Double temperature;
     private Integer maxTokens;
     private Integer maskSensitive;
+    /** 思考模式（enable_thinking，默认关；仅对支持该参数的端点有效） */
+    private Integer reasoning;
     private Integer status;
     /** 探活结果（仅 test 接口回填） */
     private Long latencyMs;
@@ -96,6 +98,14 @@ public class AiConfigVO {
 
     public void setMaskSensitive(Integer maskSensitive) {
         this.maskSensitive = maskSensitive;
+    }
+
+    public Integer getReasoning() {
+        return reasoning;
+    }
+
+    public void setReasoning(Integer reasoning) {
+        this.reasoning = reasoning;
     }
 
     public Integer getStatus() {

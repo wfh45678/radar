@@ -40,6 +40,9 @@ public class AiConfigPO {
     @TableField("MASK_SENSITIVE")
     private Integer maskSensitive;
 
+    @TableField("REASONING")
+    private Integer reasoning;
+
     @TableField("STATUS")
     private Integer status;
 
@@ -111,6 +114,14 @@ public class AiConfigPO {
 
     public void setMaskSensitive(Integer maskSensitive) {
         this.maskSensitive = maskSensitive;
+    }
+
+    public Integer getReasoning() {
+        return reasoning;
+    }
+
+    public void setReasoning(Integer reasoning) {
+        this.reasoning = reasoning;
     }
 
     public Integer getStatus() {

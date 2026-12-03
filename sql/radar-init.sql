@@ -437,6 +437,7 @@ CREATE TABLE `engine_ai_config` (
   `TEMPERATURE` decimal(3,2) NOT NULL DEFAULT 0.20 COMMENT '采样温度（默认 0.2）',
   `MAX_TOKENS` int NOT NULL DEFAULT 1024 COMMENT '输出上限（token）',
   `MASK_SENSITIVE` int NOT NULL DEFAULT 1 COMMENT '敏感值脱敏（1 开 0 关，默认开）',
+  `REASONING` int NOT NULL DEFAULT 0 COMMENT '思考模式（1 开：payload 附 enable_thinking=true，供 DeepSeek-R1/Qwen-Thinking 等；默认关）',
   `STATUS` int NOT NULL DEFAULT 0 COMMENT '1=启用 0=停用（停用时全部 AI 按钮不渲染）',
   `CREATE_TIME` datetime NOT NULL,
   `UPDATE_TIME` datetime NOT NULL,

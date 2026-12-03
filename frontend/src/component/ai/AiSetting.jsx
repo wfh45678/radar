@@ -25,6 +25,7 @@ export default class AiSetting extends Component{
             temperature:0.2,
             maxTokens:1024,
             maskSensitive:true,
+            reasoning:false,
             status:false,
             testMsg:null,
             testError:null
@@ -44,6 +45,7 @@ export default class AiSetting extends Component{
                         id:c.id,baseUrl:c.baseUrl||'',apiKeyMasked:c.apiKey||'',model:c.model||'',
                         timeoutMs:c.timeoutMs||60000,temperature:c.temperature==null?0.2:c.temperature,
                         maxTokens:c.maxTokens||1024,maskSensitive:c.maskSensitive==null?true:c.maskSensitive===1,
+                        reasoning:c.reasoning==null?false:c.reasoning===1,
                         status:c.status===1
                     });
                 }
@@ -66,6 +68,7 @@ export default class AiSetting extends Component{
             temperature:Number(s.temperature)==0?0:Number(s.temperature)||0.2,
             maxTokens:Number(s.maxTokens)||1024,
             maskSensitive:s.maskSensitive?1:0,
+            reasoning:s.reasoning?1:0,
             status:s.status?1:0
         };
     }
@@ -167,6 +170,13 @@ export default class AiSetting extends Component{
                                                 <Switch checked={s.maskSensitive}
                                                     onChange={(v)=>this.setState({maskSensitive:v})}/>
                                                 <Tooltip title="身份证/手机前 3 后 4、银行卡后 4、邮箱保留首字符与域名"><QuestionCircleOutlined style={{marginLeft:4}}/></Tooltip>
+                                            </Col>
+                                            <Col span={8}>
+                                                思考模式：
+                                                <Switch checked={s.reasoning}
+                                                    onChange={(v)=>this.setState({reasoning:v})}/>
+                                                <Tooltip title="开启后请求附 enable_thinking=true（DeepSeek-R1/Qwen-Thinking/vLLM 等推理模型）；仅对支持该参数的端点有效，OpenAI 官方端点请保持关闭"><QuestionCircleOutlined style={{marginLeft:4}}/></Tooltip>
+                                                <span style={{color:'#999',marginLeft:4}}>默认关闭</span>
                                             </Col>
                                             <Col span={8}>
                                                 启用 AI：

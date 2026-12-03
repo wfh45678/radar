@@ -125,7 +125,7 @@ public class OpenAiCompatClientTest {
     }
 
     @Test
-    @DisplayName("请求体：stream=true + stream_options.include_usage")
+    @DisplayName("请求体：stream=true + stream_options.include_usage；思考模式默认关闭（不带 enable_thinking）")
     public void requestPayloadShape() {
         stub(200, List.of("data: [DONE]"), null);
         new OpenAiCompatClient().chatStream(config(),
@@ -136,5 +136,17 @@ public class OpenAiCompatClientTest {
         Assertions.assertTrue(body.contains("include_usage"), body);
         Assertions.assertTrue(body.contains("stub-model"), body);
         Assertions.assertTrue(body.contains("Bearer") == false, "鉴权应在头不在体");
+        Assertions.assertFalse(body.contains("enable_thinking"), "思考模式默认关闭不应携带参数");
+    }
+
+    @Test
+    @DisplayName("思考模式开启：payload 附 enable_thinking=true")
+    public void reasoningFlagIncludedWhenEnabled() {
+        stub(200, List.of("data: [DONE]"), null);
+        AiConfigVO cfg = config();
+        cfg.setReasoning(1);
+        new OpenAiCompatClient().chatStream(cfg,
+                OpenAiCompatClient.messages("s", "u"), d -> {});
+        Assertions.assertTrue(lastBodies.get(0).contains("\"enable_thinking\":true"), lastBodies.get(0));
     }
 }

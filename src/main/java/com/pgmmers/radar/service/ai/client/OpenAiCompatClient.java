@@ -59,13 +59,9 @@ public class OpenAiCompatClient {
      */
     public ChatResult chatStream(AiConfigVO cfg, List<ChatMessage> messages, Consumer<String> onDelta) {
         RestClient client = buildClient(cfg);
-        Map<String, Object> payload = Map.of(
-                "model", cfg.getModel(),
-                "messages", messages,
-                "stream", true,
-                "temperature", cfg.getTemperature() == null ? 0.2 : cfg.getTemperature(),
-                "max_tokens", cfg.getMaxTokens() == null ? 1024 : cfg.getMaxTokens(),
-                "stream_options", Map.of("include_usage", true));
+        Map<String, Object> payload = basePayload(cfg, messages);
+        payload.put("stream", true);
+        payload.put("stream_options", Map.of("include_usage", true));
         StringBuilder text = new StringBuilder();
         long[] usage = new long[2];
         client.post()
@@ -186,11 +182,7 @@ public class OpenAiCompatClient {
      */
     public ChatResult chat(AiConfigVO cfg, List<ChatMessage> messages) {
         RestClient client = buildClient(cfg);
-        Map<String, Object> payload = Map.of(
-                "model", cfg.getModel(),
-                "messages", messages,
-                "temperature", cfg.getTemperature() == null ? 0.2 : cfg.getTemperature(),
-                "max_tokens", cfg.getMaxTokens() == null ? 1024 : cfg.getMaxTokens());
+        Map<String, Object> payload = basePayload(cfg, messages);
         long[] usage = new long[2];
         StringBuilder text = new StringBuilder();
         client.post()
@@ -219,6 +211,19 @@ public class OpenAiCompatClient {
                     return null;
                 });
         return new ChatResult(text.toString(), usage[0], usage[1]);
+    }
+
+    /** 组装公共 payload（模型/消息/温度/输出上限）；思考模式开时附 enable_thinking=true（OpenAI 兼容生态通用参数）。 */
+    private Map<String, Object> basePayload(AiConfigVO cfg, List<ChatMessage> messages) {
+        java.util.HashMap<String, Object> payload = new java.util.HashMap<>();
+        payload.put("model", cfg.getModel());
+        payload.put("messages", messages);
+        payload.put("temperature", cfg.getTemperature() == null ? 0.2 : cfg.getTemperature());
+        payload.put("max_tokens", cfg.getMaxTokens() == null ? 1024 : cfg.getMaxTokens());
+        if (cfg.getReasoning() != null && cfg.getReasoning() == 1) {
+            payload.put("enable_thinking", true);
+        }
+        return payload;
     }
 
     /** 便捷：单轮 system+user 消息列表。 */
