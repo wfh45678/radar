@@ -127,17 +127,12 @@ export default class AiSetting extends Component{
                             <Row gutter={8}>
                                 <Col span={20}>
                                     <Card type="inner" title="端点" style={{marginBottom:16}}>
-                                        <Row gutter={8} style={{marginBottom:12}}>
-                                            <Col span={18}>
-                                                <Input addonBefore="BASE_URL" name="baseUrl" value={s.baseUrl}
-                                                    onChange={this.handleChange}
-                                                    placeholder="如 https://api.deepseek.com/v1（不含 /chat/completions）"/>
-                                            </Col>
-                                            <Col span={6}>
-                                                <Input addonBefore="模型" name="model" value={s.model}
-                                                    onChange={this.handleChange} placeholder="deepseek-chat"/>
-                                            </Col>
-                                        </Row>
+                                        <Input addonBefore="BASE_URL" name="baseUrl" value={s.baseUrl}
+                                            onChange={this.handleChange} style={{marginBottom:12}}
+                                            placeholder="如 https://api.deepseek.com/v1（不含 /chat/completions）"/>
+                                        <Input addonBefore="模型" name="model" value={s.model}
+                                            onChange={this.handleChange} style={{marginBottom:12}}
+                                            placeholder="deepseek-chat / deepseek-ai/DeepSeek-R1 / qwen-plus …"/>
                                         <Input.Password addonBefore="API Key" name="plainApiKey"
                                             value={s.plainApiKey} onChange={this.handleChange}
                                             placeholder={s.apiKeyMasked?('已保存（'+s.apiKeyMasked+'），留空则不修改'):'sk-...'}/>
