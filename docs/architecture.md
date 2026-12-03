@@ -39,11 +39,11 @@ flowchart LR
   命中明细——规则集为规则粒度、评分卡为 feature_* 分箱、决策树为 node_* 路径）；
 - 各阶段耗时指标：`radar_engine_stage_seconds{stage}`、插件级 `radar_plugin_seconds{plugin}`、
   策略级 `radar_strategy_executions_total{type,result}`；
-- **AI 旁路（v6.0）**：LLM 能力（决策解释/巡检 AI 解读）为管理端旁路——挂
-  `/services/v1/ai/**`（JWT），**不进事件主链路**；OpenAI 兼容协议 BYOK（`engine_ai_config`
-  单行配置，AES-GCM 密钥落库 + Redis 频道多副本热生效），SSE 流式输出；全部按钮触发，
-  未配置时零成本、零行为差异；巡检数值 filterCounts 引擎侧现算，LLM 只做解读
-  （见 [operations.md](./operations.md) AI 配置章节）。
+- **AI 旁路（v6.0~v6.2）**：LLM 能力（决策解释/巡检 AI 解读/异因归因/分布监控解读/NL 起草）
+  为管理端旁路——挂 `/services/v1/ai/**`（JWT），**不进事件主链路**；OpenAI 兼容协议 BYOK
+  （`engine_ai_config` 单行配置，AES-GCM 密钥落库 + Redis 频道多副本热生效），SSE 流式输出；
+  全部按钮触发，未配置时零成本、零行为差异；巡检/异因/分布监控的数值全部 ES 聚合引擎侧
+  现算（filter/terms/stats/percentiles），LLM 只做解读（见 [operations.md](./operations.md) AI 配置章节）。
 
 ## 部署形态
 

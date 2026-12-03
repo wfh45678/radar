@@ -2,6 +2,32 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [6.2.0] - 2026-12-03
+
+特征分布监控（roadmap P3-4，[plan-v6.2](docs/plan-v6.2.md)）：AI 助手第三视角——输入层上游预警。
+巡检看规则（结果层）、异因看决策（决策层）、本期看数据（输入层）：值分布漂移先于规则命中与
+决策变化出现。零 Token 监控面 + 可选 AI 解读，复用 v6.0 基座（无新表/无新频道/无定时任务）。
+
+### Added
+- **特征分布监控**（报表新增 Tab）：监控清单随请求传入不落库（方案 A，勾选按场景记忆
+  在本机）——四类信号双窗漂移检测引擎侧现算：枚举型（STRING 字段）Top 占比突变 +
+  新增高频值（高基数主形态：批量新设备号/IP 出现即报）；数值型（INTEGER/LONG/DOUBLE
+  字段与特征标量）均值漂移 + P95 漂移；零基数/小基数防护（minCount）
+- SearchEngineService 新增 `multiAgg`（单 search 多聚合合并：TERMS/AVG/P95，
+  percentiles TDigest keyed 解析，Infinity/NaN 哨兵跳过；请求次数与监控项数无关）
+- 组合聚合请求失败自动降级逐项，失败项（如 features 无 OUTPUT 声明未建映射）
+  进 `unavailable[]` 容错标注，不阻断整体报告
+
+### BREAKING
+- 无（无新表/无新频道/无 DDL；监控面不依赖 AI 配置，行为与 v6.1 一致）
+
+### Verification
+- 本地 131 例全绿（+13：multiAgg 三形态解析（真 SearchResponse 构造）、四类信号判定边界
+  7 例（阈值/小基数防护/新增值/零基数/非tie取最大偏移））
+- L3 AiAssistantIntegrationTest 扩步：混合监控清单（含不存在字段）→ unavailable 容错
+  断言 + explain SSE 桩流出（CI 执行）
+- E2E ai-admin.spec.ts 扩步：未配置默认态特征分布监控 Tab 可用且 AI 解读按钮不渲染
+
 ## [6.1.0] - 2026-12-03
 
 AI 风控助手二期（roadmap P3-2/P3-3，[plan-v6.1](docs/plan-v6.1.md)）：异因分析（应用内版）+
