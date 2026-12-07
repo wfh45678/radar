@@ -2,6 +2,46 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [6.2.1] - 2026-12-07
+
+AI 助手实测修复版：v6.0.0 起三个 tag 均带红 CI 发布（实施时只跑了本地 L1/L2），本版收口
+CI 六连红并修复真实环境实测暴露的四个产品缺陷。本版起新增 L3 服务器验证环节。
+
+### Fixed（产品缺陷）
+- **决策解释对默认模板必炸（400 "Name is null"）**：AiSanitizer 对 VALIDATE_TYPE 为 NULL 的字段
+  （默认模板 99/101/103 的 deviceId/os/channel 等）执行 `Enum.valueOf(null)` 抛 NPE，
+  被全局异常处理器映射为 400 纯文本——补判空守卫（与 ValidateServiceImpl 同款）+ 未知枚举跳过
+- **异因分析聚合必炸 / 规则巡检静默恒零（ES 动态映射缺陷）**：决策文档的 strategies/hitsDetail
+  不在预建 mapping 内，动态 string 映成 text——terms 聚合 `strategies.<名>.risk` 抛 fielddata
+  异常、hitsDetail 键 term 查询静默无命中。建索引新增索引级 `dynamic_templates`（动态 string
+  一律 keyword；本仓全链 term/range 精确语义无全文需求）。**存量场景需 rebuild（重建索引）后
+  异因分析/规则巡检才可用**
+- **规则巡检不传可选参数即 NPE**：`recentDays` 判空默认后仍以 Integer 直接拆箱（修复前仅显式
+  传参可用）
+- **特征分布监控空窗必炸**：ES 对空窗无法计算的分位返回 JSON null（非 "NaN" 字符串），
+  `Double.parseDouble(null)` NPE 穿透守卫——null 值先跳过
+- **Docs Site 工作流自 v3.3 建流起从未成功**：上传路径指向不存在的 `docs-site/`（工程根为
+  `docs/`），一直被 markdown 构建失败掩盖（roadmap/upgrade-guide 两处裸尖括号文本被 Vue 编译器
+  当未闭合标签）——本版 Docs Site 首次全绿
+
+### Fixed（测试与工具链）
+- L3 `AiAssistantIntegrationTest` 三处自 bug：事件检索断言错键（PageResult 序列化为 `rowCount`
+  无 `total`）、SSE 帧边界断言（连续文本拆帧后 contains 完整标记永假，剥帧结构后断言）、
+  LLM 桩非流式 JSON 括号闭合序（usage 被塞进 choices 数组）
+- L3 断言补强：巡检默认参数路径、分布监控「合法监控项不得进 unavailable」（此前聚合静默失败
+  CI 照绿）；两处聚合降级 catch 补堆栈日志
+- `SeedRuleDefinitionTest` 在 Windows CRLF 检出下假失败（语句边界 `;\n` 失配导致扫描越界），
+  读入统一 LF
+
+### BREAKING
+- 无（新增 DDL 无；ES mapping 变更仅影响新建索引，存量场景 rebuild 后生效）
+
+### Verification
+- CI 全绿（CI/E2E Smoke/CodeQL/Docs Site 四 workflow，7c7e334）；L3 经测试服务器（Testcontainers
+  四件套）7/7 实跑验证
+- 测试环境（真实数据）实测：异因分析双窗分布出桶 / 规则巡检默认+显式参数双形态 9 规则体检 /
+  分布监控 unavailable 清零 / 十步全链路绿（命中 reject/120）
+
 ## [6.2.0] - 2026-12-03
 
 特征分布监控（roadmap P3-4，[plan-v6.2](docs/plan-v6.2.md)）：AI 助手第三视角——输入层上游预警。
