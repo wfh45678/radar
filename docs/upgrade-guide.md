@@ -201,7 +201,7 @@ Elasticsearch 服务端 7.17.15 → **8.18.8**，客户端从已停止演进的 
 | 服务端依赖 jar | org.elasticsearch:elasticsearch 7.17.29（pom 显式） | 移除（新客户端自带所需类型，pom 不再显式引 server 核心 jar） |
 | 查询 DSL | org.elasticsearch.index.query.QueryBuilders | co.elastic.clients Query.of(lambda) |
 | 索引管理 | client.indices().exists/create/delete + RestStatus | client.indices().exists（BooleanResponse.value）/create（mappings.withJson）/delete |
-| 结果读取 | SearchHit.getSourceRef().utf8ToString() | SearchResponse<JsonData> hit.source().toJson().toString()（接口回传 SearchResult 模型，ES 类型不再泄漏） |
+| 结果读取 | SearchHit.getSourceRef().utf8ToString() | `SearchResponse<JsonData>` hit.source().toJson().toString()（接口回传 SearchResult 模型，ES 类型不再泄漏） |
 | 服务端镜像 | 7.17.15 | 8.18.8（xpack.security.enabled=false 显式） |
 | 超时配置 | 无 | EsConfig 新增连接 5s / 请求 30s |
 

@@ -49,7 +49,7 @@ v2.0 已完成工程现代化：Java 17 + Spring Boot 3.5、8 模块合并单模
 | P1-2 | 可观测性 | **已完成**（随 v2.2.0 落地）：Micrometer + Prometheus 暴露事件 QPS、规则命中、引擎分阶段耗时、插件级指标（`/actuator/prometheus`），监控 compose profile 随附 Prometheus/Grafana 看板 |
 | P1-3 | ES 8 升级 | **已实施完成**（2026-11-28，随 v5.2.0 发布）：服务端 7.17→8.18.8 + elasticsearch-java 客户端迁移，Testcontainers 全链路回归；升级路径见 [upgrade-guide](upgrade-guide.md) |
 | P1-4 | 事件存储演进（调研） | **挂起**（2026-12-01 拍板：暂不考虑——hitsSort 类聚合经 v5.2.1 服务端聚合与 v5.2.3 单次 filter 聚合优化后已够用，无 ClickHouse 引入的紧迫性；将来报表量级上来或聚合语义复杂化时再评估） |
-| P1-5 | ML 评分重接 | **已实施完成**（2026-12-01，随 v5.4.0 发布，轻量级路线）：第五类特征 **MODEL（模型评分）**——definition {plugin, args, sourceFields}（与 ENRICH 同构）经 PluginManager 委托评分插件（ONNX Runtime 推理插件/远程推理服务均可承载，零 core 侵入），分数落 features.<featureName>，五类策略统一引用；ML 遗留栈（Estimator/EstimatorContainer、engine_model_conf(+param) 两表、scenarioConfig API、adaptation 阶段与响应键、`sys.conf.machine-learning` 开关）整体退役。深度集成（core 内嵌 ONNX）不做——需要时以插件立项 |
+| P1-5 | ML 评分重接 | **已实施完成**（2026-12-01，随 v5.4.0 发布，轻量级路线）：第五类特征 **MODEL（模型评分）**——definition {plugin, args, sourceFields}（与 ENRICH 同构）经 PluginManager 委托评分插件（ONNX Runtime 推理插件/远程推理服务均可承载，零 core 侵入），分数落 `features.<featureName>`，五类策略统一引用；ML 遗留栈（Estimator/EstimatorContainer、engine_model_conf(+param) 两表、scenarioConfig API、adaptation 阶段与响应键、`sys.conf.machine-learning` 开关）整体退役。深度集成（core 内嵌 ONNX）不做——需要时以插件立项 |
 | P1-6 | 引擎/管理端分离部署 profile | **放弃**（2026-12-01 拍板：不想增加部署成本——单体形态已覆盖需求，引擎端无状态可直接多副本水平扩展；Redis pub/sub 配置推送的解耦保留，将来若重启此项改造基础仍在） |
 | P1-7 | 前端现代化（radar-web 复活） | 管理端前端源码（2022-08 封存：React 16.8/antd 3/webpack 4，现代 Node 无法安装）合入主仓 `frontend/`（git subtree），迁移 React 18.3 + antd 5 + Vite + router 7；class 组件保留不 hooks 化、UI 不改版；产物继续内嵌 jar。见 [plan-v2.4.md](plan-v2.4.md)（v2.4.0，v2.3 存储演进暂缓顺延） |
 

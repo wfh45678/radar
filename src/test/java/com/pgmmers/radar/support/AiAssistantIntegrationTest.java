@@ -175,7 +175,9 @@ class AiAssistantIntegrationTest extends AbstractIntegrationTest {
                     withAuth(new JSONObject(query).toJSONString()));
             JSONObject json = parse(resp, "事件检索");
             JSONObject page = json.getJSONObject("data").getJSONObject("page");
-            if (page != null && page.getIntValue("total") > 0) {
+            // PageResult 序列化键为 rowCount（前端 ListEvent 同款），无 total 键——
+            // fastjson2 缺键返回 0，读错键会永远等不到结果
+            if (page != null && page.getIntValue("rowCount") > 0) {
                 return;
             }
             Thread.sleep(2000);

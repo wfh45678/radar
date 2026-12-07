@@ -51,7 +51,18 @@ public class AiSanitizer {
 
     /** 单值脱敏（按字段元数据类型）；非敏感字段返回 null 表示不处理。 */
     public String maskByType(FieldVO field, String text) {
-        ValidateType type = ValidateType.valueOf(field.getValidateType());
+        // 字典中大量字段 VALIDATE_TYPE 为 NULL（deviceId/os 等无校验字段），
+        // Enum.valueOf(null) 会抛 NullPointerException("Name is null")——先判空跳过
+        String raw = field.getValidateType();
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        ValidateType type;
+        try {
+            type = ValidateType.valueOf(raw);
+        } catch (IllegalArgumentException unknownType) {
+            return null;
+        }
         switch (type) {
         case MOBILE:
             return maskKeepEdges(text, 3, 4);

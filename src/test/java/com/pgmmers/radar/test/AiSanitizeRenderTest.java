@@ -70,6 +70,24 @@ public class AiSanitizeRenderTest {
         Assertions.assertEquals(500.0, out.get("amount"));
     }
 
+    @Test
+    @DisplayName("VALIDATE_TYPE 为 NULL/未知值：跳过不炸（默认模板 deviceId/os 等即 NULL，v6.2.1 修复守卫）")
+    public void nullOrUnknownValidateTypeSkipped() {
+        AiSanitizer s = new AiSanitizer();
+        // 修复前：Enum.valueOf(null) 抛 NullPointerException("Name is null") → 决策解释 400
+        Assertions.assertNull(s.maskByType(field("deviceId", null, null), "IT-AI-DEVICE"));
+        Assertions.assertNull(s.maskByType(field("os", "", null), "ios"));
+        Assertions.assertNull(s.maskByType(field("foo", "NOT_A_TYPE", null), "bar"));
+        // maskFields 整链路：NULL 类型字段与敏感字段混排，仅敏感字段被打码
+        Map<String, Object> fields = new HashMap<>();
+        fields.put("deviceId", "IT-AI-DEVICE");
+        fields.put("mobile", "18516249909");
+        Map<String, Object> out = s.maskFields(fields,
+                java.util.List.of(field("deviceId", null, null), field("mobile", "MOBILE", null)), true);
+        Assertions.assertEquals("IT-AI-DEVICE", out.get("deviceId"));
+        Assertions.assertEquals("185****9909", out.get("mobile"));
+    }
+
     // ===== ConditionTextRenderer =====
 
     private String smpl(String op, String column, String value, String valueClass) {

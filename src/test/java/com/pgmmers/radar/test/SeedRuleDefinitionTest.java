@@ -101,7 +101,10 @@ public class SeedRuleDefinitionTest {
 
     /** 从 init.sql 提取全部规则条件树 JSON（RULE_DEFINITION 列，0-based 12）。 */
     private List<JsonNode> extractSeedDefinitions() throws IOException {
-        String sql = Files.readString(Path.of("sql/radar-init.sql"), StandardCharsets.UTF_8);
+        // Windows autocrlf 检出为 CRLF 时 ";\n" 匹配不到 → 扫描越过语句边界把别表元组当规则元组
+        // （本地 12 列假失败、CI LF 绿）——读入后统一 LF，两端行为一致
+        String sql = Files.readString(Path.of("sql/radar-init.sql"), StandardCharsets.UTF_8)
+                .replace("\r\n", "\n");
         int insert = sql.indexOf("INSERT INTO `engine_rule` VALUES ");
         assertTrue(insert >= 0, "engine_rule 种子缺失");
         int end = sql.indexOf(";\n", insert);
