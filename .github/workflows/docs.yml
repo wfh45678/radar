@@ -43,7 +43,9 @@ jobs:
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs-site/.vitepress/dist
+          # vitepress 工程根即 docs/（见 docs/config.mts 头注），产物在 docs/.vitepress/dist
+          # ——原路径 docs-site/ 不存在，upload 恒 exit 2（此前一直被上游构建失败掩盖）
+          path: docs/.vitepress/dist
 
   deploy:
     needs: build
