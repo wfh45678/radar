@@ -443,6 +443,17 @@ public class ScenarioServiceImpl extends BaseLocalCacheService implements Scenar
         totalProperties.put("fields", fieldsProperties);
         totalProperties.put("features", featuresProperties);
         total.put("properties", totalProperties);
+        // 决策文档除 fields/features 外还写入 strategies（risk/score/hits）与 hitsDetail，
+        // 两者不预知结构只能动态映射——ES 动态 string 默认 text+keyword 子字段，而本仓
+        // 全部检索/聚合都是 term/range 精确语义（v6.1 异因 termsCounts 聚合 strategies.<名>.risk、
+        // v6.0 巡检 hitsDetail 键过滤），text 会使聚合抛 fielddata 异常、term 静默匹配不到。
+        // 索引级 dynamic_templates：动态 string 一律 keyword（显式声明的 fields/features 不受影响）
+        JSONObject tpl = new JSONObject();
+        tpl.put("match_mapping_type", "string");
+        tpl.put("mapping", JSON.parseObject("{\"type\": \"keyword\"}"));
+        JSONObject namedTpl = new JSONObject();
+        namedTpl.put("radar_dynamic_string_as_keyword", tpl);
+        total.put("dynamic_templates", List.of(namedTpl));
         return total;
     }
 

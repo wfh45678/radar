@@ -241,8 +241,11 @@ class AiAssistantIntegrationTest extends AbstractIntegrationTest {
                 "/services/v1/ai/explain/decision/" + scenarioId,
                 withAuth("{\"reqId\":\"" + REQ_ID + "\"}"));
         Assertions.assertEquals(200, explain.getStatusCode().value(), explain.getBody());
-        Assertions.assertEquals("text/event-stream",
-                explain.getHeaders().getFirst(org.springframework.http.HttpHeaders.CONTENT_TYPE));
+        // setCharacterEncoding(UTF-8) 会给 Content-Type 追加 ;charset=UTF-8 后缀，断言前缀即可
+        Assertions.assertTrue(explain.getHeaders().getFirst(org.springframework.http.HttpHeaders.CONTENT_TYPE)
+                        .startsWith("text/event-stream"),
+                "Content-Type 应为 text/event-stream*: "
+                        + explain.getHeaders().getFirst(org.springframework.http.HttpHeaders.CONTENT_TYPE));
         Assertions.assertTrue(explain.getBody().contains(STUB_MARKER), "SSE 内容缺失: " + explain.getBody());
         Assertions.assertTrue(explain.getBody().contains("[DONE]"), explain.getBody());
     }
