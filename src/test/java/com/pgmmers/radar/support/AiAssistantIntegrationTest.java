@@ -205,7 +205,9 @@ class AiAssistantIntegrationTest extends AbstractIntegrationTest {
                 contentType = "text/event-stream";
             } else {
                 String content = "好的，起草如下：```json\\n" + DRAFT_JSON.replace("\"", "\\\"").replace("\n", "\\n") + "\\n```";
-                body = ("{\"choices\":[{\"message\":{\"content\":\"" + content + "\"}},"
+                // 闭合顺序：\" 关 content → } 关 message → } 关数组元素 → ] 关 choices 数组
+                // （原 \"}} 漏 ]，usage 被塞进数组元素位置，JSON 解析必炸）
+                body = ("{\"choices\":[{\"message\":{\"content\":\"" + content + "\"}}],"
                         + "\"usage\":{\"prompt_tokens\":88,\"completion_tokens\":60}}").getBytes(StandardCharsets.UTF_8);
                 contentType = "application/json";
             }
@@ -241,12 +243,15 @@ class AiAssistantIntegrationTest extends AbstractIntegrationTest {
                 "/services/v1/ai/explain/decision/" + scenarioId,
                 withAuth("{\"reqId\":\"" + REQ_ID + "\"}"));
         Assertions.assertEquals(200, explain.getStatusCode().value(), explain.getBody());
-        // setCharacterEncoding(UTF-8) 会给 Content-Type 追加 ;charset=UTF-8 后缀，断言前缀即可
+        // setCharacterEncoding(UTF_8) 会给 Content-Type 追加 ;charset=UTF-8 后缀，断言前缀即可
         Assertions.assertTrue(explain.getHeaders().getFirst(org.springframework.http.HttpHeaders.CONTENT_TYPE)
                         .startsWith("text/event-stream"),
                 "Content-Type 应为 text/event-stream*: "
                         + explain.getHeaders().getFirst(org.springframework.http.HttpHeaders.CONTENT_TYPE));
-        Assertions.assertTrue(explain.getBody().contains(STUB_MARKER), "SSE 内容缺失: " + explain.getBody());
+        // SSE 帧边界会把连续文本拆成多帧（帧间夹 data: 前缀与换行），完整标记在原始报文中
+        // 永不连续——剥掉帧结构后断言聚合内容
+        String joined = explain.getBody().replace("data:", "").replace("\r", "").replace("\n", "");
+        Assertions.assertTrue(joined.contains(STUB_MARKER), "SSE 内容缺失: " + explain.getBody());
         Assertions.assertTrue(explain.getBody().contains("[DONE]"), explain.getBody());
     }
 
