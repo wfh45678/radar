@@ -136,6 +136,7 @@ public class DistributionWatchServiceImpl implements DistributionWatchService {
             recentAggs = searchService.multiAgg(index, specs, recentFilter);
             baselineAggs = searchService.multiAgg(index, specs, baselineFilter);
         } catch (Exception e) {
+            logger.warn("distribution multi-agg failed (combined), index={}", index, e);
             recentAggs = new HashMap<>();
             baselineAggs = new HashMap<>();
             for (Map.Entry<String, SearchEngineService.AggSpec> entry : specs.entrySet()) {
@@ -144,6 +145,7 @@ public class DistributionWatchServiceImpl implements DistributionWatchService {
                     recentAggs.putAll(searchService.multiAgg(index, single, recentFilter));
                     baselineAggs.putAll(searchService.multiAgg(index, single, baselineFilter));
                 } catch (Exception e2) {
+                    logger.warn("distribution single-agg failed, agg={}", entry.getKey(), e2);
                     String prefix = entry.getKey().contains("__")
                             ? entry.getKey().substring(0, entry.getKey().indexOf("__"))
                             : entry.getKey();

@@ -196,10 +196,15 @@ public class SearchEngineServiceImpl implements SearchEngineService {
         return out;
     }
 
-    /** 字符串数值 Map → Double Map（Infinity/NaN 等空桶哨兵跳过）。 */
+    /** 字符串数值 Map → Double Map（空窗 null 值与 Infinity/NaN 等空桶哨兵跳过）。 */
     private static Map<String, Double> stringsToDoubles(Map<String, String> keyed) {
         Map<String, Double> out = new java.util.HashMap<>();
         keyed.forEach((k, v) -> {
+            // 空窗口时 ES 对无法计算的分位返回 JSON null（反序列化为 null 值而非 "NaN" 字符串），
+            // Double.parseDouble(null) 会抛 NPE（内部调 String.trim）——先判空跳过
+            if (v == null) {
+                return;
+            }
             try {
                 double d = Double.parseDouble(v);
                 if (!Double.isNaN(d) && !Double.isInfinite(d)) {

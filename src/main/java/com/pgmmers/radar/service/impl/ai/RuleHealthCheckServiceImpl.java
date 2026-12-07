@@ -80,10 +80,11 @@ public class RuleHealthCheckServiceImpl implements RuleHealthCheckService {
         }
 
         // 近端窗/基线窗各一次多命名 filter 聚合（口径同 getHitSorts）
+        // 注意用判空后的 recent（原代码此处用 Integer recentDays 直接拆箱，不传参即 NPE）
         long now = System.currentTimeMillis();
-        Query recentFilter = rangeFilter(rangeField, now - recentDays * 86400_000L, now);
+        Query recentFilter = rangeFilter(rangeField, now - recent * 86400_000L, now);
         Query baselineFilter = rangeFilter(rangeField, now - window * 86400_000L,
-                now - recentDays * 86400_000L);
+                now - recent * 86400_000L);
         Map<String, Query> named = new LinkedHashMap<>();
         Map<String, RulePO> ruleByAgg = new HashMap<>();
         Map<String, String> strategyByAgg = new HashMap<>();

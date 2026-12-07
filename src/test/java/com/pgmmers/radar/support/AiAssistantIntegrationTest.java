@@ -276,6 +276,13 @@ class AiAssistantIntegrationTest extends AbstractIntegrationTest {
         Assertions.assertNotNull(parse(anomaly, "异因分析").getJSONObject("data")
                 .getJSONObject("report").getJSONArray("strategies"), anomaly.getBody());
 
+        // v6.0 规则巡检（零 Token）：不传可选参数走默认值——recentDays 曾在此路径拆箱 NPE（回归守卫）
+        ResponseEntity<String> health = exchange(HttpMethod.POST,
+                "/services/v1/ai/health-check/" + scenarioId, withAuth(null));
+        JSONObject healthJson = parse(health, "规则巡检");
+        Assertions.assertTrue(healthJson.getBooleanValue("success"), health.getBody());
+        Assertions.assertNotNull(healthJson.getJSONObject("data").getJSONObject("report"), health.getBody());
+
         // v6.1 NL 起草：fence 包裹 JSON → 容错解析 → 双闸门（字段/特征均为模板字典合法名）→ 草稿
         ResponseEntity<String> draft = exchange(HttpMethod.POST,
                 "/services/v1/ai/draft-rule/" + scenarioId,
@@ -307,6 +314,11 @@ class AiAssistantIntegrationTest extends AbstractIntegrationTest {
         Assertions.assertTrue(report.getIntValue("checked") >= 2, "至少应检查 amount 与特征: " + report);
         Assertions.assertTrue(report.getJSONArray("unavailable").stream()
                 .anyMatch(u -> String.valueOf(u).contains("notExistField")), "不存在字段应进 unavailable: " + report);
+        // 合法监控项必须真正聚合成功（曾因空窗 null 分位 NPE 静默进 unavailable 而 CI 照绿）
+        Assertions.assertTrue(report.getJSONArray("unavailable").stream()
+                        .noneMatch(u -> String.valueOf(u).startsWith("f_amount")
+                                || String.valueOf(u).startsWith("ft_tran_ip")),
+                "合法监控项不应聚合失败: " + report);
 
         ResponseEntity<String> explain = exchange(HttpMethod.POST,
                 "/services/v1/ai/distribution/" + scenarioId + "/explain", withAuth(body));
