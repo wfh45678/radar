@@ -80,7 +80,8 @@ public class YourPlugin implements FeatureProcessor {
 
 ### 2.1 SPI 注册（外置 jar 必需）
 
-`src/main/resources/META-INF/services/com.radar.plugin.api.Plugin` 内容为实现类全名（多行=多插件）。
+`src/main/resources/META-INF/services/com.radar.plugin.api.FeatureProcessor` 内容为实现类全名（多行=多插件）。
+v3 时代的 `com.radar.plugin.api.Plugin` SPI 已随 v5.0 移除支持——管理端上传校验会拒绝并提示升级。
 
 ### 2.2 元信息解析顺序
 

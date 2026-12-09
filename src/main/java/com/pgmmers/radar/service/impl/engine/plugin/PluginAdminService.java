@@ -50,7 +50,10 @@ public class PluginAdminService {
 
     private static final Logger logger = LoggerFactory.getLogger(PluginAdminService.class);
 
-    private static final String SPI_FILE = "META-INF/services/com.radar.plugin.api.Plugin";
+    private static final String SPI_FILE = "META-INF/services/com.radar.plugin.api.FeatureProcessor";
+
+    /** v3 契约的旧 SPI 名：加载侧已移除 v3 桥（v5.0），检出时给出升级引导。 */
+    private static final String LEGACY_SPI_FILE = "META-INF/services/com.radar.plugin.api.Plugin";
 
     @Value("${radar.plugins-dir:./plugins}")
     private String pluginsDir;
@@ -342,6 +345,7 @@ public class PluginAdminService {
      */
     private Set<String> scanJar(File jar) {
         boolean spiFound = false;
+        boolean legacySpiFound = false;
         Set<String> keys = new HashSet<>();
         URLClassLoader loader = null;
         try (JarInputStream in = new JarInputStream(new FileInputStream(jar))) {
@@ -352,6 +356,9 @@ public class PluginAdminService {
                 String name = entry.getName();
                 if (SPI_FILE.equals(name)) {
                     spiFound = true;
+                }
+                if (LEGACY_SPI_FILE.equals(name)) {
+                    legacySpiFound = true;
                 }
                 if (name.endsWith(".class") && !name.contains("module-info")
                         && !name.contains("package-info")) {
@@ -385,6 +392,11 @@ public class PluginAdminService {
             }
         }
         if (!spiFound) {
+            if (legacySpiFound) {
+                throw new IllegalArgumentException("发现 v3 Plugin 契约 SPI 声明（" + LEGACY_SPI_FILE
+                        + "），但 v3 契约已随 v5.0 移除支持——请按 radar-plugin-api 4.0 FeatureProcessor"
+                        + " 契约升级打包（SPI 文件应为 " + SPI_FILE + "）: " + jar.getName());
+            }
             throw new IllegalArgumentException("缺少 SPI 声明 " + SPI_FILE + "（请按插件开发指南打包）: " + jar.getName());
         }
         return keys;
