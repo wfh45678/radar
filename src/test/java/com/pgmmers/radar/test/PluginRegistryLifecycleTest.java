@@ -68,4 +68,26 @@ class PluginRegistryLifecycleTest {
         assertEquals("1.2.3", pluginManager.entry("V").getVersion());
         assertEquals("vendor-x", pluginManager.entry("V").getProvider());
     }
+
+    @Test
+    void rebuildOnEmptyOrMissingDirDropsExternalEntries() throws Exception {
+        // 回归（2026-12-09 实测）：删除最后一个外置插件后目录为空，
+        // rebuildExternal 提前返回未清 EXTERNAL 条目 → 管理页列表残留、注册表不判孤儿
+        PluginEntry external = new PluginEntry("EXT", "EXT", "外置插件", "STRING", false,
+                PluginEntry.Source.EXTERNAL, List.of(), List.of(),
+                (item, jsonInfo, sf) -> null);
+        pluginManager.register(external);
+        java.nio.file.Path empty = tempDir.resolve("empty-dir");
+        java.nio.file.Files.createDirectories(empty);
+        ReflectionTestUtils.setField(pluginManager, "pluginsDir", empty.toString());
+        assertTrue(pluginManager.rebuildExternal(0).isEmpty());
+        assertNull(pluginManager.entry("EXT"), "目录为空：外置条目应被清除");
+        assertEquals(2, pluginManager.entries().size(), "内置条目不受影响");
+
+        ReflectionTestUtils.setField(pluginManager, "pluginsDir",
+                tempDir.resolve("not-exist-2").toString());
+        pluginManager.rebuildExternal(0);
+        assertNull(pluginManager.entry("EXT"), "目录缺失：外置条目应被清除");
+        assertEquals(2, pluginManager.entries().size(), "内置条目不受影响");
+    }
 }

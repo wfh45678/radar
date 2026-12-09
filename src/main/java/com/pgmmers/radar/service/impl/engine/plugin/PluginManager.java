@@ -229,15 +229,13 @@ public class PluginManager implements ApplicationContextAware {
         PluginJarClassLoader oldLoader = externalLoader;
         File dir = new File(pluginsDir);
         if (!dir.isDirectory()) {
-            logger.info("plugins dir not found, skip external plugins: {}", dir.getAbsolutePath());
-            closeLater(oldLoader, graceMillis);
-            return List.of();
+            logger.info("plugins dir not found, clear external plugins: {}", dir.getAbsolutePath());
+            return clearExternalEntries(oldLoader, graceMillis);
         }
         File[] jars = dir.listFiles((d, name) -> name.toLowerCase().endsWith(".jar"));
         if (jars == null || jars.length == 0) {
-            logger.info("no external plugin jars in {}", dir.getAbsolutePath());
-            closeLater(oldLoader, graceMillis);
-            return List.of();
+            logger.info("no external plugin jars in {}, clear external plugins", dir.getAbsolutePath());
+            return clearExternalEntries(oldLoader, graceMillis);
         }
         // 同 key 冲突在 register 内按先注册者为准处理（jar 文件名序即注册序）
         Arrays.sort(jars);
@@ -298,6 +296,17 @@ public class PluginManager implements ApplicationContextAware {
         logger.info("external plugins reloaded: {} registered, {} failed/skipped, {} jar(s) from {}",
                 fresh.size(), failed, jars.length, dir.getAbsolutePath());
         return List.copyOf(fresh.keySet());
+    }
+
+    /**
+     * 目录缺失/为空时的清场：移除全部旧 EXTERNAL 条目并复位 loader。
+     * 不清场则最后一个外置插件删除后 entries 残留（列表不消失、注册表不判孤儿）。
+     */
+    private List<String> clearExternalEntries(PluginJarClassLoader oldLoader, long graceMillis) {
+        closeLater(oldLoader, graceMillis);
+        entries.values().removeIf(e -> e.getSource() == PluginEntry.Source.EXTERNAL);
+        externalLoader = null;
+        return List.of();
     }
 
     /** 宽限后关闭旧 loader（jar 文件句柄释放）。 */
