@@ -1,44 +1,36 @@
 package com.pgmmers.radar.service.impl.data;
 
-import com.alibaba.fastjson2.JSONObject;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.pgmmers.radar.converter.MobileInfoMapping;
-import com.pgmmers.radar.mapper.MobileInfoMapper;
-import com.pgmmers.radar.model.entity.MobileInfoPO;
-import com.pgmmers.radar.service.data.MobileInfoService;
-import com.pgmmers.radar.common.util.MobileLocationUtil;
 import com.pgmmers.radar.model.vo.data.MobileInfoVO;
+import com.pgmmers.radar.service.data.MobileInfoService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 
 import jakarta.annotation.PostConstruct;
 import java.nio.charset.Charset;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 
+/**
+ * 手机号段信息：启动时从外部 CSV（mobile.info.path）全量加载进内存 Map，O(1) 查询。
+ *
+ * <p>CSV 每行 5 列：号段前7位,省,市,卡类型,区号。号段不在库内时返回 null
+ * （旧实现经失效第三方 API 回填的通路已清理移除——数据静态、按量计费场景
+ * 请改用商业实时查询插件，范本见 samples/radar-plugin-commercial-demo）。</p>
+ */
 @Service
 public class MobileInfoServiceImpl implements MobileInfoService {
 
     public static Logger logger = LoggerFactory.getLogger(MobileInfoServiceImpl.class);
 
     private static Map<String, MobileInfoVO> mobileMap = new HashMap<>();
-
-    @Autowired
-    private MobileInfoMapper mobileMapper;
-    @Autowired
-    private MobileInfoMapping mobileInfoVOMapping;
 
     @Value("${mobile.info.path}")
     private String mobileInfoFilePath;
@@ -78,37 +70,7 @@ public class MobileInfoServiceImpl implements MobileInfoService {
 
     @Override
     public MobileInfoVO getMobileInfoByMobile(String mobile) {
-        MobileInfoVO vo = mobileMap.get(mobile);
-        if (vo == null) {
-            // 如果当前系统没有该号码段，则需要通过第三方API 获取 改号码段信息。
-            new Thread(() -> {
-                    String result = MobileLocationUtil.getLocation(mobile);
-                    JSONObject json = JSONObject.parseObject(result);
-                    String retMsg = json.getString("retMsg");
-                    String province = json.getString("province");
-                    String city = json.getString("city");
-                    if (retMsg.equals("success")) {
-                        Page<MobileInfoPO> p = mobileMapper.selectPage(new Page<>(1, 2),
-                                new LambdaQueryWrapper<MobileInfoPO>()
-                                        .eq(!StringUtils.isEmpty(province), MobileInfoPO::getProvince, province)
-                                        .eq(!StringUtils.isEmpty(city), MobileInfoPO::getCity, city));
-                        List<MobileInfoVO> list = mobileInfoVOMapping.sourceToTarget(p.getRecords());
-                        if (list != null && list.size() > 0) {
-                            MobileInfoVO info = new MobileInfoVO();
-                            info.setMobile(mobile.substring(0, 7));
-                            info.setProvince(list.get(0).getProvince());
-                            info.setCity(list.get(0).getCity());
-                            info.setSupplier(list.get(0).getSupplier());
-                            info.setRegionCode(list.get(0).getRegionCode());
-                            info.setCreateTime(new Date());
-                            info.setUpdateTime(new Date());
-                            mobileMapper.insert(mobileInfoVOMapping.targetToSource(info));
-                            mobileMap.put(info.getMobile(), info);
-                        }
-                    }
-            });//.start();
-        }
-        return vo;
+        return mobileMap.get(mobile);
     }
 
 }
