@@ -15,6 +15,15 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 5
     labels: ["dependencies", "frontend"]
+    # 前端基线拍板（roadmap P1-7）：React 18.3 + antd 5 / react-router v7，
+    # UI 不改版、class 组件保留——React 系大版本升级一律忽略（2026-12-09，#112/#113 已拒）
+    ignore:
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-router"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
