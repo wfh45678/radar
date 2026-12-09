@@ -37,7 +37,18 @@
 - **出访管控**：用户侧插件出访默认 allowlist 模式，入驻时请公布你的服务域名清单；
 - **分发**：jar 由你自托管（GitHub Release / Maven 仓），Radar 仅做索引。
 
-## 5. 平台承诺与边界
+## 5. 代码托管二选一
+
+收录后连接器源码放哪，供应商/作者自选、同等对待：
+
+| 路径 | 说明 |
+|------|------|
+| **A. 入驻统一插件库（推荐）** | [freshday/radar-plugins](https://gitee.com/freshday/radar-plugins)——公开可审计（PR 审核记录透明），后续享平台统一构建 jar 与信任背书；流程见其 [CONTRIBUTING](https://gitee.com/freshday/radar-plugins/blob/master/CONTRIBUTING.md) |
+| **B. 自托管** | 连接器源码留你自己的仓库，PLUGIN_REGISTRY 挂外链；需要自主发布节奏/IP 控制时选这条 |
+
+两条路径在收录审核、索引展示上完全同权；平台不因托管位置做任何区别对待。
+
+## 6. 平台承诺与边界
 
 - PLUGIN_REGISTRY 免费收录、不抽成、不排他、不卖推荐位；
 - **内置官方模板永远只依赖内置插件**——你的服务停摆不影响任何官方模板，用户可随时卸载替换；
