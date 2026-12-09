@@ -39,6 +39,7 @@ export default withMermaid(
           items: [
             { text: '插件开发指南', link: '/plugin-dev-guide' },
             { text: '插件注册表', link: '/PLUGIN_REGISTRY' },
+            { text: '供应商入驻指南', link: '/vendor-guide' },
           ],
         },
         {

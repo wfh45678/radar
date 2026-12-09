@@ -9,6 +9,7 @@ body:
         欢迎投稿 Radar 社区插件！收录标准三条：实现 `FeatureProcessor` 契约、附带文档、允许公开获取。
         开发指南：[docs/plugin-dev-guide.md](https://github.com/wfh45678/radar/blob/master/docs/plugin-dev-guide.md)；
         参考实现：[samples/](https://github.com/wfh45678/radar/tree/master/samples) 五个官方示例插件（抄结构即可）。
+        **商业数据供应商**：请先阅读[供应商入驻指南](https://github.com/wfh45678/radar/blob/master/docs/vendor-guide.md)——连接器开源免费收录，收费发生在你的 API 服务侧。
         填写本 issue 无需 git 技能，审核通过后由维护者收录进 [PLUGIN_REGISTRY.md](https://github.com/wfh45678/radar/blob/master/PLUGIN_REGISTRY.md) 社区插件表。
   - type: input
     id: key
@@ -32,6 +33,23 @@ body:
       options:
         - 本地（无外呼，纯算法/本地库）
         - 远程（外呼 HTTP，URL 可配）
+    validations:
+      required: true
+  - type: dropdown
+    id: business-model
+    attributes:
+      label: 商业模式
+      description: 连接器（插件 jar）一律开源免费收录；收费只能发生在你的 API 服务侧（用户自带 API Key，你侧计费）。详见供应商入驻指南
+      options:
+        - 免费（连接器与服务全免费）
+        - 商业（连接器开源，API 服务按量收费）
+    validations:
+      required: true
+  - type: textarea
+    id: trial-and-compliance
+    attributes:
+      label: 免费试用额度与资质说明
+      description: 商业插件必填——免费试用额度（如 1000 次/月）；涉个人信息/征信类数据需自证合法资质（平台仅形式审查，不背书数据合规）。免费插件填 N/A。
     validations:
       required: true
   - type: input
