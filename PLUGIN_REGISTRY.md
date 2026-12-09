@@ -42,7 +42,7 @@
 
 | key | 功能 | 提供方 | 版本 | 链接 |
 |-----|------|--------|------|------|
-| —（虚位以待） | | | | |
+| MOBILE_LOCATION_REMOTE | 手机号归属地实时查询（省/市/运营商/区号，自建 mobile-locate 服务，补静态号段库新号段缺失） | [radar-plugins](https://gitee.com/freshday/radar-plugins)（官方运营，本库首个入驻） | 1.0.0 | [plugins/MOBILE_LOCATION_REMOTE](https://gitee.com/freshday/radar-plugins/blob/master/plugins/MOBILE_LOCATION_REMOTE/README.md) |
 
 ## 商业插件（连接器开源 + 服务收费）
 
