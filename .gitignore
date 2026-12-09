@@ -11,6 +11,7 @@ webapp/node_modules/
 radar-plugin-api/target/
 /samples/radar-plugin-demo/target/
 /samples/radar-plugin-remote-demo/target/
+/samples/radar-plugin-commercial-demo/target/
 /radar-plugin-testkit/target/
 /docs/node_modules/
 /docs/.vitepress/cache/
