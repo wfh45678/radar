@@ -49,7 +49,7 @@
 |------|------|
 | 管理端白屏/页面异常 | 确认 jar 为最新构建（前端产物内嵌）；浏览器控制台报错 + 版本号贴 Issue |
 | 登录提示"验证码无效" | 服务端 Redis 会话失效或时钟漂移；自部署演示环境可用 `SYSCONF_CAPTCHAENABLED=false` 绕过 |
-| 事件无某字段数据 | 对应 preItem 插件缺失/失败：看管理端「插件管理」与 `radar_plugin_http_blocked_total` |
+| 事件无某字段数据 | 对应插件（ENRICH 特征加工）缺失/失败：看管理端「插件管理」与 `radar_plugin_http_blocked_total` |
 | 导入场景后构建失败 | 见[策略包故障排查](./scenario-package.md)——多为条件树 JSON 告警，修正后重建 |
 | ES 检索无结果 | ES 未就绪或重建索引中；`/actuator/health` 与容器日志 |
 | 插件上传后未生效 | 管理端「插件管理」看状态（热重载关闭时需重启）；Windows 下宽限期内文件占用属预期 |

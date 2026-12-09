@@ -6,8 +6,8 @@
 > v4.1 引擎仍可加载 v3 插件（legacy 桥，启动告警，v5 移除）；插件消费路径统一为
 > `features.<featureName>[.<列名>]`。
 
-preItem 插件在事件进入规则运算前执行：把外部数据（归属地、数据服务结果、业务风控数据等）
-以 `destField -> 结果` 的形式挂载进事件上下文，供抽象（abstraction）/规则（rules）以
+插件（ENRICH 特征加工）在事件进入特征运算前执行：把外部数据（归属地、数据服务结果、业务风控数据等）
+以 `destField -> 结果` 的形式挂载进事件上下文，供统计聚合（AGGREGATE）/规则（rules）以
 `features.<featureName>[.<列名>]` 消费。
 
 - 契约模块：`radar-plugin-api`（零第三方依赖，仅 slf4j-api provided）

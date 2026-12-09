@@ -1,7 +1,8 @@
 # Radar 插件注册表（PLUGIN_REGISTRY）
 
-收录社区 preItem 插件（v3.0+ 契约）。插件以独立 jar 分发（各自由 Maven 仓 / GitHub Release 托管），
-本表仅做索引。上传方式：管理端「插件管理」页上传 jar，或手工放入 `plugins/` 目录。
+收录社区插件（radar-plugin-api 4.0 `FeatureProcessor` 契约；v3 `Plugin` 契约已随 v5.0 移除支持）。
+插件以独立 jar 分发（各自由 Maven 仓 / GitHub Release 托管），本表仅做索引。
+上传方式：管理端「插件管理」页上传 jar，或手工放入 `plugins/` 目录。
 
 ## 内置插件（随引擎发布，无需上传）
 
@@ -29,7 +30,9 @@
 2. `mvn test` 本地验证 → `mvn package` 出 jar；
 3. 管理端「插件管理」页上传 jar → 热重载即时生效（EXTERNAL 装载）；
 4. preItem 配置里选你的插件 → 事件流验证输出列；
-5. 到本文件提交 PR 收录你的插件（社区插件表格虚位以待）。
+5. 收录你的插件（社区插件表格虚位以待），两条路任选：
+   - **推荐**：[填投稿 issue](https://github.com/wfh45678/radar/issues/new?template=plugin_submission.yml)（纯网页表单，零 git 技能；审核通过后由维护者收录）；
+   - 或直接提交 PR 修改下方社区插件表。
 
 ## 社区插件
 
@@ -41,6 +44,8 @@
 | —（虚位以待） | | | | |
 
 ## 提交格式
+
+投稿 issue 按表单字段填写即可；直接 PR 时按此格式追加一行：
 
 ```markdown
 | KEY_NAME | 一句话功能描述 | your-github-id | 1.0.0 | https://github.com/you/your-plugin |

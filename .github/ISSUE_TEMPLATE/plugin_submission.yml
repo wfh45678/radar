@@ -1,0 +1,67 @@
+name: 🔌 插件投稿
+description: 提交你的插件（FeatureProcessor 契约），审核通过后收录进社区插件表（PLUGIN_REGISTRY）
+title: "[Plugin] 插件 KEY"
+labels: ["plugin-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎投稿 Radar 社区插件！收录标准三条：实现 `FeatureProcessor` 契约、附带文档、允许公开获取。
+        开发指南：[docs/plugin-dev-guide.md](https://github.com/wfh45678/radar/blob/master/docs/plugin-dev-guide.md)；
+        参考实现：[samples/](https://github.com/wfh45678/radar/tree/master/samples) 五个官方示例插件（抄结构即可）。
+        填写本 issue 无需 git 技能，审核通过后由维护者收录进 [PLUGIN_REGISTRY.md](https://github.com/wfh45678/radar/blob/master/PLUGIN_REGISTRY.md) 社区插件表。
+  - type: input
+    id: key
+    attributes:
+      label: 插件 KEY
+      description: `@FeatureMeta` 的 key，如 EXCHANGE_RATE
+      placeholder: YOUR_PLUGIN
+    validations:
+      required: true
+  - type: textarea
+    id: desc
+    attributes:
+      label: 功能描述
+      description: 一句话说明做什么、输入参数（paramSchema）、输出列（outputMeta）
+    validations:
+      required: true
+  - type: dropdown
+    id: shape
+    attributes:
+      label: 形态
+      options:
+        - 本地（无外呼，纯算法/本地库）
+        - 远程（外呼 HTTP，URL 可配）
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: 源码 / 发布仓库链接
+      description: GitHub/Gitee 仓库地址，或 Maven Central / GitHub Release 的 jar 地址（插件以独立 jar 分发）
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: 提供方
+      description: GitHub/Gitee 用户名或团队名（展示在社区插件表）
+    validations:
+      required: false
+  - type: checkboxes
+    id: criteria
+    attributes:
+      label: 收录标准确认
+      options:
+        - label: 实现 radar-plugin-api 4.0 `FeatureProcessor` 契约（v3 `Plugin` 契约已随 v5.0 移除支持）
+        - label: 附带使用文档（README 或仓库内文档均可）
+        - label: 允许公开获取（源码或 jar 分发均可）
+    validations:
+      required: true
