@@ -179,12 +179,21 @@ public class PluginAdminService {
             if (!clash.isEmpty()) {
                 throw new IllegalArgumentException("与内置插件 key 冲突: " + clash);
             }
-            // 与其它外置 jar 冲突：拒绝（同文件名重复上传=替换，放行）
+            // 与其它外置 jar 冲突：拒绝（同文件名重复上传=替换，放行）。
+            // 目录内无关坏包（如历史 v3 契约残留）跳过不阻断——扫不出 keys 即无冲突可能，
+            // 与启动扫描的"skipped"非致命语义一致（2026-12-09：残留 demo-3.0.0.jar 阻断上传实测教训）
             for (File other : listJarFiles(dir)) {
                 if (other.getName().equals(name)) {
                     continue;
                 }
-                Set<String> otherKeys = scanJar(other);
+                Set<String> otherKeys;
+                try {
+                    otherKeys = scanJar(other);
+                } catch (IllegalArgumentException e) {
+                    logger.warn("conflict check skip unscannable jar: {} ({})",
+                            other.getName(), e.getMessage());
+                    continue;
+                }
                 otherKeys.retainAll(keys);
                 if (!otherKeys.isEmpty()) {
                     throw new IllegalArgumentException("与已上传 jar " + other.getName() + " 的插件 key 冲突: " + otherKeys);
