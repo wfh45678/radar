@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>cn.riskengine</groupId>
+    <artifactId>radar-plugin-commercial-demo</artifactId>
+    <version>4.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>Radar Plugin Commercial Demo</name>
+    <description>
+        Radar 商业连接器官方范本（2026-12）：以手机号归属地实时查询为例，演示「连接器开源 + 数据服务按量收费」
+        模式的完整连接器形态——API Key 参数承载、按量计费的客户端长缓存、失败隔离、隐私不落日志。
+        供应商以本工程为起点，改端点/鉴权/响应映射三处即得自家产品连接器。
+        入驻流程见 docs/vendor-guide.md；构建前先 `mvn install` 主仓 radar-plugin-api 与 radar-plugin-testkit；
+        jar 放入引擎 plugins/ 目录（或插件管理页上传）即生效。
+    </description>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- 引擎运行时提供，插件 jar 不打包 -->
+        <dependency>
+            <groupId>cn.riskengine</groupId>
+            <artifactId>radar-plugin-api</artifactId>
+            <version>4.0.0</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>2.0.16</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- 测试工件与单测框架（test scope，不进插件 jar） -->
+        <dependency>
+            <groupId>cn.riskengine</groupId>
+            <artifactId>radar-plugin-testkit</artifactId>
+            <version>4.0.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.10.2</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -23,6 +23,7 @@
 | [radar-plugin-demo](samples/radar-plugin-demo) | USER_AGENT_PARSE | 正则规则表范本：设备类型/OS/浏览器大类/微信·支付宝内嵌，零依赖自实现（v3.5） |
 | [radar-plugin-demo](samples/radar-plugin-demo) | BANK_CARD_CHECK | 前缀映射表范本：Luhn 校验 + 卡种粗判 + 主流银行前缀表（v3.5） |
 | [radar-plugin-remote-demo](samples/radar-plugin-remote-demo) | EXCHANGE_RATE | 远程形态：remote 外呼、options 下拉、10 分钟缓存、多列输出、testkit 单测（v3.1） |
+| [radar-plugin-commercial-demo](samples/radar-plugin-commercial-demo) | MOBILE_LOCATION_PRO | **商业连接器范本**：API Key 承载（BYO）、按量计费长缓存、供应商错误识别、隐私不落日志（2026-12，入驻见 [vendor-guide](docs/vendor-guide.md)） |
 
 ## 插件开发到上架五分钟
 
@@ -52,6 +53,8 @@
 | key | 功能 | 提供方 | 版本 | 收费模式 | 链接 |
 |-----|------|--------|------|----------|------|
 | —（虚位以待） | | | | | |
+
+> 第一个商业连接器已就位为官方范本：[radar-plugin-commercial-demo](samples/radar-plugin-commercial-demo)（MOBILE_LOCATION_PRO 手机号归属地实时查询，连接器开源免费、指向可配置商业端点）——供应商以它为起点适配自家服务。
 
 ## 提交格式
 

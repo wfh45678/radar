@@ -12,7 +12,7 @@
 
 ## 2. 入驻五步
 
-1. 按[插件开发指南](./plugin-dev-guide.md)开发连接器（radar-plugin-api 4.0 `FeatureProcessor` 契约，参照 `samples/` 五个官方示例抄结构，远程形态看 EXCHANGE_RATE 范本：remote/options/缓存/多列输出）；
+1. 按[插件开发指南](./plugin-dev-guide.md)开发连接器（radar-plugin-api 4.0 `FeatureProcessor` 契约）——**推荐直接以官方商业连接器范本 [samples/radar-plugin-commercial-demo](../samples/radar-plugin-commercial-demo) 为起点**（手机号归属地实时查询：API Key 承载/按量计费长缓存/供应商错误识别/隐私不落日志，改端点、鉴权、响应映射三处即得自家连接器）；
 2. 连接器源码仓库开源（Apache-2.0 / MulanPSL 等允许公开获取的协议）+ 附使用文档；
 3. 提交[投稿 issue](https://github.com/wfh45678/radar/issues/new?template=plugin_submission.yml)，商业模式选「商业」，按表单填写免费额度与资质说明；
 4. 平台方审核（契约符合性 / 文档完整性 / 免费额度 / 资质自证）→ 收录进 [PLUGIN_REGISTRY](../PLUGIN_REGISTRY.md) 商业插件表；

@@ -14,7 +14,9 @@
 - 测试工件：`radar-plugin-testkit`（FeatureRequestBuilder / MockHttpTool / RecordingCache，test scope 引用）
 - 示例工程：`samples/radar-plugin-demo`（本地形态：SENSITIVE_DATA 基础版 + v3.5 三件套——
   ID_CARD_VALIDATE 纯算法 / USER_AGENT_PARSE 正则规则表 / BANK_CARD_CHECK 前缀映射表，含单测）、
-  `samples/radar-plugin-remote-demo`（远程形态：汇率换算——remote/options/缓存/多列输出，v3.1）
+  `samples/radar-plugin-remote-demo`（远程形态：汇率换算——remote/options/缓存/多列输出，v3.1）、
+  `samples/radar-plugin-commercial-demo`（**商业连接器范本**：手机号归属地实时查询——API Key 承载/
+  按量计费长缓存/供应商错误识别，供应商入驻起点，2026-12）
 - 插件管理：管理端「插件管理」页（#/plugins）可上传/启停/删除，上传默认热重载即时生效
 - 内置官方插件：`src/main/java/com/pgmmers/radar/service/impl/engine/plugin/`（同一契约的参考实现）
 
