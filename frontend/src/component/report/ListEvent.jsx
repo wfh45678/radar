@@ -50,63 +50,62 @@ class ListEvent extends React.Component{
         }
 	}
 
-	 // 获取表格数据
-    fetchTableData=()=>{
-        const pageSize=30;
+	 // 组装事件查询条件(查询与导出共用,不含分页)
+    buildTermParam=()=>{
         let param={};
-        let errMsg='';        
         switch(this.state.searchType){
             case '':param.fieldName='';param.fieldValue='';break;
             case 'field':
-                if(!this.state.fieldName){
-                    errMsg='请选择字段！';
-                    break;
-                }
-                if(!this.state.fieldValue){
-                    errMsg='请输入字段值！';
-                    break;
-                }
                 param.fieldName=this.state.fieldName;
                 param.fieldValue=this.state.fieldValue;
                 break;
             case 'rule':
-                if(!this.state.strategyName){
-                    errMsg='请选择策略！';
-                    break;
-                }
-                if(!this.state.ruleId){
-                    errMsg='请选择规则！';
-                    break;
-                }
                 param.fieldName='hitsDetail.'+this.state.strategyName+'.rule_'+this.state.ruleId+'.key';
                 param.fieldValue=this.state.ruleId;
                 break;
             case 'risk':
-                if(!this.state.strategyName){
-                    errMsg='请选择策略！';
-                    break;
-                }
-                if(!this.state.risk){
-                    errMsg='请选择评估结果！';
-                    break;
-                }
                 param.fieldName='strategies.'+this.state.strategyName+'.risk';
                 param.fieldValue=this.state.risk;
                 break;
         }
+        param.scenarioId=this.props.scenarioId;
+        param.beginTime=this.state.beginTime.format('YYYY-MM-DD HH:mm:ss');
+        param.endTime=this.state.endTime.format('YYYY-MM-DD HH:mm:ss');
+        return param;
+    }
 
+    // 校验查询条件(查询/导出前共用)
+    validateTermParam=()=>{
+        switch(this.state.searchType){
+            case 'field':
+                if(!this.state.fieldName){ return '请选择字段！'; }
+                if(!this.state.fieldValue){ return '请输入字段值！'; }
+                break;
+            case 'rule':
+                if(!this.state.strategyName){ return '请选择策略！'; }
+                if(!this.state.ruleId){ return '请选择规则！'; }
+                break;
+            case 'risk':
+                if(!this.state.strategyName){ return '请选择策略！'; }
+                if(!this.state.risk){ return '请选择评估结果！'; }
+                break;
+        }
+        return null;
+    }
+
+	 // 获取表格数据
+    fetchTableData=()=>{
+        const pageSize=30;
+        let errMsg=this.validateTermParam();
         if(errMsg){
             Modal.error({
                 title:errMsg
             });
             return;
         }
-
+        let param=this.buildTermParam();
         param.pageNo=this.state.pageNo;
         param.pageSize=pageSize;
-        param.scenarioId=this.props.scenarioId;
-        param.beginTime=this.state.beginTime.format('YYYY-MM-DD HH:mm:ss');
-        param.endTime=this.state.endTime.format('YYYY-MM-DD HH:mm:ss');
 
         this.setState({loading:true});
         FetchUtil('/event/search','POST',JSON.stringify(param),
@@ -444,7 +443,7 @@ class ListEvent extends React.Component{
                                                             
                             <Button type="primary" onClick={this.handleSearch}>查询</Button>
                             {' '}
-                            <ExportField eventFieldList={this.props.eventFieldList} disabled={this.state.exportDisabled}/>
+                            <ExportField eventFieldList={this.props.eventFieldList} getTerm={this.buildTermParam} disabled={this.state.exportDisabled}/>
                             &nbsp;&nbsp;&nbsp;&nbsp;
                             <a onClick={this.toggleAdvance}>高级搜索&gt;&gt;</a>
                         </Form>

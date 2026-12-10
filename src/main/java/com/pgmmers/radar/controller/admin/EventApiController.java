@@ -37,10 +37,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
@@ -84,7 +81,7 @@ public class EventApiController {
 
 
     @PostMapping("/search")
-    public CommonResult search(@RequestBody TermQuery term, HttpSession session) {
+    public CommonResult search(@RequestBody TermQuery term) {
         CommonResult result = new CommonResult();
         PageResult<Object> page ;
         page = eventService.query(term);
@@ -97,28 +94,18 @@ public class EventApiController {
             result.setSuccess(true);
             result.setMsg("查询失败");
         }
-        session.setAttribute("searchTerm", term);
         return result;
     }
 
-
+    /**
+     * 事件导出（单接口直出文件流）：请求体含查询条件 term 与字段选择，无状态——
+     * 原实现经 HTTP session 三段式传递（search/export 存、download 读），多实例部署会因 session 不共享丢失条件。
+     */
     @PostMapping("/export")
-    public CommonResult exportExcel(EventExportQuery query, HttpSession session) {
-        session.setAttribute("exportQuery", query);
-        CommonResult result = new CommonResult();
-        result.setSuccess(true);
-        return result;
-    }
-
-    @GetMapping("/download")
-    public void downloadExcel(HttpServletRequest request, HttpServletResponse response) {
-        TermQuery term = (TermQuery)  request.getSession().getAttribute("searchTerm");
+    public void exportExcel(@RequestBody EventExportQuery query, HttpServletResponse response) throws IOException {
+        TermQuery term = query.getTerm();
         if (term == null || term.getScenarioId() == null) {
-            return;
-        }
-        EventExportQuery query = (EventExportQuery) request.getSession().getAttribute("exportQuery");
-
-        if (query == null) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             return;
         }
         String[] fieldIds = query.getFields();
@@ -245,8 +232,6 @@ public class EventApiController {
         Workbook workbook = eventService.createExcel(records, keyList4Field,
                 titleList4Field, keyList4Item, titleList4Item, keyList4Act,
                 titleList4Act, keyList4Rule, titleList4Rule);
-        String file = "e:\\tmp\\" + System.currentTimeMillis() + ".xlsx";
-        FileOutputStream fos = null;
 
         // 设置相应类型,告诉浏览器输出的内容为图片
         response.setContentType("application/ms-excel");
@@ -256,9 +241,6 @@ public class EventApiController {
         response.setDateHeader("Expire", 0);
         OutputStream os = null;
         try {
-            // fos = new FileOutputStream(new File(file));
-            // workbook.write(fos);
-
             os = response.getOutputStream();
             workbook.write(os);
         } catch (Exception e) {

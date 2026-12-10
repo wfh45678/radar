@@ -10,6 +10,9 @@ public class EventExportQuery extends PageQuery {
 	  
 	  private String[] strategies;
 
+	  /** 事件查询条件(随导出请求一并提交,替代原 HTTP session 传递) */
+	  private TermQuery term;
+
 	public String[] getFields() {
 		return fields;
 	}
@@ -40,6 +43,14 @@ public class EventExportQuery extends PageQuery {
 
 	public void setStrategies(String[] strategies) {
 		this.strategies = strategies;
-	}    
-    
+	}
+
+	public TermQuery getTerm() {
+		return term;
+	}
+
+	public void setTerm(TermQuery term) {
+		this.term = term;
+	}
+
 }
