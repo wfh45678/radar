@@ -151,6 +151,15 @@ public class ScenarioApiController  {
         return scenarioService.save(model);
     }
 
+    /**
+     * 数据看板报表链接单独提交（Kibana Dashboard Embed 链接）：仅更新 dashboardUrl 字段，
+     * 不走全量 save（重名校验/默认名/publishModel 全量覆盖均不适合此场景）。
+     */
+    @PostMapping("/dashboard/{id}")
+    public CommonResult updateDashboardUrl(@PathVariable Long id, @RequestBody java.util.Map<String, String> body) {
+        return scenarioService.updateDashboardUrl(id, body.get("dashboardUrl"));
+    }
+
 
     @DeleteMapping
     public CommonResult delete(@RequestBody Long[] id) {

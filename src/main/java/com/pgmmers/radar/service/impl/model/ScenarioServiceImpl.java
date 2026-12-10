@@ -294,6 +294,27 @@ public class ScenarioServiceImpl extends BaseLocalCacheService implements Scenar
         return result;
     }
 
+    /**
+     * 仅更新报表链接（数据看板 iframe 用）：走局部更新避免走全量 save 的重名校验/默认名逻辑；
+     * 更新后按全量 VO 通知刷新缓存，场景列表/看板页即时可见。
+     */
+    @Override
+    public CommonResult updateDashboardUrl(Long id, String dashboardUrl) {
+        CommonResult result = new CommonResult();
+        ScenarioPO po = new ScenarioPO();
+        po.setId(id);
+        po.setDashboardUrl(dashboardUrl);
+        po.setUpdateTime(new Date());
+        int count = scenarioMapper.updateById(po);
+        if (count > 0) {
+            cacheService.publishModel(getScenarioByIdFromDb(id));
+            result.setSuccess(true);
+        } else {
+            result.setMsg("场景不存在");
+        }
+        return result;
+    }
+
     @Override
     public CommonResult delete(Long[] ids) {
         CommonResult result = new CommonResult();

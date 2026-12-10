@@ -25,6 +25,8 @@ public interface ScenarioService {
 
      CommonResult save(ScenarioVO model);
 
+     CommonResult updateDashboardUrl(Long id, String dashboardUrl);
+
      CommonResult delete(Long[] id);
 
      CommonResult build(Long id) throws IOException;

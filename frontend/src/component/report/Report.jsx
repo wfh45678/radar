@@ -1,6 +1,6 @@
 import React from 'react';
 import {Breadcrumb, Menu, Form, Select} from 'antd';
-import {FileTextOutlined, PushpinOutlined, SafetyCertificateOutlined, FundViewOutlined, DashboardOutlined} from '@ant-design/icons';
+import {FileTextOutlined, PushpinOutlined, SafetyCertificateOutlined, FundViewOutlined, DashboardOutlined, PieChartOutlined} from '@ant-design/icons';
 
 const FormItem=Form.Item;
 
@@ -93,14 +93,22 @@ class Report extends React.Component{
         if(this.state.scenarioId==''){
             return '请选择场景！';
         }
-        // 原 rr3 cloneElement 注入子页 props，router 6/7 下走 Outlet context
-        const ctx={
-            scenarioId:this.state.scenarioId,
-            model:this.state.scenarioList.filter(x=>x.id==this.state.scenarioId)[0],
-            fieldList:this.state.fieldList,
-            eventFieldList:this.state.eventFieldList,
-            strategyList:this.state.strategyList
-        }
+    // 数据看板提交报表链接后就地更新场景列表,iframe 即时渲染(不整页刷新)
+    updateDashboardUrl=(url)=>{
+        this.setState({
+            scenarioList:this.state.scenarioList.map(x=>x.id==this.state.scenarioId?{...x,dashboardUrl:url}:x)
+        });
+    }
+
+    // 原 rr3 cloneElement 注入子页 props，router 6/7 下走 Outlet context
+    const ctx={
+        scenarioId:this.state.scenarioId,
+        model:this.state.scenarioList.filter(x=>x.id==this.state.scenarioId)[0],
+        fieldList:this.state.fieldList,
+        eventFieldList:this.state.eventFieldList,
+        strategyList:this.state.strategyList,
+        updateDashboardUrl:this.updateDashboardUrl
+    }
         return <Outlet context={ctx}/>;
     }
 
@@ -125,10 +133,10 @@ class Report extends React.Component{
                             items={[
                               { key:'event', label:<><FileTextOutlined />调用查询</> },
                               { key:'graph', label:<><PushpinOutlined />规则命中</> },
-                              { key:'dashboard', label:<><FileTextOutlined />数据看板</> },
                               { key:'health', label:<><SafetyCertificateOutlined />规则体检</> },
                               { key:'anomaly', label:<><FundViewOutlined />异因分析</> },
                               { key:'watch', label:<><DashboardOutlined />特征分布监控</> },
+                              { key:'dashboard', label:<><PieChartOutlined />数据看板</> },
                             ]}
                         />
                     </div>
