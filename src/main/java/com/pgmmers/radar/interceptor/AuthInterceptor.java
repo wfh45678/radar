@@ -75,6 +75,11 @@ public class AuthInterceptor implements HandlerInterceptor {
             additionalProperties.put("x-auth-token", accessToken);
             context.setAttributes(additionalProperties);
             contextHolder.putContext(context);
+            // 滑动续期：剩余寿命 < 30min 时重签新 token 写响应头，前端静默替换；旧 token 自然过期
+            String renewed = tokenService.renewTokenIfNearExpiry(accessToken);
+            if (renewed != null) {
+                response.setHeader("x-auth-token", renewed);
+            }
         } catch (Exception e) {
             logger.error("token 解析失败", e);
             result.setCode("603");

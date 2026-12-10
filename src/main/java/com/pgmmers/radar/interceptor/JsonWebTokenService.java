@@ -29,8 +29,10 @@ public class JsonWebTokenService {
     public static final String TYPE = "typ";
     public static final String DISPLAY_NAME = "din";
     private SecretKey signingKey;
-    //单位是秒   2 * 3600=10*60*60=10*60分钟=2小时
+    //单位是秒   2 * 3600=7200秒=2小时
     private Integer accessTokenValidTimeInSeconds = 2 * 3600;
+    //滑动续期阈值（秒）：剩余寿命低于该值时重签新 token，活跃用户无感续期，不活跃则到期正常失效
+    public static final int RENEW_THRESHOLD_SECONDS = 30 * 60;
 
     private static final Logger logger = LoggerFactory.getLogger(JsonWebTokenService.class);
 
@@ -73,6 +75,28 @@ public class JsonWebTokenService {
                 claims.get(TYPE, String.class),
                 claims.get(DISPLAY_NAME, String.class),
                 claims.getExpiration(), claims);
+    }
+
+    /**
+     * 滑动续期：token 剩余寿命低于阈值时按原 claims 重签新 token 并返回（有效期重新计算），
+     * 寿命充足或 token 已失效返回 null。旧 token 不作废，自然过期。
+     */
+    public String renewTokenIfNearExpiry(String token) {
+        try {
+            Claims claims = Jwts.parser().verifyWith(this.signingKey).build()
+                    .parseSignedClaims(token).getPayload();
+            long remaining = claims.getExpiration().getTime() - System.currentTimeMillis();
+            if (remaining > RENEW_THRESHOLD_SECONDS * 1000L) {
+                return null;
+            }
+            return createToken(new TokenBody(claims.getSubject(),
+                    claims.get(TYPE, String.class),
+                    claims.get(DISPLAY_NAME, String.class),
+                    accessTokenValidTimeInSeconds, claims));
+        } catch (Exception e) {
+            logger.warn("token renew check skipped: {}", e.getMessage());
+            return null;
+        }
     }
 
     /**

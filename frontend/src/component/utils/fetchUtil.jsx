@@ -24,6 +24,9 @@ export var FetchUtil=function(url,method,param,callback,done=()=>{}){
 	return fetch(fetchVersion+url,config)
 	        .then((res) => {
 	        	if(method!='GET'){hide();}
+	        	// 滑动续期：服务端在 token 临期时重签并放响应头，此处静默替换本地 token
+	        	let renewed=res.headers.get('x-auth-token');
+	        	if(renewed){ localStorage.setItem('x-auth-token',renewed); }
 	        	if(res.ok){ 
 		            return res.json();
 	            }
