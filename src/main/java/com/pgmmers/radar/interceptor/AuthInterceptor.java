@@ -16,6 +16,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.HashMap;
 import java.util.Map;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * JWT 鉴权拦截器：仅拦截管理端受保护接口（注册见 {@link InterceptorConfig}）。
@@ -23,6 +25,15 @@ import java.util.Map;
  */
 @Component
 public class AuthInterceptor implements HandlerInterceptor {
+
+    @Autowired
+    private MessageSource messageSource;
+
+    /** 管理端消息（v6.4 T3）：Locale 由 X-Lang 请求头解析（I18nConfig），缺省中文。 */
+    private String msg(String key, Object... args) {
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
+
 
     private static final Logger logger = LoggerFactory.getLogger(AuthInterceptor.class);
 
@@ -52,7 +63,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         }
         if (StringUtils.isEmpty(accessToken)) {
             result.setCode("601");
-            result.setMsg("无token，请重新登录");
+            result.setMsg(msg("admin.auth.noToken"));
             response.setCharacterEncoding("UTF-8");
             response.setContentType("application/json; charset=utf-8");
             response.getWriter().write(JSON.toJSONString(result));
@@ -60,7 +71,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         }
         if (tokenService.existsTokenBlacklist(accessToken)) {
             result.setCode("602");
-            result.setMsg("token失效,请重新登录");
+            result.setMsg(msg("admin.auth.tokenExpired"));
             response.setCharacterEncoding("UTF-8");
             response.setContentType("application/json; charset=utf-8");
             response.getWriter().write(JSON.toJSONString(result));
@@ -83,7 +94,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         } catch (Exception e) {
             logger.error("token 解析失败", e);
             result.setCode("603");
-            result.setMsg("token解析失败,请重新获取");
+            result.setMsg(msg("admin.auth.tokenInvalid"));
             response.setCharacterEncoding("UTF-8");
             response.setContentType("application/json; charset=utf-8");
             response.getWriter().write(JSON.toJSONString(result));

@@ -44,6 +44,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * 以后会独立拆分到分析子项目里面去。
@@ -53,6 +55,15 @@ import java.util.Map;
 @RequestMapping("/services/v1/event")
 @Tag(name = "事件信息检索分析API", description = "事件信息检索接口相关操作")
 public class EventApiController {
+
+    @Autowired
+    private MessageSource messageSource;
+
+    /** 管理端消息（v6.4 T3）：Locale 由 X-Lang 请求头解析（I18nConfig），缺省中文。 */
+    private String msg(String key, Object... args) {
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
+
 
     @Autowired
     private EventService eventService;
@@ -92,7 +103,7 @@ public class EventApiController {
             page = new PageResult<>(1, 10, 0, new ArrayList<>());
             result.getData().put("page", page);
             result.setSuccess(true);
-            result.setMsg("查询失败");
+            result.setMsg(msg("admin.event.queryFailed"));
         }
         return result;
     }

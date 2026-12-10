@@ -40,9 +40,20 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import java.text.ParseException;
 import java.util.*;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 @Service
 public class RuleServiceImpl extends BaseLocalCacheService implements RuleService, SubscribeHandle {
+
+    @Autowired
+    private MessageSource messageSource;
+
+    /** 管理端消息（v6.4 T3）：Locale 由 X-Lang 请求头解析（I18nConfig），缺省中文。 */
+    private String msg(String key, Object... args) {
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
+
 
     public static Logger logger = LoggerFactory
             .getLogger(RuleServiceImpl.class);
@@ -350,7 +361,7 @@ public class RuleServiceImpl extends BaseLocalCacheService implements RuleServic
             }
         } catch (ParseException e) {
             logger.error("时间格式错误", e);
-            result.setMsg("时间格式错误！");
+            result.setMsg(msg("admin.rule.timeFormatError"));
         }
         return result;
     }

@@ -11,7 +11,9 @@ export var FetchUtil=function(url,method,param,callback,done=()=>{}){
 	let config={
 		credentials: 'include',
 		headers:{
-			"x-auth-token": localStorage.getItem('x-auth-token')
+			"x-auth-token": localStorage.getItem('x-auth-token'),
+			// 语言头：后端 MessageSource 按此返回对应语言的 msg（v6.4 T3），缺省 zh
+			"X-Lang": i18n.language === 'en' ? 'en' : 'zh'
 		}
 	};
 	let hide=null;

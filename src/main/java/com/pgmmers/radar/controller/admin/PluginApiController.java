@@ -29,6 +29,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * 插件生命周期管理 API（v3.1）：上传 / 列表 / 启停 / 删除 / 手动重载。
@@ -40,6 +42,15 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/services/v1/plugins")
 @Tag(name = "插件管理", description = "插件上传、启停、删除与执行统计（v3.1）")
 public class PluginApiController {
+
+    @Autowired
+    private MessageSource messageSource;
+
+    /** 管理端消息（v6.4 T3）：Locale 由 X-Lang 请求头解析（I18nConfig），缺省中文。 */
+    private String msg(String key, Object... args) {
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
+
 
     public static Logger logger = LoggerFactory.getLogger(PluginApiController.class);
 
@@ -63,8 +74,8 @@ public class PluginApiController {
         try {
             Map<String, Object> upload = pluginAdminService.upload(file);
             result.setSuccess(true);
-            result.setMsg("上传成功" + (Boolean.TRUE.equals(upload.get("restartRequired"))
-                    ? "（当前配置为重启生效，请重启引擎）" : "，已热重载生效"));
+            result.setMsg(msg("admin.plugin.uploadSuccess") + (Boolean.TRUE.equals(upload.get("restartRequired"))
+                    ? msg("admin.plugin.uploadRestartRequired") : msg("admin.plugin.uploadHotReloaded")));
             result.getData().put("upload", upload);
         } catch (Exception e) {
             logger.warn("plugin upload rejected: {}", e.getMessage());
@@ -81,7 +92,7 @@ public class PluginApiController {
         try {
             pluginAdminService.setEnabled(key, enabled);
             result.setSuccess(true);
-            result.setMsg(enabled ? "已启用" : "已禁用");
+            result.setMsg(enabled ? msg("admin.plugin.enabled") : msg("admin.plugin.disabled"));
         } catch (Exception e) {
             logger.warn("plugin enable toggle failed: {}, {}", key, e.getMessage());
             result.setMsg(e.getMessage());
@@ -97,7 +108,7 @@ public class PluginApiController {
             Map<String, Object> deleted = pluginAdminService.delete(key);
             result.setSuccess(true);
             result.setMsg(Boolean.TRUE.equals(deleted.get("restartRequired"))
-                    ? "已删除，重启引擎后完全卸载" : "已删除并重载生效");
+                    ? msg("admin.plugin.deleteRestartRequired") : msg("admin.plugin.deleteReloaded"));
             result.getData().put("deleted", deleted);
         } catch (Exception e) {
             logger.warn("plugin delete failed: {}, {}", key, e.getMessage());
@@ -112,7 +123,7 @@ public class PluginApiController {
         CommonResult result = new CommonResult();
         try {
             result.setSuccess(true);
-            result.setMsg("重载完成");
+            result.setMsg(msg("admin.plugin.reloadDone"));
             result.getData().put("registered", pluginAdminService.reload());
         } catch (Exception e) {
             logger.warn("plugin reload failed", e);

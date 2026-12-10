@@ -35,6 +35,8 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * 插件生命周期管理（v3.1）：上传校验 → 落盘 →（可选）整代热重载 → 注册表对账，
@@ -47,6 +49,15 @@ import org.springframework.web.multipart.MultipartFile;
  */
 @Service
 public class PluginAdminService {
+
+    @Autowired
+    private MessageSource messageSource;
+
+    /** 管理端消息（v6.4 T3）：校验失败消息经 PluginApiController 局部 Handler 直出 UI，Locale 由 X-Lang 解析。 */
+    private String msg(String key, Object... args) {
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
+
 
     private static final Logger logger = LoggerFactory.getLogger(PluginAdminService.class);
 
@@ -150,17 +161,17 @@ public class PluginAdminService {
         String name = original.substring(original.lastIndexOf('/') + 1)
                 .substring(original.lastIndexOf("\\") + 1).trim();
         if (!name.toLowerCase().endsWith(".jar")) {
-            throw new IllegalArgumentException("仅支持 .jar 文件: " + original);
+            throw new IllegalArgumentException(msg("admin.plugin.jarOnly", original));
         }
         if (!name.matches("[A-Za-z0-9][A-Za-z0-9._-]*")) {
-            throw new IllegalArgumentException("文件名仅允许字母/数字/点/下划线/中划线: " + original);
+            throw new IllegalArgumentException(msg("admin.plugin.jarNameInvalid", original));
         }
         if (file.getSize() > maxJarSize) {
-            throw new IllegalArgumentException("jar 超过大小上限 " + (maxJarSize / 1024 / 1024) + "MB: " + name);
+            throw new IllegalArgumentException(msg("admin.plugin.jarTooLarge", maxJarSize / 1024 / 1024, name));
         }
         File dir = new File(pluginsDir);
         if (!dir.isDirectory() && !dir.mkdirs()) {
-            throw new IllegalStateException("plugins 目录不可写: " + dir.getAbsolutePath());
+            throw new IllegalStateException(msg("admin.plugin.dirNotWritable", dir.getAbsolutePath()));
         }
         File temp = new File(dir, name + "." + System.currentTimeMillis() + ".tmp");
         File target = new File(dir, name);
@@ -168,7 +179,7 @@ public class PluginAdminService {
             file.transferTo(temp);
             Set<String> keys = scanJar(temp);
             if (keys.isEmpty()) {
-                throw new IllegalArgumentException("jar 中未发现任何插件（缺少 " + SPI_FILE + " 或未标注 @FeatureMeta）");
+                throw new IllegalArgumentException(msg("admin.plugin.noSpi", SPI_FILE));
             }
             // 与内置 key 冲突：直接拒绝（内置优先，避免管理员误覆盖引擎能力）
             Set<String> builtin = pluginManager.entries().stream()
@@ -177,7 +188,7 @@ public class PluginAdminService {
             Set<String> clash = new HashSet<>(keys);
             clash.retainAll(builtin);
             if (!clash.isEmpty()) {
-                throw new IllegalArgumentException("与内置插件 key 冲突: " + clash);
+                throw new IllegalArgumentException(msg("admin.plugin.keyClashBuiltin", clash));
             }
             // 与其它外置 jar 冲突：拒绝（同文件名重复上传=替换，放行）。
             // 目录内无关坏包（如历史 v3 契约残留）跳过不阻断——扫不出 keys 即无冲突可能，
@@ -196,7 +207,7 @@ public class PluginAdminService {
                 }
                 otherKeys.retainAll(keys);
                 if (!otherKeys.isEmpty()) {
-                    throw new IllegalArgumentException("与已上传 jar " + other.getName() + " 的插件 key 冲突: " + otherKeys);
+                    throw new IllegalArgumentException(msg("admin.plugin.keyClashUploaded", other.getName(), otherKeys));
                 }
             }
             // 原子落盘；Windows 下旧 jar 若仍被宽限期内的旧 loader 持有会失败，明确告知
@@ -204,7 +215,7 @@ public class PluginAdminService {
                 Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
             } catch (IOException e) {
                 throw new IllegalStateException(
-                        "jar 文件被占用（Windows 宽限期内旧版本未释放），请稍后重试或重启引擎: " + name, e);
+                        msg("admin.plugin.jarLocked", name), e);
             }
             boolean restartRequired = false;
             if (hotReload) {

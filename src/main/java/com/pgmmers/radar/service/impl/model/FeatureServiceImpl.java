@@ -26,6 +26,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * 特征服务实现（v4.1）：ENRICH/AGGREGATE/DERIVED/RATIO 统一 CRUD + 本地缓存 + Redis pub/sub 失效。
@@ -33,6 +35,15 @@ import org.springframework.util.CollectionUtils;
  */
 @Service
 public class FeatureServiceImpl extends BaseLocalCacheService implements FeatureService, SubscribeHandle {
+
+    @Autowired
+    private MessageSource messageSource;
+
+    /** 管理端消息（v6.4 T3）：Locale 由 X-Lang 请求头解析（I18nConfig），缺省中文。 */
+    private String msg(String key, Object... args) {
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
+
 
     public static Logger logger = LoggerFactory.getLogger(FeatureServiceImpl.class);
 
@@ -122,7 +133,7 @@ public class FeatureServiceImpl extends BaseLocalCacheService implements Feature
                         .eq(FeaturePO::getLabel, feature.getLabel())
                         .ne(feature.getId() != null, FeaturePO::getId, feature.getId()));
         if (count != null && count > 0) {
-            result.setMsg("特征名已存在");
+            result.setMsg(msg("admin.feature.nameExists"));
             return result;
         }
         FeatureType.of(feature.getType());// 合法性预检（非法值落库后在编排层被隔离跳过）

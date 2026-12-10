@@ -29,9 +29,20 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 @Service
 public class FieldServiceImpl extends BaseLocalCacheService implements FieldService, SubscribeHandle  {
+
+    @Autowired
+    private MessageSource messageSource;
+
+    /** 管理端消息（v6.4 T3）：Locale 由 X-Lang 请求头解析（I18nConfig），缺省中文。 */
+    private String msg(String key, Object... args) {
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
+
     public static Logger logger = LoggerFactory.getLogger(FieldServiceImpl.class);
 
     @Autowired
@@ -113,7 +124,7 @@ public class FieldServiceImpl extends BaseLocalCacheService implements FieldServ
             query.setFieldName(field.getFieldName());
             PageResult<FieldVO> page = queryPage(query);
             if (page != null && page.getRowCount() > 0) {
-                result.setMsg("字段名已存在");
+                result.setMsg(msg("admin.field.nameExists"));
                 return result;
             }
         }
@@ -159,7 +170,7 @@ public class FieldServiceImpl extends BaseLocalCacheService implements FieldServ
         if(model.getEntityName().equals(field.getFieldName())
         		||model.getEntryName().equals(field.getFieldName())
         		||model.getReferenceDate().equals(field.getFieldName())){
-        	result.setMsg("模型必备字段不能删除！");
+        	result.setMsg(msg("admin.field.modelRequiredProtected"));
         	return result;
         }
         int count = fieldMapper.delete(

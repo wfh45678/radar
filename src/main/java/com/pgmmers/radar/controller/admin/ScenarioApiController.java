@@ -37,11 +37,22 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 @RestController
 @RequestMapping("/services/v1/scenario")
 @Tag(name = "模型API", description = "模型管理接口相关操作")
 public class ScenarioApiController  {
+
+    @Autowired
+    private MessageSource messageSource;
+
+    /** 管理端消息（v6.4 T3）：Locale 由 X-Lang 请求头解析（I18nConfig），缺省中文。 */
+    private String msg(String key, Object... args) {
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
+
 
     public static Logger logger = LoggerFactory.getLogger(ScenarioApiController.class);
 
@@ -72,7 +83,7 @@ public class ScenarioApiController  {
             result.getData().putAll(library);
         } catch (Exception e) {
             logger.error("template library load failed", e);
-            result.setMsg("模板库加载失败: " + e.getMessage());
+            result.setMsg(msg("admin.scenario.templateLoadFailed", e.getMessage()));
         }
         return result;
     }
@@ -105,7 +116,7 @@ public class ScenarioApiController  {
             result.setMsg(e.getMessage());
         } catch (Exception e) {
             logger.error("template import failed: {}", key, e);
-            result.setMsg("模板创建失败: " + e.getMessage());
+            result.setMsg(msg("admin.scenario.templateCreateFailed", e.getMessage()));
         }
         return result;
     }
@@ -173,14 +184,14 @@ public class ScenarioApiController  {
         UserVO userVO = userService.getByUserName(userName);
         if (userVO.getVipLevel() <= 0) {
             result.setSuccess(false);
-            result.setMsg("服务器资源有限，请联系作者开通VIP权限！");
+            result.setMsg(msg("admin.scenario.vipRequired"));
             return result;
         }
         try {
             result = scenarioService.build(id);
         } catch (Exception e) {
             logger.error("", e);
-            result.setMsg("错误:" + e.getMessage());
+            result.setMsg(msg("admin.common.error", e.getMessage()));
         }
         return result;
     }
@@ -238,7 +249,7 @@ public class ScenarioApiController  {
             String code = merchantCode == null || merchantCode.isBlank()
                     ? contextHolder.getContext().getCode() : merchantCode;
             if (label == null || label.isBlank()) {
-                result.setMsg("请填写模型显示名称");
+                result.setMsg(msg("admin.scenario.pleaseLabel"));
                 return result;
             }
             ScenarioPackage pkg = scenarioPackageService.parse(file.getBytes());
@@ -255,7 +266,7 @@ public class ScenarioApiController  {
             result.setMsg(e.getMessage());
         } catch (Exception e) {
             logger.error("model package import failed", e);
-            result.setMsg("导入失败: " + e.getMessage());
+            result.setMsg(msg("admin.scenario.importFailed", e.getMessage()));
         }
         return result;
     }

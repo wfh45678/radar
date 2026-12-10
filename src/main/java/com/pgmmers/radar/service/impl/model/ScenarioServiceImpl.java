@@ -62,11 +62,22 @@ import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 
 @Service
 public class ScenarioServiceImpl extends BaseLocalCacheService implements ScenarioService,
         SubscribeHandle {
+
+    @Autowired
+    private MessageSource messageSource;
+
+    /** 管理端消息（v6.4 T3）：Locale 由 X-Lang 请求头解析（I18nConfig），缺省中文。 */
+    private String msg(String key, Object... args) {
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
+
 
 
     public static Logger logger = LoggerFactory
@@ -269,7 +280,7 @@ public class ScenarioServiceImpl extends BaseLocalCacheService implements Scenar
         if (page != null && page.getRowCount() > 0 && (model.getId() == null)) {
             for (ScenarioVO tmp : page.getList()) {
                 if (tmp.getLabel().equals(model.getLabel())) {
-                    result.setMsg("模型名称重复");
+                    result.setMsg(msg("admin.scenario.nameDuplicate"));
                     result.setSuccess(false);
                     return result;
                 }
@@ -310,7 +321,7 @@ public class ScenarioServiceImpl extends BaseLocalCacheService implements Scenar
             cacheService.publishModel(getScenarioByIdFromDb(id));
             result.setSuccess(true);
         } else {
-            result.setMsg("场景不存在");
+            result.setMsg(msg("admin.scenario.notFound"));
         }
         return result;
     }
@@ -322,7 +333,7 @@ public class ScenarioServiceImpl extends BaseLocalCacheService implements Scenar
         if (model.getTemplate()) {
             result.setCode("701");
             result.setSuccess(false);
-            result.setMsg("系统模板禁止删除！");
+            result.setMsg(msg("admin.scenario.sysTemplateProtected"));
             return result;
         }
         // 原 ModelDalImpl.delete 逻辑下沉：删除模型及关联子表
@@ -361,7 +372,7 @@ public class ScenarioServiceImpl extends BaseLocalCacheService implements Scenar
         List<IndexModel> indexes = new ArrayList<>();
 
         if (fields == null) {
-            result.setMsg("请先为模型配置字段");
+            result.setMsg(msg("admin.scenario.pleaseConfigFields"));
             return result;
         }
         // 为需要索引的字段添加索引
@@ -406,7 +417,7 @@ public class ScenarioServiceImpl extends BaseLocalCacheService implements Scenar
                 cacheService.publishModel(modelVO);
             }
         } else {
-            result.setMsg("重建索引失败");
+            result.setMsg(msg("admin.scenario.rebuildFailed"));
         }
         result.setSuccess(isCreated);
         return result;
@@ -548,7 +559,7 @@ public class ScenarioServiceImpl extends BaseLocalCacheService implements Scenar
         if (page != null && page.getRowCount() > 0) {
             for (ScenarioVO tmp : page.getList()) {
                 if (tmp.getLabel().equals(model.getLabel())) {
-                    result.setMsg("模型名称重复");
+                    result.setMsg(msg("admin.scenario.nameDuplicate"));
                     result.setSuccess(false);
                     return result;
                 }

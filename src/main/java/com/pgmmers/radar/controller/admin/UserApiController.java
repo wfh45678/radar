@@ -25,6 +25,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -54,6 +56,14 @@ public class UserApiController {
 
     @Autowired
     private CacheService cacheService;
+
+    @Autowired
+    private MessageSource messageSource;
+
+    /** 管理端消息（v6.4 T3）：Locale 由 X-Lang 请求头解析（I18nConfig），缺省中文。 */
+    private String msg(String key, Object... args) {
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
 
     /**
      * 验证码开关（v3.3 E2E/演示环境支持）：false 时登录/注册跳过验证码校验（传任意非空值即可）。
@@ -91,11 +101,11 @@ public class UserApiController {
                 ret.setSuccess(true);
                 userService.updateLastLoginTime(users.get(0));
             } else {
-                ret.setMsg("用户名和密码错误！");
+                ret.setMsg(msg("admin.login.wrongCredentials"));
             }
 
         } else {
-            ret.setMsg("用户名和密码错误！");
+            ret.setMsg(msg("admin.login.wrongCredentials"));
         }
 
         return ret;
@@ -119,41 +129,41 @@ public class UserApiController {
         ret.setSuccess(false);
         String userName = contextHolder.getContext() != null ? contextHolder.getContext().getUsername() : null;
         if (StringUtils.isEmpty(userName)) {
-            ret.setMsg("登录状态已失效,请重新登录");
+            ret.setMsg(msg("admin.login.sessionExpired"));
             return ret;
         }
         String oldPasswd = body.get("oldPasswd");
         String newPasswd = body.get("newPasswd");
         String verifyPasswd = body.get("verifyPasswd");
         if (StringUtils.isEmpty(oldPasswd) || StringUtils.isEmpty(newPasswd)) {
-            ret.setMsg("原密码与新密码不能为空");
+            ret.setMsg(msg("admin.changePwd.empty"));
             return ret;
         }
         if (!newPasswd.equals(verifyPasswd)) {
-            ret.setMsg("新密码和确认密码输入不一致,请重新输入!");
+            ret.setMsg(msg("admin.changePwd.mismatch"));
             return ret;
         }
         if (newPasswd.equals(oldPasswd)) {
-            ret.setMsg("新密码不能与原密码相同");
+            ret.setMsg(msg("admin.changePwd.sameAsOld"));
             return ret;
         }
         String oldEncrypt = CryptUtils.sha(oldPasswd, userName).toUpperCase();
         Optional<List<UserVO>> matched = userService.list(userName, oldEncrypt);
         if (!matched.isPresent() || matched.get().isEmpty()) {
-            ret.setMsg("原密码错误");
+            ret.setMsg(msg("admin.changePwd.oldWrong"));
             return ret;
         }
         String newEncrypt = CryptUtils.sha(newPasswd, userName).toUpperCase();
         Integer updated = userService.updatePassword(userName, newEncrypt);
         if (updated == null || updated < 1) {
-            ret.setMsg("密码修改失败");
+            ret.setMsg(msg("admin.changePwd.failed"));
             return ret;
         }
         // 改密后当前 token 立即失效,各端需重新登录
         String accessToken = contextHolder.getAttributeByType("x-auth-token", String.class);
         tokenService.addTokenBlacklist(accessToken);
         ret.setSuccess(true);
-        ret.setMsg("密码修改成功,请重新登录");
+        ret.setMsg(msg("admin.changePwd.success"));
         return ret;
     }
 
@@ -178,7 +188,7 @@ public class UserApiController {
         userQuery.setUserName(loginName);
         CommonResult userResult = userService.query(userQuery);
         if (userResult.isSuccess()) {
-            result.setMsg("用户名已经存在！");
+            result.setMsg(msg("admin.register.exists"));
             return result;
         }
         String encrypt = CryptUtils.sha(passwd, loginName).toUpperCase();
@@ -193,32 +203,32 @@ public class UserApiController {
         userVO.setUpdateTime(new Date());
         Integer integer = userService.insert(userVO);
         if (integer < 1) {
-            result.setMsg("注册失败");
+            result.setMsg(msg("admin.register.failed"));
             return result;
         }
         result.setSuccess(true);
-        result.setMsg("注册成功");
+        result.setMsg(msg("admin.register.success"));
         return result;
     }
 
     private String checkParam(String loginName, String passwd, String verifyPasswd, String captcha){
         if(StringUtils.isEmpty(loginName)){
-            return "登录名称不能为空";
+            return msg("admin.login.emptyLoginName");
         }
         if(StringUtils.isEmpty(passwd)){
-            return "密码不能为空";
+            return msg("admin.login.emptyPasswd");
         }
         if (captchaEnabled) {
             if(StringUtils.isEmpty(captcha)){
-                return "验证码不能为空";
+                return msg("admin.login.emptyCaptcha");
             }
             boolean validateCaptcha = cacheService.validateCaptcha(captcha);
             if (!validateCaptcha ) {
-                return "验证码无效";
+                return msg("admin.login.captchaInvalid");
             }
         }
         if(!passwd.equals(verifyPasswd)){
-            return "新密码和确认密码输入不一致,请重新输入!";
+            return msg("admin.changePwd.mismatch");
         }
         return "";
     }

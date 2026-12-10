@@ -20,6 +20,7 @@ class RegisterInner extends React.Component {
       this.props.form.validateFields().then((values) => {
           const { loginName,passwd,verifyPasswd,captcha,giteeAccount } = values;
           fetch(fetchVersion+`/user/regist?loginName=${loginName}&passwd=${passwd}&verifyPasswd=${verifyPasswd}&captcha=${captcha}&giteeAccount=${giteeAccount}`,{method: 'POST',
+	       headers:{'X-Lang': this.props.i18n.language === 'en' ? 'en' : 'zh'},
 	       })
 	        .then((res) => {
 	        	if(res.ok){

@@ -38,9 +38,20 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 @Service
 public class DataListsServiceImpl implements DataListsService, SubscribeHandle {
+
+    @Autowired
+    private MessageSource messageSource;
+
+    /** 管理端消息（v6.4 T3）：Locale 由 X-Lang 请求头解析（I18nConfig），缺省中文。 */
+    private String msg(String key, Object... args) {
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
+
 
     public static Logger logger = LoggerFactory.getLogger(DataListsServiceImpl.class);
 
@@ -500,7 +511,7 @@ public class DataListsServiceImpl implements DataListsService, SubscribeHandle {
             }
         }
         result.setSuccess(true);
-        result.setMsg("导入成功");
+        result.setMsg(msg("admin.import.success"));
         return result;
     }
 
@@ -519,7 +530,7 @@ public class DataListsServiceImpl implements DataListsService, SubscribeHandle {
             }
         }
         result.setSuccess(true);
-        result.setMsg("导入成功");
+        result.setMsg(msg("admin.import.success"));
         return result;
     }
 }

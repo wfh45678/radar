@@ -16,6 +16,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 /**
  * AI 助手配置服务实现（v6.0 基座）：单行配置 + AES-GCM 密钥加密 +
@@ -25,6 +27,10 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class AiConfigServiceImpl implements AiConfigService {
+
+    @Autowired
+    private MessageSource messageSource;
+
 
     private static final Logger logger = LoggerFactory.getLogger(AiConfigServiceImpl.class);
 
@@ -179,8 +185,8 @@ public class AiConfigServiceImpl implements AiConfigService {
             }
             return plain.substring(0, 3) + "****" + plain.substring(plain.length() - 4);
         } catch (Exception e) {
-            // 密钥变更后历史密文不可解：掩码降级展示
-            return "已加密（密钥不匹配，请重新输入）";
+            // 密钥变更后历史密文不可解：掩码降级展示（v6.4 T3 文案随 X-Lang）
+            return messageSource.getMessage("admin.ai.keyMaskMismatch", null, LocaleContextHolder.getLocale());
         }
     }
 }

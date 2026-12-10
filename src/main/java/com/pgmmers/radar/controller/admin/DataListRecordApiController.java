@@ -28,11 +28,22 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 @RestController
 @RequestMapping("/services/v1/datalistrecord")
 @Tag(name = "列表内容API", description = "列表内容维护接口相关操作")
 public class DataListRecordApiController {
+
+    @Autowired
+    private MessageSource messageSource;
+
+    /** 管理端消息（v6.4 T3）：Locale 由 X-Lang 请求头解析（I18nConfig），缺省中文。 */
+    private String msg(String key, Object... args) {
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
+
 
     public static Logger logger = LoggerFactory.getLogger(DataListRecordApiController.class);
 
@@ -81,7 +92,7 @@ public class DataListRecordApiController {
         result.setSuccess(false);
         String fileName = file.getOriginalFilename();
         if (fileName != null && !(fileName.contains(".xls") || fileName.contains(".xlsx"))) {
-            result.setMsg("传入的件格式有误!");
+            result.setMsg(msg("admin.import.badFormat"));
             return result;
         }
         ExportExcelInfo<DataListRecordVO> info = getImportMeta();
@@ -93,11 +104,11 @@ public class DataListRecordApiController {
             logger.error("导入Excel失败:" + e.getMessage());
         }
         if (list == null || list.size() == 0) {
-            result.setMsg("无导入数据!");
+            result.setMsg(msg("admin.import.noData"));
             return result;
         }
         if (list.size() > 1000) {
-            result.setMsg("最大导入不能超过" + 1000 + "条");
+            result.setMsg(msg("admin.import.maxRows", "1000"));
             return result;
         }
         return dataListsService.batchImportDataRecord(list, dataListId);

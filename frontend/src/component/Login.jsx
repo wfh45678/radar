@@ -63,6 +63,7 @@ class Login extends React.Component{
         formData.append("captcha",this.state.captcha);
         const hide = message.loading(t('common:loading'), 0);
         fetch(fetchVersion+'/user/login',{credentials: 'include',method: 'POST',
+	        headers:{'X-Lang': this.props.i18n.language === 'en' ? 'en' : 'zh'},
 	        body:formData})
 	        .then((res) => {
 	        	hide();
