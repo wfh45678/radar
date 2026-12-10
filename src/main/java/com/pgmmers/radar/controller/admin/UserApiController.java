@@ -111,6 +111,53 @@ public class UserApiController {
 	}
 
     /**
+     * 修改密码（登录用户本人）：校验原密码后更新；成功即拉黑当前 token，强制重新登录。
+     */
+    @PostMapping("/user/changePassword")
+    public CommonResult changePassword(@org.springframework.web.bind.annotation.RequestBody java.util.Map<String, String> body) {
+        CommonResult ret = new CommonResult();
+        ret.setSuccess(false);
+        String userName = contextHolder.getContext() != null ? contextHolder.getContext().getUsername() : null;
+        if (StringUtils.isEmpty(userName)) {
+            ret.setMsg("登录状态已失效,请重新登录");
+            return ret;
+        }
+        String oldPasswd = body.get("oldPasswd");
+        String newPasswd = body.get("newPasswd");
+        String verifyPasswd = body.get("verifyPasswd");
+        if (StringUtils.isEmpty(oldPasswd) || StringUtils.isEmpty(newPasswd)) {
+            ret.setMsg("原密码与新密码不能为空");
+            return ret;
+        }
+        if (!newPasswd.equals(verifyPasswd)) {
+            ret.setMsg("新密码和确认密码输入不一致,请重新输入!");
+            return ret;
+        }
+        if (newPasswd.equals(oldPasswd)) {
+            ret.setMsg("新密码不能与原密码相同");
+            return ret;
+        }
+        String oldEncrypt = CryptUtils.sha(oldPasswd, userName).toUpperCase();
+        Optional<List<UserVO>> matched = userService.list(userName, oldEncrypt);
+        if (!matched.isPresent() || matched.get().isEmpty()) {
+            ret.setMsg("原密码错误");
+            return ret;
+        }
+        String newEncrypt = CryptUtils.sha(newPasswd, userName).toUpperCase();
+        Integer updated = userService.updatePassword(userName, newEncrypt);
+        if (updated == null || updated < 1) {
+            ret.setMsg("密码修改失败");
+            return ret;
+        }
+        // 改密后当前 token 立即失效,各端需重新登录
+        String accessToken = contextHolder.getAttributeByType("x-auth-token", String.class);
+        tokenService.addTokenBlacklist(accessToken);
+        ret.setSuccess(true);
+        ret.setMsg("密码修改成功,请重新登录");
+        return ret;
+    }
+
+    /**
      * 注册接口
      * @param
      * @return

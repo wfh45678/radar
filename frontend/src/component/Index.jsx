@@ -1,15 +1,18 @@
 import React from 'react';
 import { Link, Outlet } from 'react-router';
 
-import {Tooltip} from 'antd';
-import {HomeOutlined, LineChartOutlined, ApiOutlined, RobotOutlined, LogoutOutlined} from '@ant-design/icons';
+import {Tooltip,Dropdown} from 'antd';
+import {HomeOutlined, LineChartOutlined, ApiOutlined, RobotOutlined, LogoutOutlined, UserOutlined, KeyOutlined} from '@ant-design/icons';
 import './Index.less';
 import {FetchUtil} from './utils/fetchUtil';
+import ChangePasswordModal from './common/ChangePasswordModal';
 
 export default class Index extends React.Component{
     constructor(props){
         super(props);
-
+        this.state={
+            pwdVisible:false
+        };
     }
     handleLogout=()=>{
       FetchUtil('/user/logout','GET','',
@@ -41,7 +44,15 @@ export default class Index extends React.Component{
           </div>
 
           <div className="ant-layout-logo" style={{float:"right",marginRight:0}}>
-            <Tooltip title="退出登录"><a onClick={this.handleLogout}><LogoutOutlined /></a></Tooltip>
+            <Dropdown menu={{items:[
+                {key:'pwd',icon:<KeyOutlined />,label:'修改密码',onClick:()=>this.setState({pwdVisible:true})},
+                {type:'divider'},
+                {key:'logout',icon:<LogoutOutlined />,label:'退出登录',onClick:this.handleLogout}
+            ]}} trigger={['click']}>
+              <a onClick={(e)=>e.preventDefault()}>
+                <Tooltip title="账号"><UserOutlined /></Tooltip>
+              </a>
+            </Dropdown>
           </div>
           <div className="ant-layout-logo" style={{float:"right",marginRight:100}}>
                <a target="_blank" href='https://gitee.com/freshday/radar'><img src='https://gitee.com/freshday/radar/badge/star.svg?theme=gvp' alt='star'></img></a>
@@ -51,6 +62,7 @@ export default class Index extends React.Component{
       <div className="ant-layout-main">
           <Outlet />
         </div>
+      <ChangePasswordModal visible={this.state.pwdVisible} onCancel={()=>this.setState({pwdVisible:false})}/>
     </div>
         );
     }

@@ -18,5 +18,7 @@ public interface UserService {
 
     Integer insert(UserVO userVO);
 
+    Integer updatePassword(String userName, String newPasswdEncrypt);
+
     void updateLastLoginTime(UserVO user);
 }

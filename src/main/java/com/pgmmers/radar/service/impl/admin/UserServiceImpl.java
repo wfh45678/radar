@@ -77,6 +77,19 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Integer updatePassword(String userName, String newPasswdEncrypt) {
+        UserVO user = getByUserName(userName);
+        if (user == null) {
+            return 0;
+        }
+        UserPO userPO = new UserPO();
+        userPO.setId(user.getId());
+        userPO.setPasswd(newPasswdEncrypt);
+        userPO.setUpdateTime(new Date());
+        return userMapper.updateById(userPO);
+    }
+
+    @Override
     public void updateLastLoginTime(UserVO user) {
         UserPO userPO = new UserPO();
         userPO.setId(user.getId());
