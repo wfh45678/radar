@@ -144,7 +144,9 @@ componentDidMount () {
 
 // antd 5：Form.create 已移除，改用 Form.useForm 注入实例
 // withTranslation 包最内层（RegisterInner），useForm 函数包装保持外层
+// （v6.4.0 实施 RegisterInner 曾漏包——this.props.t undefined，登录页首帧即 ReferenceError 白屏）
+const RegisterInnerT = withTranslation()(RegisterInner);
 export default (props) => {
   const [form] = Form.useForm();
-  return <RegisterInner {...props} form={form} />;
+  return <RegisterInnerT {...props} form={form} />;
 }
