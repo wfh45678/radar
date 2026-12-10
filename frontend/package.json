@@ -10,7 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@ant-design/icons": "^5.6.1",
+    "@ant-design/icons": "^6.3.4",
     "antd": "^5.27.0",
     "dayjs": "^1.11.13",
     "echarts": "^5.6.0",
