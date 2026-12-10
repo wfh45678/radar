@@ -2,6 +2,23 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [6.4.0] - 2026-12-10
+
+多语言支持（i18n）版（plan-v6.4，P2-11）：管理端 UI 英文支持——顶栏/登录页一键切换中英，默认中文与 6.3.0 零视觉差异，key 缺失回落中文支持渐进补译。
+
+### Added（功能）
+- **前端 i18n 基建**：react-i18next（i18next 仅增此两依赖），`src/locales/{module}.zh|en.json` 九模块 namespace（common/report/strategy/feature/field/scenario/datalist/plugin/ai），全量打包；语言状态 localStorage `radar-lang`（默认中文、不跟随浏览器）；antd ConfigProvider + dayjs.locale 随语言联动；顶栏与登录页各一处切换入口（共用 LangSwitch 组件）
+- **前端文案全量迁移**：56 个组件约 880 key（zh 逐字保留原文，en 按术语表 v1 对照）；类组件范式统一 withTranslation 包最内层；静态常量（操作符 20 项/特征类型/策略类型）改渲染点取 t，语言切换即时生效；动态拼接改插值（{{n}} 等）
+- **后端 MessageSource**：`X-Lang` 请求头显式传语言（不走 Accept-Language，缺省/非法值恒中文，HeaderLocaleResolver）+ messages.properties（中文基底）/messages_en.properties 约 55 key；迁移会冒泡到管理端 UI 的消息约 50 处（登录/改密/注册/导入/场景/字段/特征/规则/插件管理含带参占位符）；前端 FetchUtil/Login/Register 统一附带 X-Lang
+- **语言切换红线**：默认中文零视觉/零行为变化；注释与日志文案按拍板明确排除；引擎侧消息（API 商户调用方）、内置插件元数据 desc、AI 内容渲染器不在本期（遗留记 roadmap）
+
+### Fixed（缺陷）
+- **ScenarioList 操作列 render 形参 `t` 遮蔽翻译函数**：英文模式 antd Cell 渲染 TypeError 白屏（构建期不报错，浏览器冒烟实测抓到）；全站同类形态复查清零（其余 8 处体内仅用 t 作值）
+- **报表 signal 分类值英文显示**：后端返回中文枚举（占比突变/僵尸规则等）协议零变化，前端加映射表 t() 显示 + 未知值兜底原文
+
+### Tests
+- I18nMessageSourceTest 6 用例（双语装载/55 key zh≠en/占位符/缺 key 抛错防笔误/X-Lang 解析四态）；UserChangePasswordTest 适配 MessageSource 注入；全量 150 例绿
+
 ## [6.3.0] - 2026-12-10
 
 管理端体验与安全增强版：新增修改密码与 token 滑动续期（活跃用户不再被 2h 固定寿命打断），AI 起草入口前置并修复填充白屏，事件导出去 session 化（全仓 HTTP session 使用归零），数据看板引导与中文标准术语表 v1（i18n 英文翻译前置）。
