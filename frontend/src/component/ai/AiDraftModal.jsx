@@ -1,6 +1,6 @@
 import React,{Component} from 'react';
 import {Modal,Input,Button,message,Alert,Descriptions,Tag} from 'antd';
-import {RobotOutlined} from '@ant-design/icons';
+import {RobotOutlined,CheckOutlined} from '@ant-design/icons';
 import {FetchUtil} from '../utils/fetchUtil';
 
 /**
@@ -51,8 +51,9 @@ export default class AiDraftModal extends Component{
             <Modal title="AI 起草规则" open={open} onCancel={onClose} width={720}
                 footer={[
                     <Button key="close" onClick={onClose}>关闭</Button>,
-                    <Button key="gen" type="primary" icon={<RobotOutlined/>} loading={generating}
-                        onClick={this.handleGenerate}>生成草稿</Button>
+                    <Button key="gen" type={draft?'default':'primary'} icon={<RobotOutlined/>} loading={generating}
+                        onClick={this.handleGenerate}>{draft?'重新生成':'生成草稿'}</Button>,
+                    ...(draft?[<Button key="fill" type="primary" icon={<CheckOutlined/>} onClick={this.handleFill}>填充表单</Button>]:[])
                 ]}>
                 <Alert type="info" showIcon style={{marginBottom:12}}
                     message="用一句话描述这条规则的业务逻辑（如：同一 IP 1 天内登录超过 5 次则加 30 分）。草稿经双闸门校验（结构 + 字段/特征/名单字典）后填充到表单，保存前请人工核对。"/>
@@ -76,9 +77,6 @@ export default class AiDraftModal extends Component{
                             </Descriptions.Item>
                             <Descriptions.Item label="得分操作数">{String(draft.featureName)}</Descriptions.Item>
                         </Descriptions>
-                        <div style={{marginTop:12,textAlign:'right'}}>
-                            <Button type="primary" icon={<RobotOutlined/>} onClick={this.handleFill}>填充表单</Button>
-                        </div>
                       </div>
                     : null}
             </Modal>
