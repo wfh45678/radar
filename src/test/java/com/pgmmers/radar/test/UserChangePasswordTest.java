@@ -1,5 +1,6 @@
 package com.pgmmers.radar.test;
 
+import com.pgmmers.radar.config.I18nConfig;
 import com.pgmmers.radar.controller.admin.UserApiController;
 import com.pgmmers.radar.interceptor.Context;
 import com.pgmmers.radar.interceptor.ContextHolder;
@@ -8,15 +9,19 @@ import com.pgmmers.radar.model.vo.admin.UserVO;
 import com.pgmmers.radar.service.admin.UserService;
 import com.pgmmers.radar.service.common.CommonResult;
 import com.pgmmers.radar.common.util.CryptUtils;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -31,6 +36,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * 修改密码接口 L1：参数校验分支 / 原密码错误不落库 / 成功更新并拉黑当前 token。
+ * v6.4 T3：msg 走 MessageSource，单测注入真实 bundle（非 mock，防 NPE）并固定中文 locale 断言。
  */
 @ExtendWith(MockitoExtension.class)
 class UserChangePasswordTest {
@@ -50,6 +56,14 @@ class UserChangePasswordTest {
         Context context = new Context();
         context.setUsername("tester");
         when(contextHolder.getContext()).thenReturn(context);
+        // @InjectMocks 不覆盖无 @Mock 声明的字段；MessageSource 注入真实 bundle 并固定 locale
+        ReflectionTestUtils.setField(controller, "messageSource", new I18nConfig().messageSource());
+        LocaleContextHolder.setLocale(Locale.SIMPLIFIED_CHINESE);
+    }
+
+    @AfterEach
+    void resetLocale() {
+        LocaleContextHolder.resetLocaleContext();
     }
 
     private CommonResult call(String oldPwd, String newPwd, String verifyPwd) {
