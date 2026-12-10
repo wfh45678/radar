@@ -25,7 +25,7 @@ export default function LangSwitch(props) {
                 ...props.style
             }}
         >
-            <GlobalOutlined style={{ marginRight: 6, color: '#1677ff', fontSize: 15 }} />
+            <GlobalOutlined style={{ marginRight: 10, color: '#1677ff', fontSize: 15 }} />
             <span style={{
                 padding: '0 9px',
                 border: '1px solid #1677ff',

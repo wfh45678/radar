@@ -57,7 +57,7 @@ class Index extends React.Component{
               </a>
             </Dropdown>
           </div>
-          <div className="ant-layout-logo" style={{float:"right",marginRight:16}}>
+          <div className="ant-layout-logo" style={{float:"right",marginRight:28}}>
             <LangSwitch/>
           </div>
           <div className="ant-layout-logo" style={{float:"right",marginRight:100}}>
