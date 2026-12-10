@@ -116,7 +116,7 @@ class Report extends React.Component{
         return (
             <div className="ant-layout-wrapper">
                 <div className="ant-layout-breadcrumb">
-                    <Breadcrumb items={['首页', '报表查询']}/>
+                    <Breadcrumb items={['首页', '统计报表']}/>
                 </div>
                 <div className="ant-layout-container">
                     <div style={{lineHeight:"46px",padding:"0 20px 0",margin:"0 24px",borderBottom:"1px solid #e9e9e9"}}>
@@ -131,7 +131,7 @@ class Report extends React.Component{
                     <div className="ant-layout-header" style={{padding:"0 24px 24px"}}>
                         <Menu onClick={this.handleClick} selectedKeys={[this.state.current]} mode="horizontal"
                             items={[
-                              { key:'event', label:<><FileTextOutlined />调用查询</> },
+                              { key:'event', label:<><FileTextOutlined />事件查询</> },
                               { key:'graph', label:<><PushpinOutlined />规则命中</> },
                               { key:'health', label:<><SafetyCertificateOutlined />规则体检</> },
                               { key:'anomaly', label:<><FundViewOutlined />异因分析</> },

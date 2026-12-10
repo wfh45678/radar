@@ -98,7 +98,7 @@ class Datalist extends React.Component{
             }
         },
         {
-            title: '列表名',
+            title: '名单名称',
             dataIndex: 'label'
         }, {
             title: '备注',
@@ -117,7 +117,7 @@ class Datalist extends React.Component{
                         <span className="ant-divider"></span>
                         <EditDataListMeta scenarioId={this.props.params.id} row={r}/>
                         <span className="ant-divider"></span>
-                        <Tooltip title="管理黑/白名单内容"><Link to={"/datalistRecord/"+this.props.params.id+"/"+r.id}>管理内容</Link></Tooltip>
+                        <Tooltip title="管理名单内容"><Link to={"/datalistRecord/"+this.props.params.id+"/"+r.id}>管理内容</Link></Tooltip>
                         <span className="ant-divider"></span>
                         <Popconfirm placement="bottomRight" title={'确认删除该场景吗？'} onConfirm={this.deleteModel.bind(this,r.id)}>
                             <Tooltip title="删除"><a style={{color:'#FD5B5B'}}>删除</a></Tooltip>
@@ -131,7 +131,7 @@ class Datalist extends React.Component{
             <div className="ant-layout-content">
                 <div id="header">
                     <Form layout="inline">
-                                <FormItem label="列表名：">
+                                <FormItem label="名单名称：">
                                     <Input value={this.state.name} name="name" id="blue" onChange={this.handleChange}/>
                                 </FormItem>
                                 {' '}

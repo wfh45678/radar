@@ -136,7 +136,7 @@ export default class EditDataListMeta extends React.Component{
 	render(){
 		return (
 			<span>
-				<Tooltip title="管理黑/白名单字段" onClick={this.showModal}><a>管理字段</a></Tooltip>
+				<Tooltip title="管理名单字段" onClick={this.showModal}><a>管理字段</a></Tooltip>
 				<Modal title="编辑字段" open={this.state.open} onOk={this.handleSubmit} onCancel={this.handleCancel}>
 					<Row>
 						{this.state.initialList.length ?'':<Col span={6} offset={10}>

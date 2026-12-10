@@ -107,7 +107,7 @@ export default class AddDataList extends React.Component{
         let isValidated=true;
 		
 		if(!this.state.label){
-			validate.label.help='请输入列表名';
+			validate.label.help='请输入名单名称';
 			validate.label.status='warning';
 			isValidated=false;
 		}else {
@@ -131,7 +131,7 @@ export default class AddDataList extends React.Component{
 				<Button onClick={this.showModal} type="primary">新增</Button>
 				<Modal title="编辑字段" open={this.state.open} onOk={this.handleSubmit.bind(this,isValidated)} onCancel={this.handleCancel}>
                     <Form>
-                        <FormItem {...formItemLayout} label="列表名：" help={validate.label.help} validateStatus={validate.label.status}>
+                        <FormItem {...formItemLayout} label="名单名称：" help={validate.label.help} validateStatus={validate.label.status}>
 							<Row>
 								<Col span={20}>
 									<Input type="text" name="label" value={this.state.label} onChange={this.handleChange}/>

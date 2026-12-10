@@ -30,7 +30,7 @@ class DatalistRecord extends React.Component{
                 if(data.data.list.length==0){
                     Modal.warning({
                         title: '警告',
-                        content: '黑/白名单字段未定义，请前往上级菜单点击管理字段按钮进行管理。点击按钮返回',
+                        content: '名单字段未定义，请前往上级菜单点击管理字段按钮进行管理。点击按钮返回',
                         maskClosable:false,
                         onOk:this.handleRedirect
                       });

@@ -7,7 +7,7 @@ import ImportResultContent from './ImportResultContent';
 
 /**
  * 官方模板库（v3.4）：浏览内置+在线模板卡片，一键创建为可编辑副本。
- * 顶部细字标注在线源状态；卡片含来源徽标与规则/抽象/字段统计。
+ * 顶部细字标注在线源状态；卡片含来源徽标与规则/特征/字段统计。
  */
 export default class TemplateLibrary extends React.Component {
 
@@ -119,7 +119,7 @@ export default class TemplateLibrary extends React.Component {
 									<div style={{color:'#666', margin:'6px 0', fontSize:12, lineHeight:'18px'}}>{tpl.description}</div>
 									<div style={{display:'flex', alignItems:'center'}}>
 										<span style={{color:'#888', fontSize:12, flex:1}}>
-											规则 {tpl.stats?.rules || 0} · 抽象 {tpl.stats?.abstractions || 0} · 字段 {tpl.stats?.fields || 0}
+											规则 {tpl.stats?.rules || 0} · 特征 {tpl.stats?.abstractions || 0} · 字段 {tpl.stats?.fields || 0}
 										</span>
 										<span style={{width:260, display:'inline-flex', alignItems:'center'}}>
 											<span style={{color:'#999', marginRight:4}}>显示名:</span>

@@ -178,7 +178,7 @@ class ListMatchEditor extends Component{
                                     onChange={(e)=>this.updateField('hitReason',e.target.value)} placeholder="写入命中明细的理由"/>
                             </Col>
                         </Row>
-                        <span style={{color:'#999'}}>未命中时放行（pass/0）。名单在黑/白名单管理页维护，保存即生效（缓存自动刷新）。</span>
+                        <span style={{color:'#999'}}>未命中时放行（pass/0）。名单在名单管理页维护，保存即生效（缓存自动刷新）。</span>
                     </Card>
                 </Spin>
             </div>
