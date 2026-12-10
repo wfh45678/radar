@@ -8,6 +8,7 @@ import './Login.less';
 import {fetchVersion} from './utils/fetchUtil';
 import {trim} from './utils/validateUtil';
 import Register from './register';
+import LangSwitch from './common/LangSwitch';
 export default class Login extends React.Component{
 
     captchaRef = React.createRef();
@@ -112,6 +113,7 @@ export default class Login extends React.Component{
         return (
             <div className="middleBox" onKeyDown={this.handleKeyDown}>
                 <Card>
+                    <div style={{textAlign:"right",marginBottom:-30}}><LangSwitch/></div>
                     <h2 style={{textAlign:"center",paddingBottom:10,borderBottom:"1px dashed #ececec"}}><LockOutlined />&nbsp;&nbsp;风控引擎管理平台</h2>
                     <Form layout="horizontal" style={{marginTop:30}}>
                         <FormItem {...formItemLayout} label="用户名">

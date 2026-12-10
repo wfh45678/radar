@@ -1,6 +1,7 @@
 import React from 'react';
 import {Input,Button,Alert,Form,message} from 'antd';
 import {LinkOutlined} from '@ant-design/icons';
+import {withTranslation,Trans} from 'react-i18next';
 
 import {FetchUtil} from '../utils/fetchUtil';
 import {withOutletCtx} from '../utils/routerUtil';
@@ -26,9 +27,10 @@ class DashBoard extends React.Component{
     handleChange=(e)=>{ this.setState({dashboardUrlInput:e.target.value}); }
 
     handleSave=()=>{
+        const { t } = this.props;
         const url=this.state.dashboardUrlInput.trim();
         if(!/^https?:\/\/.+/.test(url)){
-            message.warning('请粘贴合法的报表链接（http/https 开头）');
+            message.warning(t('report:dashboard.msg.invalidUrl'));
             return;
         }
         this.setState({saving:true});
@@ -36,46 +38,47 @@ class DashBoard extends React.Component{
             (data)=>{
                 this.setState({saving:false});
                 if(data.success){
-                    message.success('报表链接已保存');
+                    message.success(t('report:dashboard.msg.saved'));
                     this.props.updateDashboardUrl&&this.props.updateDashboardUrl(url);
                 }else{
-                    message.error(data.msg||'保存失败');
+                    message.error(data.msg||t('report:dashboard.msg.failed'));
                 }
             });
     }
 
     render(){
+        const { t } = this.props;
         const url=this.props.model&&this.props.model.dashboardUrl;
         if(!url){
             return (
                 <div className="ant-layout-content">
                     <div className="ant-layout-header" style={{padding:"0 24px"}}>
-                        <span style={{fontWeight:'bold',fontSize:15}}>数据看板（未初始化）</span>
+                        <span style={{fontWeight:'bold',fontSize:15}}>{t('report:dashboard.title')}</span>
                     </div>
                     <div style={{padding:24,maxWidth:760}}>
                         <Alert type="info" showIcon
-                            message="该场景统计报表未初始化"
+                            message={t('report:dashboard.guide.alert')}
                             description={
                                 <div>
-                                    <p style={{marginBottom:0}}>数据看板基于 Kibana + ES 配置，步骤：</p>
+                                    <p style={{marginBottom:0}}>{t('report:dashboard.guide.intro')}</p>
                                     <ol style={{margin:'6px 0 0',paddingLeft:20}}>
-                                        <li>确认该场景事件数据已写入 ES（Radar 默认事件存储）；</li>
-                                        <li>在 Kibana 中基于该场景的事件索引创建 Dashboard 并保存；</li>
-                                        <li>Kibana 分享面板选择 <b>Embed code</b>，复制 iframe 的 src 链接；</li>
-                                        <li>粘贴到下方提交——链接按场景保存，之后本页直接展示看板。</li>
+                                        <li>{t('report:dashboard.guide.step1')}</li>
+                                        <li>{t('report:dashboard.guide.step2')}</li>
+                                        <li><Trans i18nKey="report:dashboard.guide.step3">Kibana 分享面板选择 <b>Embed code</b>，复制 iframe 的 src 链接；</Trans></li>
+                                        <li>{t('report:dashboard.guide.step4')}</li>
                                     </ol>
                                 </div>
                             }/>
                         <Form layout="inline" style={{marginTop:16}}>
                             <FormItem style={{flexGrow:1}}>
-                                <Input addonBefore="报表链接" style={{width:560}}
+                                <Input addonBefore={t('report:dashboard.form.label')} style={{width:560}}
                                     placeholder="https://<kibana-host>/app/dashboards#/view/<id>?_embed…"
                                     value={this.state.dashboardUrlInput} onChange={this.handleChange}
                                     onPressEnter={this.handleSave}/>
                             </FormItem>
                             <FormItem>
                                 <Button type="primary" icon={<LinkOutlined/>} loading={this.state.saving}
-                                    onClick={this.handleSave}>保存报表链接</Button>
+                                    onClick={this.handleSave}>{t('report:dashboard.form.save')}</Button>
                             </FormItem>
                         </Form>
                     </div>
@@ -89,4 +92,5 @@ class DashBoard extends React.Component{
     }
 }
 
-export default withOutletCtx(DashBoard);
+// HOC 顺序（全站范式，T2 照抄）：withTranslation 包最内层，业务 HOC（withOutletCtx 等）在外
+export default withOutletCtx(withTranslation()(DashBoard));

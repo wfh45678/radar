@@ -1,12 +1,14 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createHashRouter, RouterProvider, Navigate, Outlet, useParams } from 'react-router';
 import { ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
+import enUS from 'antd/locale/en_US';
+import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import 'dayjs/locale/zh-cn';
 
-dayjs.locale('zh-cn');
+import './i18n';
 
 import StrategyList from './component/strategy/StrategyList';
 import Datalist from './component/datalist/Datalist';
@@ -121,9 +123,22 @@ const router = createHashRouter([
   },
 ]);
 
-createRoot(document.getElementById('react-content')).render(
-  // antd5 默认 locale 为 en_US，显式切回中文（与 antd3 时代观感一致）
-  <ConfigProvider locale={zhCN}>
-    <RouterProvider router={router} />
-  </ConfigProvider>
-);
+// antd locale / dayjs locale 随语言状态联动：useTranslation 订阅 languageChanged，
+// 切语言时整树重渲染（未迁移组件文案为硬编码中文，不受影响）。
+const ANTD_LOCALES = { zh: zhCN, en: enUS };
+const DAYJS_LOCALES = { zh: 'zh-cn', en: 'en' }; // en 为 dayjs 内置默认 locale，无需 import
+
+function Root() {
+  const { i18n } = useTranslation();
+  const lang = i18n.language === 'en' ? 'en' : 'zh';
+  useEffect(() => {
+    dayjs.locale(DAYJS_LOCALES[lang]);
+  }, [lang]);
+  return (
+    <ConfigProvider locale={ANTD_LOCALES[lang]}>
+      <RouterProvider router={router} />
+    </ConfigProvider>
+  );
+}
+
+createRoot(document.getElementById('react-content')).render(<Root />);

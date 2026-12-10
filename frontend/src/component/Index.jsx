@@ -6,6 +6,7 @@ import {HomeOutlined, LineChartOutlined, ApiOutlined, RobotOutlined, LogoutOutli
 import './Index.less';
 import {FetchUtil} from './utils/fetchUtil';
 import ChangePasswordModal from './common/ChangePasswordModal';
+import LangSwitch from './common/LangSwitch';
 
 export default class Index extends React.Component{
     constructor(props){
@@ -53,6 +54,9 @@ export default class Index extends React.Component{
                 <Tooltip title="账号"><UserOutlined /></Tooltip>
               </a>
             </Dropdown>
+          </div>
+          <div className="ant-layout-logo" style={{float:"right",marginRight:16}}>
+            <LangSwitch/>
           </div>
           <div className="ant-layout-logo" style={{float:"right",marginRight:100}}>
                <a target="_blank" href='https://gitee.com/freshday/radar'><img src='https://gitee.com/freshday/radar/badge/star.svg?theme=gvp' alt='star'></img></a>

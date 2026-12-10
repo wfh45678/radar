@@ -1,0 +1,22 @@
+{
+  "dashboard": {
+    "title": "Dashboard (Not Initialized)",
+    "guide": {
+      "alert": "The report of this scenario is not initialized",
+      "intro": "The dashboard is built on Kibana + Elasticsearch. Steps:",
+      "step1": "Confirm that events of this scenario have been written to Elasticsearch (Radar's default event store);",
+      "step2": "Create a Dashboard over the scenario's event index in Kibana and save it;",
+      "step3": "In the Kibana share panel, choose <1>Embed code</1> and copy the iframe src link;",
+      "step4": "Paste it below and submit — the link is stored per scenario, and the dashboard then shows up on this page."
+    },
+    "form": {
+      "label": "Report URL",
+      "save": "Save Report URL"
+    },
+    "msg": {
+      "invalidUrl": "Please paste a valid report URL (must start with http/https)",
+      "saved": "Report URL saved",
+      "failed": "Failed to save"
+    }
+  }
+}

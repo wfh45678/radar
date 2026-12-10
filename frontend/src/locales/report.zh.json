@@ -1,0 +1,22 @@
+{
+  "dashboard": {
+    "title": "数据看板（未初始化）",
+    "guide": {
+      "alert": "该场景统计报表未初始化",
+      "intro": "数据看板基于 Kibana + ES 配置，步骤：",
+      "step1": "确认该场景事件数据已写入 ES（Radar 默认事件存储）；",
+      "step2": "在 Kibana 中基于该场景的事件索引创建 Dashboard 并保存；",
+      "step3": "Kibana 分享面板选择 <1>Embed code</1>，复制 iframe 的 src 链接；",
+      "step4": "粘贴到下方提交——链接按场景保存，之后本页直接展示看板。"
+    },
+    "form": {
+      "label": "报表链接",
+      "save": "保存报表链接"
+    },
+    "msg": {
+      "invalidUrl": "请粘贴合法的报表链接（http/https 开头）",
+      "saved": "报表链接已保存",
+      "failed": "保存失败"
+    }
+  }
+}
