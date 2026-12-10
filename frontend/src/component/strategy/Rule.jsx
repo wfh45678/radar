@@ -11,6 +11,7 @@ import ComplexCondition from '../common/ComplexCondition';
 import {validateRules} from '../utils/groovyUtil';
 import {FetchUtil} from '../utils/fetchUtil';
 import {trim} from '../utils/validateUtil';
+import {normalizeDraftCondition} from '../utils/ruleDraftUtil';
 import AiDraftModal from '../ai/AiDraftModal';
 const { Option } = Select;
 
@@ -393,12 +394,12 @@ export default class Rule extends React.Component{
 					<div className="separate"></div>
 					<Row>
 				      	<Col span={4} offset={4}>
-                        	<Button type="primary" onClick={this.handleSubmit.bind(this,isValidated)}>保存</Button>{' '}
-                        	<Button type="primary" onClick={this.props.delete}>删除</Button>
                         	{this.state.aiEnabled
-                        		? <Button ghost type="primary" icon={<RobotOutlined/>} style={{marginLeft:8}}
+                        		? <Button ghost type="primary" icon={<RobotOutlined/>} style={{marginRight:8}}
                         			onClick={()=>this.setState({aiDraftOpen:true})}>AI 起草</Button>
                         		: null}
+                        	<Button type="primary" onClick={this.handleSubmit.bind(this,isValidated)}>保存</Button>{' '}
+                        	<Button type="primary" onClick={this.props.delete}>删除</Button>
                         </Col>
                     </Row>
                 </div>
@@ -414,7 +415,7 @@ export default class Rule extends React.Component{
 								featureName:draft.featureName||'',
 								rate:String(draft.rate==null?'100':draft.rate),
 								max:String(draft.max==null?'0':draft.max),
-								ruleDefinition:draft.ruleDefinition||null
+								ruleDefinition:draft.ruleDefinition?normalizeDraftCondition(this.props.fieldList,draft.ruleDefinition):null
 							});
 						}}/>
 					: null}

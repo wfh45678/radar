@@ -7,8 +7,15 @@ export default class CollapseGroup extends React.Component{
 
 		this.state={
 			activeKey:'',
+		}
+	}
 
-
+	// 外部可设定展开项（如规则页 AI 起草填充后自动展开新增面板）；面板点击行为仍由内部管理，未传该 prop 的使用方行为不变
+	componentDidUpdate(prevProps){
+		if(this.props.activeKey!==undefined
+			&& prevProps.activeKey!==this.props.activeKey
+			&& this.props.activeKey!==this.state.activeKey){
+			this.setState({activeKey:this.props.activeKey});
 		}
 	}
 

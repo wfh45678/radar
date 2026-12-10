@@ -102,7 +102,7 @@ export default class ComplexCondition extends React.Component{
 						{this.props.readOnly!=true?<Tooltip title="添加简单条件" onClick={this.handleSimpleCondition}><span style={{cursor:"pointer",marginRight:"10px"}}><PlusOutlined />简单</span></Tooltip>:''}
 						{this.props.readOnly!=true?<Tooltip title="添加复杂条件" onClick={this.handleComplexCondition}><span style={{cursor:"pointer"}}><PlusOutlined />复杂</span></Tooltip>:''}
 	                </div>                    
-		      		{this.props.condition.conditions.map((info,index)=>{
+		      		{(this.props.condition.conditions||[]).map((info,index)=>{
 		      			if(info.class=='SMPL'){
 			      			return (
 			      				<SimpleCondition key={index} readOnly={this.props.readOnly} fieldList={this.props.fieldList} dataList={this.props.dataList} condition={info} changeParentCondition={this.handleChangeCondition} index={index} />

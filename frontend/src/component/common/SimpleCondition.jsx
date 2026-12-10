@@ -124,6 +124,9 @@ export default class SimpleCondition extends React.Component{
 		let condition=this.props.condition;
 		let expression=condition.expressions[0];
 		let expressionOption=condition.expressions[1];
+		// 字典防御：AI 起草填充路径的 type/operator 可能不在字典（LLM 直出无 type），取空兜底防白屏
+		let operatorOptions=operatorMap[expression.type]||[];
+		let nextType=(Operator[condition.operator]||{}).nextType;
 		return (
 			<div className="condition-row" style={{marginLeft:20}}>
   					<Cascader
@@ -135,23 +138,23 @@ export default class SimpleCondition extends React.Component{
 						readOnly={this.props.readOnly}
 
 					  />
-					<Select dropdownMatchSelectWidth={false} readOnly={this.props.readOnly} value={condition.operator} onChange={this.handleOperator} options={[...operatorMap[expression.type].map(op=>({label:op.label, value:op.value}))]}/>
+					<Select dropdownMatchSelectWidth={false} readOnly={this.props.readOnly} value={condition.operator} onChange={this.handleOperator} options={[...operatorOptions.map(op=>({label:op.label, value:op.value}))]}/>
 				{condition.operator==''?'':
-					Operator[condition.operator].nextType=='input'?(
+					nextType=='input'?(
 						<Input style={{width:200}} type="text" readOnly={this.props.readOnly} value={expressionOption==undefined?'':expressionOption.value} onChange={this.handleInput}/>):
-					Operator[condition.operator].nextType=='list'?(
-						<Select dropdownMatchSelectWidth={false} readOnly={this.props.readOnly} value={expressionOption==undefined?'':expressionOption.value} onChange={this.handleDataList} options={[...this.props.dataList.map(op=>({label:op.label, value:op.name}))]}/>
+					nextType=='list'?(
+						<Select dropdownMatchSelectWidth={false} readOnly={this.props.readOnly} value={expressionOption==undefined?'':expressionOption.value} onChange={this.handleDataList} options={[...(this.props.dataList||[]).map(op=>({label:op.label, value:op.name}))]}/>
 					):
-					Operator[condition.operator].nextType=='field'?(
+					nextType=='field'?(
 						<Cascader
 						    options={this.props.fieldList}
 						    allowClear={false}
-						    value={expressionOption==undefined?'':expressionOption.column.split('.')}
+						    value={expressionOption&&expressionOption.column?expressionOption.column.split('.'):[]}
 						    displayRender={this.displayRender}
 						    onChange={this.handleConditionColumn.bind(this,'expressionOption')}
 							readOnly={this.props.readOnly}
 						  />
-					):''					
+					):''
 				}
 				{this.props.readOnly!=true?<Tooltip title="删除" onClick={this.handleDelete}><DeleteOutlined style={{fontSize:16,lineHeight:"22px"}}/></Tooltip>:''}
 			</div>

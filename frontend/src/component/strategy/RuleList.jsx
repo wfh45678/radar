@@ -1,14 +1,17 @@
 import React,{Component} from 'react';
 import {withParams} from '../utils/routerUtil';
 import {Breadcrumb, Form, Row, Col, Input, Button, Table, Tooltip, Pagination, Select, Popconfirm, message, Spin} from 'antd';
+import {RobotOutlined} from '@ant-design/icons';
 import CollapseGroup from '../common/CollapseGroup';
 import Collapse from '../common/Collapse';
 const FormItem = Form.Item;
 
 import Rule from './Rule';
+import AiDraftModal from '../ai/AiDraftModal';
 import {FetchUtil} from '../utils/fetchUtil';
 import {trim} from '../utils/validateUtil';
 import {fetchVersion} from '../utils/fetchUtil';
+import {normalizeDraftCondition} from '../utils/ruleDraftUtil';
 
 class RuleList extends Component{
     constructor(props){
@@ -29,7 +32,11 @@ class RuleList extends Component{
             dataList:[],
 
             strategy:null,
-            ruleOrder:[]
+            ruleOrder:[],
+
+            aiEnabled:false,
+            aiDraftOpen:false,
+            expandKey:undefined
         }
 
         FetchUtil('/scenario/'+this.props.params.id,'GET','',
@@ -90,24 +97,41 @@ class RuleList extends Component{
         },()=>{this.fetchTableData()});
     }
 
-    handleAdd=()=>{
+    handleAdd=(draft)=>{
         let tData=this.state.tData;
 
-        tData.push({
-            id:0,
-            label:'',
-			initScore:'0',
-			baseNum:'0',
-			operator:'NONE',
-			featureName:'',
-			rate:'100',
-            max:'0',
-			ruleDefinition:null
-        });
+        if(draft){
+            // AI 起草填充：追加一条新规则并灌入草稿（与 Rule 表单内 onFill 同款映射）
+            tData.push({
+                id:0,
+                label:draft.label||'',
+                initScore:String(draft.initScore==null?'0':draft.initScore),
+                baseNum:String(draft.baseNum==null?'0':draft.baseNum),
+                operator:draft.operator||'ADD',
+                featureName:draft.featureName||'',
+                rate:String(draft.rate==null?'100':draft.rate),
+                max:String(draft.max==null?'0':draft.max),
+                ruleDefinition:draft.ruleDefinition?normalizeDraftCondition(this.state.fieldList,draft.ruleDefinition):null
+            });
+            this.setState({tData:tData,expandKey:(tData.length-1)+''});
+        }
+        else{
+            tData.push({
+                id:0,
+                label:'',
+                initScore:'0',
+                baseNum:'0',
+                operator:'NONE',
+                featureName:'',
+                rate:'100',
+                max:'0',
+                ruleDefinition:null
+            });
 
-        this.setState({
-            tData:tData
-        })
+            this.setState({
+                tData:tData
+            })
+        }
     }
 
     handleDelete=(index)=>{
@@ -253,8 +277,11 @@ class RuleList extends Component{
         	(data) => {
                 this.setState({
                     dataList:data.data.list
-                }); 
+                });
             });
+        // v6.1：AI 起草入口降级判定（未配置 AI 时工具栏按钮不渲染，与 Rule 表单内入口同判定）
+        FetchUtil('/ai/config/status','GET','',
+            (data)=>{ this.setState({aiEnabled:data.data.enabled===true}); });
     }
 
     render(){
@@ -267,11 +294,15 @@ class RuleList extends Component{
                             </FormItem>
                             {' '}
                             <Button type="primary" onClick={this.handleAdd}>新增</Button>
+                            {this.state.aiEnabled
+                                ? <Button ghost type="primary" icon={<RobotOutlined/>} style={{marginLeft:8}}
+                                    onClick={()=>this.setState({aiDraftOpen:true})}>AI 起草</Button>
+                                : null}
                         </Form>
                     </div>
 
                     <Spin size="large" spinning={this.state.loading}>
-                    <CollapseGroup handleDrag={this.handleDrag} handleReOrder={this.handleReOrder} draggable={!this.state.label}>
+                    <CollapseGroup handleDrag={this.handleDrag} handleReOrder={this.handleReOrder} draggable={!this.state.label} activeKey={this.state.expandKey}>
                     {this.state.tData.filter((info,index)=>{
                         if(this.state.label){
                             var reg = new RegExp('('+ this.state.label+')','gi');
@@ -288,6 +319,12 @@ class RuleList extends Component{
                         
                     </CollapseGroup>
                     </Spin>
+
+                    {this.state.aiDraftOpen
+                        ? <AiDraftModal open={this.state.aiDraftOpen} scenarioId={this.props.params.id}
+                            onClose={()=>this.setState({aiDraftOpen:false})}
+                            onFill={(draft)=>{ this.handleAdd(draft); }}/>
+                        : null}
 
                     {/*
                     <div>
