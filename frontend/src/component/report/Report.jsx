@@ -89,10 +89,6 @@ class Report extends React.Component{
             });       
     }
 
-    getItems=()=>{
-        if(this.state.scenarioId==''){
-            return '请选择场景！';
-        }
     // 数据看板提交报表链接后就地更新场景列表,iframe 即时渲染(不整页刷新)
     updateDashboardUrl=(url)=>{
         this.setState({
@@ -100,15 +96,19 @@ class Report extends React.Component{
         });
     }
 
-    // 原 rr3 cloneElement 注入子页 props，router 6/7 下走 Outlet context
-    const ctx={
-        scenarioId:this.state.scenarioId,
-        model:this.state.scenarioList.filter(x=>x.id==this.state.scenarioId)[0],
-        fieldList:this.state.fieldList,
-        eventFieldList:this.state.eventFieldList,
-        strategyList:this.state.strategyList,
-        updateDashboardUrl:this.updateDashboardUrl
-    }
+    getItems=()=>{
+        if(this.state.scenarioId==''){
+            return '请选择场景！';
+        }
+        // 原 rr3 cloneElement 注入子页 props，router 6/7 下走 Outlet context
+        const ctx={
+            scenarioId:this.state.scenarioId,
+            model:this.state.scenarioList.filter(x=>x.id==this.state.scenarioId)[0],
+            fieldList:this.state.fieldList,
+            eventFieldList:this.state.eventFieldList,
+            strategyList:this.state.strategyList,
+            updateDashboardUrl:this.updateDashboardUrl
+        }
         return <Outlet context={ctx}/>;
     }
 
