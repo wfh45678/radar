@@ -35,6 +35,6 @@ $SSH_CMD "cd $REMOTE_DIR && \
   docker compose --profile app up -d --build app"
 
 echo "==> [4/4] 健康检查"
-$SSH_CMD "sleep 15 && curl -sf http://localhost:6580/actuator/health && echo '' && \
-  curl -sf -o /dev/null -w 'admin UI http code: %{http_code}\n' http://localhost:6580/"
+# 静态页探活（-m 10 超时兜底）：actuator/health 聚合 ES/Mongo 等组件检查，测试环境组件波动会卡住端点，不作部署门禁
+$SSH_CMD "sleep 15 && curl -sf -m 10 -o /dev/null -w 'admin UI http code: %{http_code}\n' http://localhost:6580/"
 echo "部署完成: http://$SERVER_HOST:6580"
