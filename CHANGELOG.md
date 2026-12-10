@@ -7,12 +7,13 @@
 多语言支持（i18n）版（plan-v6.4，P2-11）：管理端 UI 英文支持——顶栏/登录页一键切换中英，默认中文与 6.3.0 零视觉差异，key 缺失回落中文支持渐进补译。
 
 ### Added（功能）
-- **前端 i18n 基建**：react-i18next（i18next 仅增此两依赖），`src/locales/{module}.zh|en.json` 九模块 namespace（common/report/strategy/feature/field/scenario/datalist/plugin/ai），全量打包；语言状态 localStorage `radar-lang`（默认中文、不跟随浏览器）；antd ConfigProvider + dayjs.locale 随语言联动；顶栏与登录页各一处切换入口（共用 LangSwitch 组件）
+- **前端 i18n 基建**：react-i18next（i18next 仅增此两依赖），`src/locales/{module}.zh|en.json` 九模块 namespace（common/report/strategy/feature/field/scenario/datalist/plugin/ai），全量打包；语言状态 localStorage `radar-lang`（默认中文、不跟随浏览器）；antd ConfigProvider + dayjs.locale 随语言联动；顶栏与登录页各一处切换入口（共用 LangSwitch 组件：地球图标+目标语言胶囊徽章，中文界面显 EN/英文界面显 CN，点击即切）
 - **前端文案全量迁移**：56 个组件约 880 key（zh 逐字保留原文，en 按术语表 v1 对照）；类组件范式统一 withTranslation 包最内层；静态常量（操作符 20 项/特征类型/策略类型）改渲染点取 t，语言切换即时生效；动态拼接改插值（{{n}} 等）
 - **后端 MessageSource**：`X-Lang` 请求头显式传语言（不走 Accept-Language，缺省/非法值恒中文，HeaderLocaleResolver）+ messages.properties（中文基底）/messages_en.properties 约 55 key；迁移会冒泡到管理端 UI 的消息约 50 处（登录/改密/注册/导入/场景/字段/特征/规则/插件管理含带参占位符）；前端 FetchUtil/Login/Register 统一附带 X-Lang
 - **语言切换红线**：默认中文零视觉/零行为变化；注释与日志文案按拍板明确排除；引擎侧消息（API 商户调用方）、内置插件元数据 desc、AI 内容渲染器不在本期（遗留记 roadmap）
 
 ### Fixed（缺陷）
+- **登录页白屏**：register.jsx RegisterInner 漏包 withTranslation（注释声称已包实际未包），登录页首帧调 t() 即 ReferenceError（测试环境实测抓到，产物 index-D4L3perK）；全站扫描同类形态仅此一处（LangSwitch/ImportResultContent/入口均为函数组件 useTranslation 合法形态）
 - **ScenarioList 操作列 render 形参 `t` 遮蔽翻译函数**：英文模式 antd Cell 渲染 TypeError 白屏（构建期不报错，浏览器冒烟实测抓到）；全站同类形态复查清零（其余 8 处体内仅用 t 作值）
 - **报表 signal 分类值英文显示**：后端返回中文枚举（占比突变/僵尸规则等）协议零变化，前端加映射表 t() 显示 + 未知值兜底原文
 
@@ -31,6 +32,7 @@
 - **事件导出单接口直出**：`POST /event/export` 直接返回 Excel 文件流（前端 blob 下载），替代 a.click 跳转
 
 ### Fixed（缺陷）
+- **登录页白屏**：register.jsx RegisterInner 漏包 withTranslation（注释声称已包实际未包），登录页首帧调 t() 即 ReferenceError（测试环境实测抓到，产物 index-D4L3perK）；全站扫描同类形态仅此一处（LangSwitch/ImportResultContent/入口均为函数组件 useTranslation 合法形态）
 - **AI 起草填充白屏**：LLM 草稿的 ENTATTR 操作数无 type 字段（prompt 不要求输出），前端操作符下拉按 `operatorMap[type]` 渲染崩、整路由白屏——填充时按字段树反查补齐 type（`ruleDraftUtil`，全路径+叶子名双重匹配）+ 条件渲染字典防御（SimpleCondition/ComplexCondition 空值兜底）
 - **报表页白屏**：updateDashboardUrl 类属性误插进 getItems 方法体（编辑锚点失误），ESM 严格模式运行时 ReferenceError——归位类顶层
 - **导出弹窗**：未选字段时校验失败未 return（继续导出）+ 无 loading 态
