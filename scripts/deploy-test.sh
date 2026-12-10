@@ -35,6 +35,7 @@ $SSH_CMD "cd $REMOTE_DIR && \
   docker compose --profile app up -d --build app"
 
 echo "==> [4/4] 健康检查"
-# 静态页探活（-m 10 超时兜底）：actuator/health 聚合 ES/Mongo 等组件检查，测试环境组件波动会卡住端点，不作部署门禁
-$SSH_CMD "sleep 15 && curl -sf -m 10 -o /dev/null -w 'admin UI http code: %{http_code}\n' http://localhost:6580/"
+# 静态页探活轮询（compose Started 后 Spring Boot 仍在初始化，单次探活过早会误报；
+# 轮询最多 6 次×10s。actuator/health 聚合 ES/Mongo 组件检查会卡住，不作部署门禁）
+$SSH_CMD "for i in 1 2 3 4 5 6; do sleep 10; curl -sf -m 10 -o /dev/null http://localhost:6580/ && echo 'admin UI ready' && exit 0; done; exit 1"
 echo "部署完成: http://$SERVER_HOST:6580"
