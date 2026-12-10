@@ -3,7 +3,7 @@
 #
 # 用法（Git Bash / Linux）:
 #   SERVER_HOST=1.2.3.4 SERVER_USER=ubuntu ./scripts/deploy-test.sh
-# 可选: SSH_PORT=22 REMOTE_DIR=/opt/radar SKIP_BUILD=1
+# 可选: SSH_PORT=22 REMOTE_DIR=/opt/radar SKIP_BUILD=1 SKIP_FRONTEND=1
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -16,6 +16,10 @@ SCP_CMD="scp -o StrictHostKeyChecking=accept-new -P $SSH_PORT"
 
 echo "==> [1/4] 本地构建（JDK 21，可用 JAVA_HOME 覆盖）"
 if [ "${SKIP_BUILD:-0}" != "1" ]; then
+    # 前端产物需先同步到 src/main/resources/static/（pom 不集成前端构建，漏跑会打出旧前端）
+    if [ "${SKIP_FRONTEND:-0}" != "1" ]; then
+        bash scripts/build-frontend.sh
+    fi
     mvn -q -s .mvn/settings.xml package -DskipTests
 fi
 
