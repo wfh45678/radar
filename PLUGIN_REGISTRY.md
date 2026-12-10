@@ -1,7 +1,7 @@
 # Radar 插件注册表（PLUGIN_REGISTRY）
 
 收录社区插件（radar-plugin-api 4.0 `FeatureProcessor` 契约；v3 `Plugin` 契约已随 v5.0 移除支持）。
-插件以独立 jar 分发（各自由 Maven 仓 / GitHub Release 托管），本表仅做索引。
+连接器源码统一托管于统一插件库 [freshday/radar-plugins](https://gitee.com/freshday/radar-plugins)，本表仅做收录索引。
 上传方式：管理端「插件管理」页上传 jar，或手工放入 `plugins/` 目录。
 
 ## 内置插件（随引擎发布，无需上传）
@@ -30,15 +30,14 @@
 1. 按 [开发指南](docs/plugin-dev-guide.md) 建工程（参照 samples/ 五个官方插件抄结构）；
 2. `mvn test` 本地验证 → `mvn package` 出 jar；
 3. 管理端「插件管理」页上传 jar → 热重载即时生效（EXTERNAL 装载）；
-4. preItem 配置里选你的插件 → 事件流验证输出列；
-5. 收录你的插件（社区插件表格虚位以待），两条路任选：
-   - **推荐**：[填投稿 issue](https://github.com/wfh45678/radar/issues/new?template=plugin_submission.yml)（纯网页表单，零 git 技能；审核通过后由维护者收录）；
-   - 或直接提交 PR 修改下方社区插件表。
+4. 特征配置里选你的插件 → 事件流验证输出列；
+5. 收录你的插件（社区插件表格虚位以待）：[填投稿 issue](https://github.com/wfh45678/radar/issues/new?template=plugin_submission.yml)
+   （纯网页表单，零 git 技能）→ 审核通过后代码入驻 [统一插件库](https://gitee.com/freshday/radar-plugins)（流程见其 [CONTRIBUTING](https://gitee.com/freshday/radar-plugins/blob/master/CONTRIBUTING.md)）→ 维护者收录加行。
 
 ## 社区插件
 
-> 欢迎以 PR 提交你的插件：按下方表格格式追加一行，并附源码/发布仓库链接。
-> 收录标准：实现 v3 `Plugin` 契约、附带文档、允许公开获取。
+> 收录流程：[投稿 issue](https://github.com/wfh45678/radar/issues/new?template=plugin_submission.yml) → 审核 → 代码入驻 [统一插件库](https://gitee.com/freshday/radar-plugins)（作者提 PR 或平台方代迁）→ 维护者按下方表格格式加行。
+> 收录标准：实现 radar-plugin-api 4.0 `FeatureProcessor` 契约（v3 `Plugin` 契约已随 v5.0 移除）、附带文档、允许公开获取。
 
 | key | 功能 | 提供方 | 版本 | 链接 |
 |-----|------|--------|------|------|
@@ -56,10 +55,10 @@
 
 > 第一个商业连接器已就位为官方范本：[radar-plugin-commercial-demo](samples/radar-plugin-commercial-demo)（MOBILE_LOCATION_PRO 手机号归属地实时查询，连接器开源免费、指向可配置商业端点）——供应商以它为起点适配自家服务。
 
-## 提交格式
+## 收录格式
 
-投稿 issue 按表单字段填写即可；直接 PR 时按此格式追加一行：
+投稿 issue 按表单字段填写即可，收录后按此格式展示（维护者代填）：
 
 ```markdown
-| KEY_NAME | 一句话功能描述 | your-github-id | 1.0.0 | https://github.com/you/your-plugin |
+| KEY_NAME | 一句话功能描述 | your-github-id | 1.0.0 | https://gitee.com/freshday/radar-plugins/tree/master/plugins/your-plugin |
 ```

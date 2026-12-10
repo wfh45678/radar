@@ -15,7 +15,7 @@
 1. 按[插件开发指南](./plugin-dev-guide.md)开发连接器（radar-plugin-api 4.0 `FeatureProcessor` 契约）——**推荐直接以官方商业连接器范本 [samples/radar-plugin-commercial-demo](../samples/radar-plugin-commercial-demo) 为起点**（手机号归属地实时查询：API Key 承载/按量计费长缓存/供应商错误识别/隐私不落日志，改端点、鉴权、响应映射三处即得自家连接器）；
 2. 连接器源码仓库开源（Apache-2.0 / MulanPSL 等允许公开获取的协议）+ 附使用文档；
 3. 提交[投稿 issue](https://github.com/wfh45678/radar/issues/new?template=plugin_submission.yml)，商业模式选「商业」，按表单填写免费额度与资质说明；
-4. 平台方审核（契约符合性 / 文档完整性 / 免费额度 / 资质自证）→ 收录进 [PLUGIN_REGISTRY](../PLUGIN_REGISTRY.md) 商业插件表；
+4. 平台方审核（契约符合性 / 文档完整性 / 免费额度 / 资质自证）→ 连接器源码入驻 [统一插件库](https://gitee.com/freshday/radar-plugins) → 收录进 [PLUGIN_REGISTRY](../PLUGIN_REGISTRY.md) 商业插件表；
 5. 用户侧启用：插件管理页上传 jar → 出访 allowlist 加你的域名 → 特征配置里填 API Key → 建特征接规则。
 
 ## 3. 收录标准（社区插件三条之上追加）
@@ -37,16 +37,9 @@
 - **出访管控**：用户侧插件出访默认 allowlist 模式，入驻时请公布你的服务域名清单；
 - **分发**：jar 由你自托管（GitHub Release / Maven 仓），Radar 仅做索引。
 
-## 5. 代码托管二选一
+## 5. 代码托管
 
-收录后连接器源码放哪，供应商/作者自选、同等对待：
-
-| 路径 | 说明 |
-|------|------|
-| **A. 入驻统一插件库（推荐）** | [freshday/radar-plugins](https://gitee.com/freshday/radar-plugins)——公开可审计（PR 审核记录透明），后续享平台统一构建 jar 与信任背书；流程见其 [CONTRIBUTING](https://gitee.com/freshday/radar-plugins/blob/master/CONTRIBUTING.md) |
-| **B. 自托管** | 连接器源码留你自己的仓库，PLUGIN_REGISTRY 挂外链；需要自主发布节奏/IP 控制时选这条 |
-
-两条路径在收录审核、索引展示上完全同权；平台不因托管位置做任何区别对待。
+收录后连接器源码统一入驻统一插件库 [freshday/radar-plugins](https://gitee.com/freshday/radar-plugins)——公开可审计（PR 审核记录透明），后续享平台统一构建 jar 与信任背书；流程见其 [CONTRIBUTING](https://gitee.com/freshday/radar-plugins/blob/master/CONTRIBUTING.md)。
 
 ## 6. 平台承诺与边界
 
