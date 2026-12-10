@@ -2,6 +2,40 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [6.3.0] - 2026-12-10
+
+管理端体验与安全增强版：新增修改密码与 token 滑动续期（活跃用户不再被 2h 固定寿命打断），AI 起草入口前置并修复填充白屏，事件导出去 session 化（全仓 HTTP session 使用归零），数据看板引导与中文标准术语表 v1（i18n 英文翻译前置）。
+
+### Added（功能）
+- **修改密码**：右上角账号下拉整合（修改密码/退出登录），新增 `POST /user/changePassword`——原密码 sha 加盐校验 → 更新 → 拉黑当前 token 强制重登（复用登出黑名单机制）；L1 5 用例
+- **token 滑动续期**：校验通过后剩余寿命 < 30 分钟时按原 claims 重签（有效期重新计算），新 token 经响应头下发、前端 FetchUtil 静默替换——活跃用户永不断线，停用照常过期，安全窗口不变；L1 3 用例
+- **AI 起草入口前置**：规则列表工具栏直达（填充后自动追加新规则、灌入草稿并展开面板），填充归一化逻辑抽 `ruleDraftUtil` 双入口共用；表单内入口保留并移至「保存」前
+- **数据看板**：Tab 移至末位；未配置报表从告警弹窗改为引导卡片（Kibana + ES 四步配置说明）+ 报表链接就地提交（新增 `POST /scenario/dashboard/{id}` 仅局部更新 dashboardUrl，保存后就地渲染 iframe）
+- **事件导出单接口直出**：`POST /event/export` 直接返回 Excel 文件流（前端 blob 下载），替代 a.click 跳转
+
+### Fixed（缺陷）
+- **AI 起草填充白屏**：LLM 草稿的 ENTATTR 操作数无 type 字段（prompt 不要求输出），前端操作符下拉按 `operatorMap[type]` 渲染崩、整路由白屏——填充时按字段树反查补齐 type（`ruleDraftUtil`，全路径+叶子名双重匹配）+ 条件渲染字典防御（SimpleCondition/ComplexCondition 空值兜底）
+- **报表页白屏**：updateDashboardUrl 类属性误插进 getItems 方法体（编辑锚点失误），ESM 严格模式运行时 ReferenceError——归位类顶层
+- **导出弹窗**：未选字段时校验失败未 return（继续导出）+ 无 loading 态
+- **部署脚本两处可靠性**：构建步骤内置前端构建（pom 不集成前端构建，漏跑打出旧前端）；健康检查改静态页轮询 6×10s（actuator/health 聚合组件检查会卡挂、compose Started 后单次探活过早，均实测）
+
+### Changed（变更）
+- **事件导出去 session 化**：原 search/export 存 session + download 读 session 的三段式 → 单接口请求体携带查询条件，**全仓 HTTP session 使用归零**（多实例部署安全）；语义变化：导出按点击导出时的表单条件（原为最后一次点查询的条件）
+- **中文标准术语表 v1**（i18n 英文翻译前置）：报表 Tab「调用查询」→「事件查询」；「统计报表/报表查询」统一为「统计报表」；名单实体称呼统一（「列表名」→「名单名称」、「黑/白名单管理」→「名单管理」，预留灰名单）；模板统计「抽象」→「特征」（v4.1 合并后残留）；MODEL 特征类型「模型评分」→「算法模型」
+- deploy-test.sh 参数化：SERVER_HOST/SERVER_USER/SSH_PORT/REMOTE_DIR/SKIP_BUILD/SKIP_FRONTEND
+
+### Removed
+- RandomValidateCode（session 版验证码图片生成，全仓零调用方；现行验证码走 Redis 通路 CaptchaUtil + cacheService.validateCaptcha）
+
+### BREAKING
+- 无（/event/export 接口形态变化仅内部前端使用方同步改造；/scenario/dashboard/{id} 为新增）
+
+### Verification
+- 本地 144 测试全绿（新增 UserChangePasswordTest 5 例 + TokenSlidingRenewTest 3 例）；vite build 全部通过
+- 测试环境（124.221.202.39:6580）部署实测：修改密码 / token 滑动续期 / AI 起草双入口 / 事件导出 / 数据看板引导五项通过
+
+## [6.2.1] - 2026-12-07
+
 ## [6.2.1] - 2026-12-07
 
 AI 助手实测修复版：v6.0.0 起三个 tag 均带红 CI 发布（实施时只跑了本地 L1/L2），本版收口
