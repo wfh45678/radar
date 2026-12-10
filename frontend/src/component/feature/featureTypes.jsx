@@ -4,7 +4,7 @@ export const FEATURE_TYPES = [
     { value: 'DERIVED', label: '衍生表达式', color: 'gold' },
     { value: 'AGGREGATE', label: '统计聚合', color: 'purple' },
     { value: 'RATIO', label: '组合比率', color: 'green' },
-    { value: 'MODEL', label: '模型评分', color: 'cyan' }
+    { value: 'MODEL', label: '算法模型', color: 'cyan' }
 ];
 
 export function featureTypeOf(type) {

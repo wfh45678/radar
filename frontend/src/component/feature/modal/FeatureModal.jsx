@@ -13,7 +13,7 @@ const formItemLayout = {labelCol: {span: 6}, wrapperCol: {span: 17}};
 /**
  * 特征新建/编辑弹窗（v4.1，v5.4 增 MODEL）：按类型渲染五类编辑表单，
  * 统一保存 PUT /feature（definition 按 TYPE 组装 JSON）。
- * MODEL（模型评分）与 ENRICH 同构：definition {plugin, args, sourceFields} 委托模型评分插件。
+ * MODEL（算法模型）与 ENRICH 同构：definition {plugin, args, sourceFields} 委托算法模型插件。
  */
 export default class FeatureModal extends React.Component {
 
@@ -329,7 +329,7 @@ export default class FeatureModal extends React.Component {
 
                         {(s.type === 'ENRICH' || s.type === 'MODEL') && (
                             <div>
-                                <FormItem {...formItemLayout} label={s.type === 'MODEL' ? '模型评分插件：' : '插件：'} required>
+                                <FormItem {...formItemLayout} label={s.type === 'MODEL' ? '算法模型插件：' : '插件：'} required>
                                     <Select showSearch style={{width: 300}} value={s.plugin || undefined}
                                         placeholder="选择插件"
                                         onChange={this.handleState.bind(this, 'plugin')}
