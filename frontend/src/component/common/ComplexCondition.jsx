@@ -2,11 +2,12 @@ import React from 'react';
 
 import {Form, Input, Row, Col, Card, Select, Button, Cascader, Tooltip} from 'antd';
 import {PlusOutlined} from '@ant-design/icons';
+import {withTranslation} from 'react-i18next';
 
 
 import SimpleCondition from './SimpleCondition';
 
-export default class ComplexCondition extends React.Component{
+class ComplexCondition extends React.Component{
 
 	constructor(props){
 		super(props);
@@ -91,6 +92,7 @@ export default class ComplexCondition extends React.Component{
 	}
 
 	render(){
+		const { t } = this.props;
 		if(this.props.condition==null){
 			return (<div/>);
 		}
@@ -98,10 +100,10 @@ export default class ComplexCondition extends React.Component{
 			return (
 				<div style={{marginLeft:20}}>
 					<div className="condition-row">
-	            		<Select style={{width:100}} readOnly={this.props.readOnly} value={this.props.condition.linking} defaultValue={'All'} onChange={this.handleSelect.bind(this,'linking')} options={[{label:'All', value:'All'}, {label:'Any', value:'Any'}, {label:'NotAll', value:'NotAll'}, {label:'None', value:'None'}]}/>条件成立 &nbsp;&nbsp;
-						{this.props.readOnly!=true?<Tooltip title="添加简单条件" onClick={this.handleSimpleCondition}><span style={{cursor:"pointer",marginRight:"10px"}}><PlusOutlined />简单</span></Tooltip>:''}
-						{this.props.readOnly!=true?<Tooltip title="添加复杂条件" onClick={this.handleComplexCondition}><span style={{cursor:"pointer"}}><PlusOutlined />复杂</span></Tooltip>:''}
-	                </div>                    
+	            		<Select style={{width:100}} readOnly={this.props.readOnly} value={this.props.condition.linking} defaultValue={'All'} onChange={this.handleSelect.bind(this,'linking')} options={[{label:'All', value:'All'}, {label:'Any', value:'Any'}, {label:'NotAll', value:'NotAll'}, {label:'None', value:'None'}]}/>{t('common:condition.linkingSuffix')} &nbsp;&nbsp;
+						{this.props.readOnly!=true?<Tooltip title={t('common:condition.addSimple')} onClick={this.handleSimpleCondition}><span style={{cursor:"pointer",marginRight:"10px"}}><PlusOutlined />{t('common:condition.simple')}</span></Tooltip>:''}
+						{this.props.readOnly!=true?<Tooltip title={t('common:condition.addComplex')} onClick={this.handleComplexCondition}><span style={{cursor:"pointer"}}><PlusOutlined />{t('common:condition.complex')}</span></Tooltip>:''}
+	                </div>
 		      		{(this.props.condition.conditions||[]).map((info,index)=>{
 		      			if(info.class=='SMPL'){
 			      			return (
@@ -119,3 +121,4 @@ export default class ComplexCondition extends React.Component{
 		}
 	}
 }
+export default withTranslation()(ComplexCondition);

@@ -10,6 +10,28 @@ import 'dayjs/locale/zh-cn';
 
 import './i18n';
 
+function NotFound() {
+  const { t } = useTranslation();
+  return (
+    <div className="ibox">
+      <div className="ibox-content">
+        <div style={{ width: 450, margin: '200px auto', fontSize: 26 }}>{t('common:notFound')}</div>
+      </div>
+    </div>
+  );
+}
+
+function Welcome() {
+  const { t } = useTranslation();
+  return (
+    <div className="ibox">
+      <div className="ibox-content">
+        <h2>{t('common:welcome')}</h2>
+      </div>
+    </div>
+  );
+}
+
 import StrategyList from './component/strategy/StrategyList';
 import Datalist from './component/datalist/Datalist';
 import DatalistRecord from './component/datalist/DatalistRecord';
@@ -37,26 +59,6 @@ import Index from './component/Index';
 import Login from './component/Login';
 
 import './main.less';
-
-function NotFound() {
-  return (
-    <div className="ibox">
-      <div className="ibox-content">
-        <div style={{ width: 450, margin: '200px auto', fontSize: 26 }}>功能尚未完成或页面未找到，敬请期待</div>
-      </div>
-    </div>
-  );
-}
-
-function Welcome() {
-  return (
-    <div className="ibox">
-      <div className="ibox-content">
-        <h2>欢迎登录风控引擎管理平台！</h2>
-      </div>
-    </div>
-  );
-}
 
 function App() {
   return <Outlet />;

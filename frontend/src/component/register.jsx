@@ -1,12 +1,13 @@
 import React from 'react';
 import {Form,Input,Button,Modal,message} from 'antd';
+import {withTranslation} from 'react-i18next';
 
 import './Login.less';
 import {fetchVersion} from './utils/fetchUtil';
 
 const FormItem = Form.Item;
 
-class Register extends React.Component {
+class RegisterInner extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -15,7 +16,7 @@ class Register extends React.Component {
     };
   }
   handleOk = () => {
-
+      const { t } = this.props;
       this.props.form.validateFields().then((values) => {
           const { loginName,passwd,verifyPasswd,captcha,giteeAccount } = values;
           fetch(fetchVersion+`/user/regist?loginName=${loginName}&passwd=${passwd}&verifyPasswd=${verifyPasswd}&captcha=${captcha}&giteeAccount=${giteeAccount}`,{method: 'POST',
@@ -59,10 +60,10 @@ class Register extends React.Component {
     })
 }
 
-validator = (rule, value) => {
+  validator = (rule, value) => {
   const { getFieldValue } = this.props.form
   if (value && value !== getFieldValue('passwd')) {
-      return Promise.reject('两次输入不一致！')
+      return Promise.reject(this.props.t('common:register.verifyMismatch'))
   }
   return Promise.resolve()
 }
@@ -75,6 +76,7 @@ componentDidMount () {
 
   render() {
     const { open} = this.state;
+    const { t } = this.props;
     const formItemLayout = {
       labelCol: { span: 8 },
       wrapperCol: { span: 10 }
@@ -86,10 +88,10 @@ componentDidMount () {
           style={{marginLeft: 10}}
           onClick={this.registerHandler}
         >
-         注册
+         {t('common:register.btn')}
         </Button>
         <Modal
-          title="注册账号"
+          title={t('common:register.title')}
           open={open}
           onOk={this.handleOk}
           onCancel={this.onCancel}
@@ -97,40 +99,40 @@ componentDidMount () {
           destroyOnHidden={true}
           centered={true}
           width="600px"
-          okText="确认"
-          cancelText="取消"
+          okText={t('common:register.ok')}
+          cancelText={t('common:register.cancel')}
         >
         <Form form={this.props.form}>
-          <FormItem label={'账号'} name="loginName" rules={[{
+          <FormItem label={t('common:register.account')} name="loginName" rules={[{
               required: true,
-              message: '请输入账号'
+              message: t('common:register.pleaseAccount')
             }, {
               min: 5,
               max: 15,
-              message: '长度不在范围内'
+              message: t('common:register.accountLength')
             }, {
               pattern: new RegExp('^\\w+$', 'g'),
-              message: '用户名必须为字母或者数字'
+              message: t('common:register.accountPattern')
             }]} {...formItemLayout}>
-              <Input placeholder={'请输入账号'} />
+              <Input placeholder={t('common:register.pleaseAccount')} />
           </FormItem>
-          <FormItem label={'密码'} name="passwd" rules={[{ required: true, message: '请输入密码' }]} {...formItemLayout}>
-              <Input type="password"  placeholder={'请输入密码'} />
+          <FormItem label={t('common:register.password')} name="passwd" rules={[{ required: true, message: t('common:register.pleasePassword') }]} {...formItemLayout}>
+              <Input type="password"  placeholder={t('common:register.pleasePassword')} />
           </FormItem>
-          <FormItem label={'确认密码'} name="verifyPasswd" rules={[{ required: true, message: '请输入确认密码' },{validator:this.validator}]} {...formItemLayout}>
-              <Input type="password" placeholder={'请输入确认密码'} />
+          <FormItem label={t('common:register.verifyPassword')} name="verifyPasswd" rules={[{ required: true, message: t('common:register.pleaseVerifyPassword') },{validator:this.validator}]} {...formItemLayout}>
+              <Input type="password" placeholder={t('common:register.pleaseVerifyPassword')} />
           </FormItem>
-          <FormItem label={'码云昵称'} name="giteeAccount" rules={[{ required: true, message: '请输入正确的码云昵称' }]} {...formItemLayout}>
-              <Input  placeholder={'用于开通VIP权限'} />
+          <FormItem label={t('common:register.giteeAccount')} name="giteeAccount" rules={[{ required: true, message: t('common:register.pleaseGiteeAccount') }]} {...formItemLayout}>
+              <Input  placeholder={t('common:register.giteeAccountPlaceholder')} />
           </FormItem>
-          <FormItem label={'验证码'} name="captcha" rules={[{ required: true, message: '请输入验证码！' ,max:4}]} {...formItemLayout}>
-              <Input  placeholder={'请输入验证码'} />
+          <FormItem label={t('common:register.captcha')} name="captcha" rules={[{ required: true, message: t('common:register.pleaseCaptcha') ,max:4}]} {...formItemLayout}>
+              <Input  placeholder={t('common:register.captchaPlaceholder')} />
           </FormItem>
           <Form.Item colon={false} wrapperCol={{ span: 10, offset: 8 }} style={{marginTop:-8}}>
               <img  src={fetchVersion+"/common/getCaptcha?"+this.state.rd} onClick={this.handleClick}/>
           </Form.Item>
-          <FormItem label={'Tips'} {...formItemLayout}>
-              <span>如需开通VIP权限:请Star&Fork 本项目,然后在码云上留言"开通权限"</span>
+          <FormItem label={t('common:register.tipsLabel')} {...formItemLayout}>
+              <span>{t('common:register.tips')}</span>
           </FormItem>
         </Form>
         </Modal>
@@ -140,7 +142,8 @@ componentDidMount () {
 }
 
 // antd 5：Form.create 已移除，改用 Form.useForm 注入实例
+// withTranslation 包最内层（RegisterInner），useForm 函数包装保持外层
 export default (props) => {
   const [form] = Form.useForm();
-  return <Register {...props} form={form} />;
+  return <RegisterInner {...props} form={form} />;
 }

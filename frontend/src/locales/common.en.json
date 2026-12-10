@@ -3,5 +3,107 @@
     "switch": "Switch Language",
     "zh": "中文",
     "en": "English"
+  },
+  "app": {
+    "title": "Risk Control Engine Admin"
+  },
+  "frame": {
+    "home": "Home",
+    "reports": "Reports",
+    "plugins": "Plugins",
+    "aiSetting": "AI Settings",
+    "account": "Account",
+    "changePwd": "Change Password",
+    "logout": "Log Out"
+  },
+  "notFound": "Not finished yet or page not found — stay tuned",
+  "welcome": "Welcome to the Risk Control Engine Admin!",
+  "loading": "Working...",
+  "sse": {
+    "requestFailed": "Request failed ({{status}})",
+    "aiCallFailed": "AI call failed"
+  },
+  "error": {
+    "title": "System Error",
+    "content": "Please check the parameter configuration",
+    "notLoginTitle": "Not Signed In",
+    "notLoginContent": "Please return to the login page and sign in again"
+  },
+  "login": {
+    "username": "Username",
+    "password": "Password",
+    "captcha": "Captcha",
+    "pleaseUsername": "Please enter the username",
+    "pleasePassword": "Please enter the password",
+    "pleaseCaptcha": "Please enter the captcha",
+    "loginBtn": "Sign In"
+  },
+  "register": {
+    "btn": "Sign Up",
+    "title": "Register an Account",
+    "ok": "OK",
+    "cancel": "Cancel",
+    "account": "Account",
+    "pleaseAccount": "Please enter the account",
+    "accountLength": "Length out of range",
+    "accountPattern": "The account must contain letters or digits only",
+    "password": "Password",
+    "pleasePassword": "Please enter the password",
+    "verifyPassword": "Confirm Password",
+    "pleaseVerifyPassword": "Please confirm the password",
+    "verifyMismatch": "The two passwords do not match!",
+    "giteeAccount": "Gitee Nickname",
+    "pleaseGiteeAccount": "Please enter a valid Gitee nickname",
+    "giteeAccountPlaceholder": "Used to grant VIP access",
+    "captcha": "Captcha",
+    "pleaseCaptcha": "Please enter the captcha!",
+    "captchaPlaceholder": "Please enter the captcha",
+    "tipsLabel": "Tips",
+    "tips": "To get VIP access: Star & Fork this project, then leave a message \"开通权限\" on Gitee"
+  },
+  "changePwd": {
+    "title": "Change Password",
+    "ok": "Update",
+    "cancel": "Cancel",
+    "oldPlaceholder": "Current password",
+    "newPlaceholder": "New password (at least 6 characters)",
+    "verifyPlaceholder": "Confirm new password",
+    "pleaseOld": "Please enter the current password",
+    "pleaseNew": "Please enter the new password",
+    "newMinLength": "The new password must be at least 6 characters",
+    "verifyMismatch": "The new password and its confirmation do not match",
+    "sameAsOld": "The new password must differ from the current one",
+    "successTitle": "Password changed",
+    "successContent": "Please sign in again with the new password"
+  },
+  "condition": {
+    "linkingSuffix": "of the conditions are met",
+    "addSimple": "Add simple condition",
+    "simple": "Simple",
+    "addComplex": "Add complex condition",
+    "complex": "Complex",
+    "delete": "Delete"
+  },
+  "operator": {
+    "StartsWith": "Starts with",
+    "Contains": "Contains",
+    "Equal": "Equals",
+    "Less": "Less than",
+    "Less_Equal": "Less than or equal",
+    "Greater": "Greater than",
+    "Greater_Equal": "Greater than or equal",
+    "InList": "In list...",
+    "NotStartsWith": "Not starts with",
+    "NotContains": "Not contains",
+    "NotEqual": "Not equals",
+    "NotInList": "Not in list...",
+    "IsNull": "Is null",
+    "IsNotNull": "Is not null",
+    "Field_Greater": "Greater than (field)",
+    "Field_Less": "Less than (field)",
+    "Field_Greater_Equal": "Greater than or equal (field)",
+    "Field_Less_Equal": "Less than or equal (field)",
+    "Field_Equal": "Equals (field)",
+    "Field_Not_Equal": "Not equals (field)"
   }
 }

@@ -3,12 +3,13 @@ import { Link, Outlet } from 'react-router';
 
 import {Tooltip,Dropdown} from 'antd';
 import {HomeOutlined, LineChartOutlined, ApiOutlined, RobotOutlined, LogoutOutlined, UserOutlined, KeyOutlined} from '@ant-design/icons';
+import {withTranslation} from 'react-i18next';
 import './Index.less';
 import {FetchUtil} from './utils/fetchUtil';
 import ChangePasswordModal from './common/ChangePasswordModal';
 import LangSwitch from './common/LangSwitch';
 
-export default class Index extends React.Component{
+class Index extends React.Component{
     constructor(props){
         super(props);
         this.state={
@@ -24,6 +25,7 @@ export default class Index extends React.Component{
     }
 
     render(){
+        const { t } = this.props;
 
         return (
 
@@ -32,26 +34,26 @@ export default class Index extends React.Component{
       <div className="ant-layout-header">
         <div className="ant-layout-wrapper">
           <div className="ant-layout-logo">
-            <Tooltip title="回到首页"><Link to="/scenarioList"><HomeOutlined /></Link></Tooltip>
+            <Tooltip title={t('common:frame.home')}><Link to="/scenarioList"><HomeOutlined /></Link></Tooltip>
           </div>
           <div className="ant-layout-logo">
-            <Tooltip title="统计报表"><Link to="/report"><LineChartOutlined /></Link></Tooltip>
+            <Tooltip title={t('common:frame.reports')}><Link to="/report"><LineChartOutlined /></Link></Tooltip>
           </div>
           <div className="ant-layout-logo">
-            <Tooltip title="插件管理"><Link to="/plugins"><ApiOutlined /></Link></Tooltip>
+            <Tooltip title={t('common:frame.plugins')}><Link to="/plugins"><ApiOutlined /></Link></Tooltip>
           </div>
           <div className="ant-layout-logo">
-            <Tooltip title="AI 设置"><Link to="/aiSetting"><RobotOutlined /></Link></Tooltip>
+            <Tooltip title={t('common:frame.aiSetting')}><Link to="/aiSetting"><RobotOutlined /></Link></Tooltip>
           </div>
 
           <div className="ant-layout-logo" style={{float:"right",marginRight:0}}>
             <Dropdown menu={{items:[
-                {key:'pwd',icon:<KeyOutlined />,label:'修改密码',onClick:()=>this.setState({pwdVisible:true})},
+                {key:'pwd',icon:<KeyOutlined />,label:t('common:frame.changePwd'),onClick:()=>this.setState({pwdVisible:true})},
                 {type:'divider'},
-                {key:'logout',icon:<LogoutOutlined />,label:'退出登录',onClick:this.handleLogout}
+                {key:'logout',icon:<LogoutOutlined />,label:t('common:frame.logout'),onClick:this.handleLogout}
             ]}} trigger={['click']}>
               <a onClick={(e)=>e.preventDefault()}>
-                <Tooltip title="账号"><UserOutlined /></Tooltip>
+                <Tooltip title={t('common:frame.account')}><UserOutlined /></Tooltip>
               </a>
             </Dropdown>
           </div>
@@ -71,3 +73,5 @@ export default class Index extends React.Component{
         );
     }
 }
+
+export default withTranslation()(Index);

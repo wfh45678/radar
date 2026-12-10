@@ -1,6 +1,7 @@
 import React from 'react';
 import {Card,Form,Input,Button,Alert,Col,message,Modal} from 'antd';
 import {LockOutlined} from '@ant-design/icons';
+import {withTranslation} from 'react-i18next';
 
 const FormItem = Form.Item;
 
@@ -9,7 +10,8 @@ import {fetchVersion} from './utils/fetchUtil';
 import {trim} from './utils/validateUtil';
 import Register from './register';
 import LangSwitch from './common/LangSwitch';
-export default class Login extends React.Component{
+
+class Login extends React.Component{
 
     captchaRef = React.createRef();
 
@@ -32,24 +34,25 @@ export default class Login extends React.Component{
     }
 
     handleLogin=()=>{
+        const { t } = this.props;
         if(!this.state.username){
             this.setState({
                 showMsg:true,
-                msg:'请输入用户名'
+                msg:t('common:login.pleaseUsername')
             });
             return false;
         }
         if(!this.state.password){
             this.setState({
                 showMsg:true,
-                msg:'请输入密码'
+                msg:t('common:login.pleasePassword')
             });
             return false;
         }
         if(!this.state.captcha){
             this.setState({
                 showMsg:true,
-                msg:'请输入验证码'
+                msg:t('common:login.pleaseCaptcha')
             });
             return false;
         }
@@ -58,7 +61,7 @@ export default class Login extends React.Component{
         formData.append("loginName",this.state.username);
         formData.append("passwd",this.state.password);
         formData.append("captcha",this.state.captcha);
-        const hide = message.loading('正在执行中...', 0);
+        const hide = message.loading(t('common:loading'), 0);
         fetch(fetchVersion+'/user/login',{credentials: 'include',method: 'POST',
 	        body:formData})
 	        .then((res) => {
@@ -68,8 +71,8 @@ export default class Login extends React.Component{
 	            }
 	            else{
 	            	Modal.error({
-				    	title: '系统错误',
-				    	content: '请检查是否有参数配置错误',
+				    	title: t('common:error.title'),
+				    	content: t('common:error.content'),
 				 	});
 	            }
 	        })
@@ -105,6 +108,7 @@ export default class Login extends React.Component{
     }
 
     render(){
+        const { t } = this.props;
         const formItemLayout = {
             labelCol: { span: 7 },
             wrapperCol: { span: 13 },
@@ -114,16 +118,16 @@ export default class Login extends React.Component{
             <div className="middleBox" onKeyDown={this.handleKeyDown}>
                 <Card>
                     <div style={{textAlign:"right",marginBottom:-30}}><LangSwitch/></div>
-                    <h2 style={{textAlign:"center",paddingBottom:10,borderBottom:"1px dashed #ececec"}}><LockOutlined />&nbsp;&nbsp;风控引擎管理平台</h2>
+                    <h2 style={{textAlign:"center",paddingBottom:10,borderBottom:"1px dashed #ececec"}}><LockOutlined />&nbsp;&nbsp;{t('common:app.title')}</h2>
                     <Form layout="horizontal" style={{marginTop:30}}>
-                        <FormItem {...formItemLayout} label="用户名">
+                        <FormItem {...formItemLayout} label={t('common:login.username')}>
                             <Input size="large" type="text" name="username" value={this.state.username} onChange={this.handleChange}/>
                         </FormItem>
-                        <FormItem {...formItemLayout} label="密码">
+                        <FormItem {...formItemLayout} label={t('common:login.password')}>
                             <Input type="password" name="password" value={this.state.password} onChange={this.handleChange}/>
                         </FormItem>
 
-                        <FormItem {...formItemLayout} label="验证码" style={{marginBottom:12}}>
+                        <FormItem {...formItemLayout} label={t('common:login.captcha')} style={{marginBottom:12}}>
                             <Col span={8}>
                             <Input style={{width:60}} size="large" type="text" name="captcha" value={this.state.captcha} onChange={this.handleChange}/>
                             </Col>
@@ -134,7 +138,7 @@ export default class Login extends React.Component{
 
                         <FormItem wrapperCol={{ span: 13, offset: 7 }}>
                             <div style={this.state.showMsg?{display:"block"}:{display:"none"}}><Alert message={this.state.msg} type="error" /></div>
-                            <Button type="primary" onClick={this.handleLogin}>登录</Button> &nbsp;&nbsp;&nbsp;&nbsp;<Register/>
+                            <Button type="primary" onClick={this.handleLogin}>{t('common:login.loginBtn')}</Button> &nbsp;&nbsp;&nbsp;&nbsp;<Register/>
                         </FormItem>
                         <FormItem  wrapperCol={{ span: 13, offset: 5 }}>
                             <span>Radar is open source licence</span>
@@ -145,3 +149,5 @@ export default class Login extends React.Component{
         );
     }
 }
+
+export default withTranslation()(Login);

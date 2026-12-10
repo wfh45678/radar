@@ -1,4 +1,5 @@
 import {Modal,message} from 'antd';
+import i18n from '../../i18n';
 // fetch 为浏览器原生 API，IE polyfill（whatwg-fetch/fetch-ie8）已随现代化移除
 
 export var fetchVersion='/services/v1';
@@ -19,7 +20,7 @@ export var FetchUtil=function(url,method,param,callback,done=()=>{}){
 		config.method=method;
 		config.headers['Content-Type']="application/json"
 		config.body=param;
-		hide = message.loading('正在执行中...', 0);
+		hide = message.loading(i18n.t('common:loading'), 0);
 	}
 	return fetch(fetchVersion+url,config)
 	        .then((res) => {
@@ -27,27 +28,27 @@ export var FetchUtil=function(url,method,param,callback,done=()=>{}){
 	        	// 滑动续期：服务端在 token 临期时重签并放响应头，此处静默替换本地 token
 	        	let renewed=res.headers.get('x-auth-token');
 	        	if(renewed){ localStorage.setItem('x-auth-token',renewed); }
-	        	if(res.ok){ 
+	        	if(res.ok){
 		            return res.json();
 	            }
 	            else{
 					if(window.modal==undefined){
 						window.modal=Modal.error({
-							title: '系统错误',
-							content: '请检查是否有参数配置错误',
+							title: i18n.t('common:error.title'),
+							content: i18n.t('common:error.content'),
 							onOk:()=>{
 									window.modal=undefined;
 								}
 						});
 					}
-	            } 
+	            }
 	        })
 	        .then((data)=>{
 				if(!data.success&&data.code.indexOf('60')!==-1){
 					if(window.modal==undefined){
 						window.modal=Modal.error({
-							title: '您尚未登录',
-							content: '请返回登录页面重新登录',
+							title: i18n.t('common:error.notLoginTitle'),
+							content: i18n.t('common:error.notLoginContent'),
 							onOk:()=>{
 									window.modal=undefined;
 									window.location.href="#/login";
@@ -58,7 +59,7 @@ export var FetchUtil=function(url,method,param,callback,done=()=>{}){
 				else if(!data.success){
 					if(window.modal==undefined){
 						window.modal=Modal.error({
-							title: '系统错误',
+							title: i18n.t('common:error.title'),
 							content: data.msg,
 						});
 					}
@@ -68,7 +69,7 @@ export var FetchUtil=function(url,method,param,callback,done=()=>{}){
 				}
 				done();
 			})
-	        .catch((e) => { 
+	        .catch((e) => {
 	            console.log(e.message);
 	        });
 }

@@ -2,13 +2,14 @@ import React from 'react';
 
 import {Form, Input, Row, Col, Card, Select, Button, Cascader, Tooltip} from 'antd';
 import {DeleteOutlined} from '@ant-design/icons';
+import {withTranslation} from 'react-i18next';
 
 const FormItem = Form.Item;
 const OptGroup = Select.OptGroup;
 
 import {Operator,operatorMap} from '../utils/operatorUtil';
 
-export default class SimpleCondition extends React.Component{
+class SimpleCondition extends React.Component{
 
 	constructor(props){
 		super(props);
@@ -121,6 +122,7 @@ export default class SimpleCondition extends React.Component{
 	})
 
 	render(){
+		const { t } = this.props;
 		let condition=this.props.condition;
 		let expression=condition.expressions[0];
 		let expressionOption=condition.expressions[1];
@@ -138,7 +140,7 @@ export default class SimpleCondition extends React.Component{
 						readOnly={this.props.readOnly}
 
 					  />
-					<Select dropdownMatchSelectWidth={false} readOnly={this.props.readOnly} value={condition.operator} onChange={this.handleOperator} options={[...operatorOptions.map(op=>({label:op.label, value:op.value}))]}/>
+					<Select dropdownMatchSelectWidth={false} readOnly={this.props.readOnly} value={condition.operator} onChange={this.handleOperator} options={[...operatorOptions.map(op=>({label:t('common:operator.'+op.value), value:op.value}))]}/>
 				{condition.operator==''?'':
 					nextType=='input'?(
 						<Input style={{width:200}} type="text" readOnly={this.props.readOnly} value={expressionOption==undefined?'':expressionOption.value} onChange={this.handleInput}/>):
@@ -156,8 +158,10 @@ export default class SimpleCondition extends React.Component{
 						  />
 					):''
 				}
-				{this.props.readOnly!=true?<Tooltip title="删除" onClick={this.handleDelete}><DeleteOutlined style={{fontSize:16,lineHeight:"22px"}}/></Tooltip>:''}
+				{this.props.readOnly!=true?<Tooltip title={t('common:condition.delete')} onClick={this.handleDelete}><DeleteOutlined style={{fontSize:16,lineHeight:"22px"}}/></Tooltip>:''}
 			</div>
 		);
 	}
 }
+
+export default withTranslation()(SimpleCondition);

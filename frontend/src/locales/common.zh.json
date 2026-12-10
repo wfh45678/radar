@@ -3,5 +3,107 @@
     "switch": "切换语言",
     "zh": "中文",
     "en": "English"
+  },
+  "app": {
+    "title": "风控引擎管理平台"
+  },
+  "frame": {
+    "home": "回到首页",
+    "reports": "统计报表",
+    "plugins": "插件管理",
+    "aiSetting": "AI 设置",
+    "account": "账号",
+    "changePwd": "修改密码",
+    "logout": "退出登录"
+  },
+  "notFound": "功能尚未完成或页面未找到，敬请期待",
+  "welcome": "欢迎登录风控引擎管理平台！",
+  "loading": "正在执行中...",
+  "sse": {
+    "requestFailed": "请求失败（{{status}}）",
+    "aiCallFailed": "AI 调用失败"
+  },
+  "error": {
+    "title": "系统错误",
+    "content": "请检查是否有参数配置错误",
+    "notLoginTitle": "您尚未登录",
+    "notLoginContent": "请返回登录页面重新登录"
+  },
+  "login": {
+    "username": "用户名",
+    "password": "密码",
+    "captcha": "验证码",
+    "pleaseUsername": "请输入用户名",
+    "pleasePassword": "请输入密码",
+    "pleaseCaptcha": "请输入验证码",
+    "loginBtn": "登录"
+  },
+  "register": {
+    "btn": "注册",
+    "title": "注册账号",
+    "ok": "确认",
+    "cancel": "取消",
+    "account": "账号",
+    "pleaseAccount": "请输入账号",
+    "accountLength": "长度不在范围内",
+    "accountPattern": "用户名必须为字母或者数字",
+    "password": "密码",
+    "pleasePassword": "请输入密码",
+    "verifyPassword": "确认密码",
+    "pleaseVerifyPassword": "请输入确认密码",
+    "verifyMismatch": "两次输入不一致！",
+    "giteeAccount": "码云昵称",
+    "pleaseGiteeAccount": "请输入正确的码云昵称",
+    "giteeAccountPlaceholder": "用于开通VIP权限",
+    "captcha": "验证码",
+    "pleaseCaptcha": "请输入验证码！",
+    "captchaPlaceholder": "请输入验证码",
+    "tipsLabel": "Tips",
+    "tips": "如需开通VIP权限:请Star&Fork 本项目,然后在码云上留言\"开通权限\""
+  },
+  "changePwd": {
+    "title": "修改密码",
+    "ok": "确认修改",
+    "cancel": "取消",
+    "oldPlaceholder": "原密码",
+    "newPlaceholder": "新密码（至少 6 位）",
+    "verifyPlaceholder": "确认新密码",
+    "pleaseOld": "请输入原密码",
+    "pleaseNew": "请输入新密码",
+    "newMinLength": "新密码至少 6 位",
+    "verifyMismatch": "新密码和确认密码输入不一致",
+    "sameAsOld": "新密码不能与原密码相同",
+    "successTitle": "密码修改成功",
+    "successContent": "请使用新密码重新登录"
+  },
+  "condition": {
+    "linkingSuffix": "条件成立",
+    "addSimple": "添加简单条件",
+    "simple": "简单",
+    "addComplex": "添加复杂条件",
+    "complex": "复杂",
+    "delete": "删除"
+  },
+  "operator": {
+    "StartsWith": "以...开始",
+    "Contains": "包含",
+    "Equal": "等于",
+    "Less": "小于",
+    "Less_Equal": "小于等于",
+    "Greater": "大于",
+    "Greater_Equal": "大于等于",
+    "InList": "在列表...中",
+    "NotStartsWith": "不以...开始",
+    "NotContains": "不包含",
+    "NotEqual": "不等于",
+    "NotInList": "不在列表...中",
+    "IsNull": "为空",
+    "IsNotNull": "不为空",
+    "Field_Greater": "大于（字段）",
+    "Field_Less": "小于（字段）",
+    "Field_Greater_Equal": "大于等于（字段）",
+    "Field_Less_Equal": "小于等于（字段）",
+    "Field_Equal": "等于（字段）",
+    "Field_Not_Equal": "不等于（字段）"
   }
 }

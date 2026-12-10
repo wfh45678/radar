@@ -12,6 +12,8 @@
  *   });
  * 返回 abort()（组件卸载时调用，中断底层连接）。
  */
+import i18n from '../../i18n';
+
 export var SseUtil=function(url,param,handlers){
 	const {onDelta,onDone,onError}=handlers||{};
 	const controller=new AbortController();
@@ -25,7 +27,7 @@ export var SseUtil=function(url,param,handlers){
 		body:JSON.stringify(param||{})
 	}).then(async (res)=>{
 		if(!res.ok){
-			let msg='请求失败（'+res.status+'）';
+			let msg=i18n.t('common:sse.requestFailed', {status: res.status});
 			try{
 				const j=await res.json();
 				if(j&&j.msg){msg=j.msg;}
@@ -45,7 +47,7 @@ export var SseUtil=function(url,param,handlers){
 			if(line.indexOf('data:')!==0){ return; }
 			const data=line.slice(5).trim();
 			if(eventName==='error'){
-				onError&&onError(data||'AI 调用失败');
+				onError&&onError(data||i18n.t('common:sse.aiCallFailed'));
 				return;
 			}
 			if(data==='[DONE]'){
