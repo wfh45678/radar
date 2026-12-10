@@ -2,12 +2,14 @@ import React,{Component} from 'react';
 import {Row,Col,Input,Button,Card,Select,InputNumber,Cascader,Tag,Tooltip,message,Spin} from 'antd';
 import {SaveOutlined,ArrowLeftOutlined,HistoryOutlined,QuestionCircleOutlined} from '@ant-design/icons';
 import {withParams} from '../utils/routerUtil';
+import {withTranslation} from 'react-i18next';
 import { Link } from 'react-router';
 import {FetchUtil} from '../utils/fetchUtil';
 import {strategyTypeOf} from './strategyTypes';
 import DefinitionHistoryModal from './DefinitionHistoryModal';
 
-const DECISIONS = [{label:'通过(pass)',value:'pass'},{label:'人工审核(review)',value:'review'},{label:'拒绝(reject)',value:'reject'}];
+// 显示名经 i18n：渲染点用 t('strategy:listMatch.decision.' + d.value)（label 静态常量无法响应 languageChanged）
+const DECISIONS = [{value:'pass'},{value:'review'},{value:'reject'}];
 
 /**
  * 名单匹配编辑器（v5.1）：编辑策略 DEFINITION JSON（dataList/matchField/hitDecision/hitScore/hitReason），
@@ -17,6 +19,7 @@ class ListMatchEditor extends Component{
 
     constructor(props){
         super(props);
+        const { t } = this.props;
         this.state={
             loading:true,
             saving:false,
@@ -26,7 +29,7 @@ class ListMatchEditor extends Component{
                 matchField:'',
                 hitDecision:'reject',
                 hitScore:100,
-                hitReason:'命中名单'
+                hitReason:t('strategy:listMatch.defaultHitReason')
             },
             fieldList:[],
             dataList:[],
@@ -35,6 +38,7 @@ class ListMatchEditor extends Component{
     }
 
     componentDidMount() {
+        const { t } = this.props;
         FetchUtil('/strategy/'+this.props.params.strategyId,'GET','',
             (data) => {
                 const strategy=data.data.strategy;
@@ -46,7 +50,7 @@ class ListMatchEditor extends Component{
                         matchField:definition.matchField||'',
                         hitDecision:definition.hitDecision||'reject',
                         hitScore:definition.hitScore===undefined?100:definition.hitScore,
-                        hitReason:definition.hitReason||'命中名单',
+                        hitReason:definition.hitReason||t('strategy:listMatch.defaultHitReason'),
                         missDecision:definition.missDecision||'pass'
                     },
                     loading:false
@@ -69,13 +73,15 @@ class ListMatchEditor extends Component{
     }
 
     validate=()=>{
+        const { t } = this.props;
         const d=this.state.definition;
-        if(!d.dataList){ return '请选择数据名单'; }
-        if(!d.matchField){ return '请选择匹配字段'; }
+        if(!d.dataList){ return t('strategy:listMatch.validate.dataList'); }
+        if(!d.matchField){ return t('strategy:listMatch.validate.matchField'); }
         return null;
     }
 
     handleSubmit=()=>{
+        const { t } = this.props;
         const error=this.validate();
         if(error){
             message.warning(error);
@@ -100,7 +106,7 @@ class ListMatchEditor extends Component{
             (data) => {
                 this.setState({saving:false});
                 if(data.success){
-                    message.success('名单匹配已保存，保存即生效');
+                    message.success(t('strategy:listMatch.msg.saved'));
                 }else{
                     message.error(data.msg);
                 }
@@ -112,6 +118,7 @@ class ListMatchEditor extends Component{
     }
 
     render(){
+        const { t } = this.props;
         if(this.state.loading){
             return (
                 <div className="ant-layout-content" style={{textAlign:'center',paddingTop:80}}>
@@ -120,19 +127,20 @@ class ListMatchEditor extends Component{
             );
         }
         const typeInfo=strategyTypeOf(this.state.strategy?this.state.strategy.type:null);
+        const decisionOptions=DECISIONS.map(d=>({label:t('strategy:listMatch.decision.'+d.value),value:d.value}));
         const d=this.state.definition;
         return (
             <div className="ant-layout-content">
                 <div id="header">
-                    <Link to={'/strategyList/'+this.props.params.id}><ArrowLeftOutlined /> 返回策略列表</Link>
-                    <Tag color={typeInfo.color} style={{marginLeft:12}}>{typeInfo.label}</Tag>
+                    <Link to={'/strategyList/'+this.props.params.id}><ArrowLeftOutlined /> {t('strategy:listMatch.back')}</Link>
+                    <Tag color={typeInfo.color} style={{marginLeft:12}}>{t('strategy:type.'+typeInfo.value)}</Tag>
                     <span style={{fontSize:18,fontWeight:'bold',marginLeft:8}}>{this.state.strategy.strategyName}</span>
-                    <Tooltip title={<span>事件字段值比对预加载数据名单：命中直出命中决策，未命中放行。</span>}>
+                    <Tooltip title={<span>{t('strategy:listMatch.tip.flow')}</span>}>
                         <QuestionCircleOutlined style={{marginLeft:8,color:'#999'}}/>
                     </Tooltip>
                     <span style={{float:'right'}}>
-                        <Button icon={<HistoryOutlined/>} onClick={()=>this.setState({historyOpen:true})}>变更历史</Button>
-                        <Button type="primary" icon={<SaveOutlined/>} loading={this.state.saving} onClick={this.handleSubmit} style={{marginLeft:8}}>保存</Button>
+                        <Button icon={<HistoryOutlined/>} onClick={()=>this.setState({historyOpen:true})}>{t('strategy:listMatch.btn.history')}</Button>
+                        <Button type="primary" icon={<SaveOutlined/>} loading={this.state.saving} onClick={this.handleSubmit} style={{marginLeft:8}}>{t('strategy:listMatch.btn.save')}</Button>
                     </span>
                 </div>
 
@@ -142,43 +150,43 @@ class ListMatchEditor extends Component{
                     : null}
 
                 <Spin size="large" spinning={this.state.loading}>
-                    <Card size="small" title="匹配规则" style={{marginBottom:12}}>
+                    <Card size="small" title={t('strategy:listMatch.match.title')} style={{marginBottom:12}}>
                         <Row style={{marginBottom:12}}>
                             <Col span={10}>
-                                <span style={{marginRight:4}}>数据名单：</span>
-                                <Select style={{width:'70%'}} placeholder="选择名单"
+                                <span style={{marginRight:4}}>{t('strategy:listMatch.match.dataList')}</span>
+                                <Select style={{width:'70%'}} placeholder={t('strategy:listMatch.match.listPlaceholder')}
                                     value={d.dataList||undefined}
                                     onChange={(v)=>this.updateField('dataList',v)}
                                     options={this.state.dataList.map(op=>({label:op.label,value:op.name}))}/>
                             </Col>
                             <Col span={14}>
-                                <span style={{marginRight:4}}>事件匹配字段：</span>
+                                <span style={{marginRight:4}}>{t('strategy:listMatch.match.matchField')}</span>
                                 <Cascader style={{width:'70%'}} options={this.state.fieldList}
                                     allowClear={false}
                                     value={d.matchField?d.matchField.split('.'):[]}
                                     displayRender={this.displayRender}
                                     onChange={(v)=>this.updateField('matchField',v.join('.'))}
-                                    placeholder="选择字段/特征"/>
+                                    placeholder={t('strategy:listMatch.match.fieldPlaceholder')}/>
                             </Col>
                         </Row>
                         <Row style={{marginBottom:8}}>
                             <Col span={5}>
-                                <span style={{marginRight:4}}>命中决策：</span>
+                                <span style={{marginRight:4}}>{t('strategy:listMatch.match.hitDecision')}</span>
                                 <Select style={{width:'60%'}} value={d.hitDecision}
                                     onChange={(v)=>this.updateField('hitDecision',v)}
-                                    options={DECISIONS}/>
+                                    options={decisionOptions}/>
                             </Col>
                             <Col span={5}>
-                                <span style={{marginRight:4}}>命中得分：</span>
+                                <span style={{marginRight:4}}>{t('strategy:listMatch.match.hitScore')}</span>
                                 <InputNumber value={d.hitScore} onChange={(v)=>this.updateField('hitScore',v)}/>
                             </Col>
                             <Col span={14}>
-                                <span style={{marginRight:4}}>命中理由：</span>
+                                <span style={{marginRight:4}}>{t('strategy:listMatch.match.hitReason')}</span>
                                 <Input style={{width:'80%'}} value={d.hitReason}
-                                    onChange={(e)=>this.updateField('hitReason',e.target.value)} placeholder="写入命中明细的理由"/>
+                                    onChange={(e)=>this.updateField('hitReason',e.target.value)} placeholder={t('strategy:listMatch.match.reasonPlaceholder')}/>
                             </Col>
                         </Row>
-                        <span style={{color:'#999'}}>未命中时放行（pass/0）。名单在名单管理页维护，保存即生效（缓存自动刷新）。</span>
+                        <span style={{color:'#999'}}>{t('strategy:listMatch.match.hint')}</span>
                     </Card>
                 </Spin>
             </div>
@@ -186,4 +194,5 @@ class ListMatchEditor extends Component{
     }
 }
 
-export default withParams(ListMatchEditor);
+// HOC 顺序（全站范式）：withTranslation 包最内层，业务 HOC（withParams 等）在外
+export default withParams(withTranslation()(ListMatchEditor));

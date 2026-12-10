@@ -7,8 +7,9 @@ const RadioGroup = Radio.Group;
 
 import {FetchUtil} from '../../utils/fetchUtil';
 import {trim} from '../../utils/validateUtil';
+import {withTranslation} from 'react-i18next';
 
-export default class AddField extends React.Component{
+class AddField extends React.Component{
 
 	constructor(props){
 		super(props);
@@ -47,10 +48,11 @@ export default class AddField extends React.Component{
     }
 
 	onCheck=(e)=>{
+		const { t } = this.props;
 		if(e.target.checked && this.props.indexedAll>=8){
 			Modal.warning({
-				title: '提示信息',
-				content: '索引已超过8项！',
+				title: t('field:add.warnTitle'),
+				content: t('field:add.indexLimit'),
 			});
 		}else {
 			this.setState({
@@ -70,11 +72,12 @@ export default class AddField extends React.Component{
 	}
 
 	handleSubmit=(validated)=>{
+		const { t } = this.props;
 
 		if(!validated){
 			Modal.error({
-			    title: '提交失败',
-			    content: '请确认表单内容输入正确',
+			    title: t('field:add.submitFailedTitle'),
+			    content: t('field:add.submitFailedContent'),
 			  });
 		}
 		else{
@@ -88,7 +91,7 @@ export default class AddField extends React.Component{
 			FetchUtil('/field/', 'PUT', JSON.stringify(param),
 				(data) => {
 					if (data.success) {
-						message.success('添加成功');
+						message.success(t('field:add.saveOk'));
 					} else {
 						message.error(data.msg);
 					}
@@ -107,6 +110,7 @@ export default class AddField extends React.Component{
 	}
 
 	render(){
+		const { t } = this.props;
 		const formItemLayout = {
             labelCol: { span: 6 },
             wrapperCol: { span: 16 },
@@ -129,86 +133,86 @@ export default class AddField extends React.Component{
         let isValidated=true;
 		
 		if(!this.state.fieldName){
-			validate.fieldName.help='请输入字段名';
+			validate.fieldName.help=t('field:add.fieldNameRequired');
 			validate.fieldName.status='warning';
 			isValidated=false;
 		}else {
 			let reg = /^[a-zA-z]\w{1,29}$/;
 			let fieldName = this.state.fieldName;
 			if(!reg.test(fieldName)){
-				validate.fieldName.help='按照提示输入正确的字段名';
+				validate.fieldName.help=t('field:add.fieldNameInvalid');
 				validate.fieldName.status='error';
 				isValidated=false;
 			}
 		}
 		if(!this.state.label){
-			validate.label.help='请输入显示名称';
+			validate.label.help=t('field:add.labelRequired');
 			validate.label.status='warning';
 			isValidated=false;
 		}else {
 			let reg = /^[\u4e00-\u9fa5 \w]{2,20}$/;
 			let label = this.state.label;
 			if(!reg.test(label)){
-				validate.label.help='按照提示输入正确的显示名称';
+				validate.label.help=t('field:add.labelInvalid');
 				validate.label.status='error';
 				isValidated=false;
 			}
 		}
         if(!this.state.fieldType){
-        	validate.fieldType.help='请选择字段类型';
+        	validate.fieldType.help=t('field:add.fieldTypeRequired');
         	validate.fieldType.status='warning';
         	isValidated=false;
         }
 
 		return (
 			<span>
-				<Button onClick={this.showModal} type="primary">新增</Button>
-				<Modal title="新建字段" open={this.state.open} onOk={this.handleSubmit.bind(this,isValidated)} onCancel={this.handleCancel}>
+				<Button onClick={this.showModal} type="primary">{t('field:add.addBtn')}</Button>
+				<Modal title={t('field:add.title')} open={this.state.open} onOk={this.handleSubmit.bind(this,isValidated)} onCancel={this.handleCancel}>
                     <Form>
-                        <FormItem required={true} {...formItemLayout} label="字段名：" help={validate.fieldName.help} validateStatus={validate.fieldName.status}>
+                        <FormItem required={true} {...formItemLayout} label={t('field:add.fieldNameLabel')} help={validate.fieldName.help} validateStatus={validate.fieldName.status}>
 							<Row>
                         		<Col span={20}>
 									<Input type="text" name="fieldName" value={this.state.fieldName} onChange={this.handleChange}/>
                             	</Col>
                             	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={'2-30位英文字母、数字、下划线的组合，以英文字母开头，如"deviceId"'}>
+		                            <Tooltip placement="right" title={t('field:add.fieldNameTip')}>
 		                            	<QuestionCircleOutlined style={{fontSize:16}}/>
 		                            </Tooltip>
                             	</Col>
                             </Row>
                         </FormItem>
-						<FormItem required={true} {...formItemLayout} label="显示名称：" help={validate.label.help} validateStatus={validate.label.status}>
+						<FormItem required={true} {...formItemLayout} label={t('field:add.displayLabel')} help={validate.label.help} validateStatus={validate.label.status}>
 							<Row>
 								<Col span={20}>
 									<Input type="text" name="label" value={this.state.label} onChange={this.handleChange}/>
                             	</Col>
                             	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={'字段显示名称，一般为中文，如"设备ID"'}>
+		                            <Tooltip placement="right" title={t('field:add.displayTip')}>
 		                            	<QuestionCircleOutlined style={{fontSize:16}}/>
 		                            </Tooltip>
                             	</Col>
                             </Row>
                         </FormItem>
-                        <FormItem required={true} {...formItemLayout} label="字段类型：" help={validate.fieldType.help} validateStatus={validate.fieldType.status}>
+                        <FormItem required={true} {...formItemLayout} label={t('field:add.typeLabel')} help={validate.fieldType.help} validateStatus={validate.fieldType.status}>
 							<Row>
 								<Col span={10}>
-									<Select value={this.state.fieldType} onChange={this.handleSelect.bind(this,'fieldType')} options={[{label:'请选择', value:''}, ...this.state.fieldTypes.map(x=>({label:x.desc, value:x.name}))]}/>
+									<Select value={this.state.fieldType} onChange={this.handleSelect.bind(this,'fieldType')} options={[{label:t('field:add.pleaseSelect'), value:''}, ...this.state.fieldTypes.map(x=>({label:x.desc, value:x.name}))]}/>
                             	</Col>
                             	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={'字段类型，目前有四种类型，分别为字符串（如"你好"，"abc"等），整数（其范围为 -2147483648 到 2147483647 之间），长整数（其范围为 -9223372036854775808 到 9223372036854775807 之间），浮点数（如 3.14）。'}>
+		                            <Tooltip placement="right" title={t('field:add.typeTip')}>
 		                            	<QuestionCircleOutlined style={{fontSize:16}}/>
 		                            </Tooltip>
                             	</Col>
                             </Row>
                         </FormItem>
 
-						<FormItem {...formItemLayout} label="是否索引：">
+						<FormItem {...formItemLayout} label={t('field:add.indexedLabel')}>
                         	<Row>
 								<Col span={1}>
                             		<Checkbox checked={this.state.indexed} onChange={this.onCheck}></Checkbox>
                             	</Col>
                             	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={'如果勾选，则为该字段创建索引'}>
+		                            <Tooltip placement="right" title={t('field:add.indexedTip')}>
 		                            	<QuestionCircleOutlined style={{fontSize:16}}/>
 		                            </Tooltip>
                             	</Col>
@@ -221,3 +225,6 @@ export default class AddField extends React.Component{
 	}
 
 }
+
+// HOC 顺序（全站范式，T2 照抄）：withTranslation 包最内层
+export default withTranslation()(AddField);

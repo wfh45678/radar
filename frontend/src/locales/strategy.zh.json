@@ -1,2 +1,423 @@
 {
+  "type": {
+    "RULE_SET": "规则集",
+    "SCORECARD": "评分卡",
+    "DECISION_TREE": "决策树",
+    "DECISION_TABLE": "决策表",
+    "LIST_MATCH": "名单匹配"
+  },
+  "strategyList": {
+    "form": {
+      "label": "策略名："
+    },
+    "col": {
+      "index": "序号",
+      "name": "策略名",
+      "type": "类型",
+      "comment": "备注",
+      "median": "警戒值",
+      "high": "拒绝值",
+      "action": "操作"
+    },
+    "action": {
+      "copy": "复制",
+      "config": "配置",
+      "configTip": "{{type}}配置",
+      "delete": "删除",
+      "deleteConfirm": "确认删除该策略吗？"
+    },
+    "switch": {
+      "on": "开",
+      "off": "关"
+    },
+    "msg": {
+      "deleted": "删除成功!",
+      "copied": "Copy成功!",
+      "enabled": "已启用!",
+      "disabled": "已停用!"
+    }
+  },
+  "ruleList": {
+    "form": {
+      "label": "显示名称："
+    },
+    "toolbar": {
+      "add": "新增",
+      "aiDraft": "AI 起草"
+    },
+    "newTitle": "新增（请保存）",
+    "msg": {
+      "deleted": "删除成功!",
+      "deleteFailed": "删除失败！",
+      "enabled": "启用成功!",
+      "disabled": "禁用成功!",
+      "sorted": "排序成功！"
+    }
+  },
+  "rule": {
+    "form": {
+      "label": "显示名称：",
+      "initScore": "初始得分：",
+      "baseNum": "命中基数：",
+      "operator": "操作符：",
+      "featureName": "指标字段：",
+      "rate": "比率：",
+      "max": "最大值："
+    },
+    "tip": {
+      "label": "规则名称，一般为中文，如\"1天内设备注册次数过多或注册时间间隔过短\"",
+      "initScore": "初始得分，在此基础上进行累加计算",
+      "baseNum": "配合操作符，与指标字段进行运算",
+      "rate": "当指标字段值过大或者过小时，对指标字段进行放大或者缩小，使命中分数更加合理",
+      "max": "设置该条规则最大得分值"
+    },
+    "operator": {
+      "NONE": "无",
+      "ADD": "加",
+      "SUB": "减",
+      "MUL": "乘",
+      "DIV": "除"
+    },
+    "condition": {
+      "add": "添加过滤条件"
+    },
+    "validate": {
+      "labelRequired": "请输入显示名称",
+      "labelPattern": "按照提示输入正确的显示名称",
+      "initScoreRequired": "请输入初始得分",
+      "baseNumRequired": "请输入基数",
+      "featureNameRequired": "请选择特征字段",
+      "rateRequired": "请输入rate",
+      "maxNegative": "max不能为负数"
+    },
+    "submit": {
+      "failedTitle": "提交失败",
+      "failedContent": "请确认表单内容输入正确",
+      "needCondition": "请至少配置一条过滤规则",
+      "conditionIncomplete": "请检查过滤条件是否配置完整"
+    },
+    "btn": {
+      "aiDraft": "AI 起草",
+      "save": "保存",
+      "delete": "删除"
+    },
+    "msg": {
+      "added": "添加成功！",
+      "updated": "修改成功!",
+      "updateFailed": "修改失败！"
+    }
+  },
+  "historyRecord": {
+    "modifiedBy": "用户{{user}}修改",
+    "form": {
+      "label": "显示名称：",
+      "initScore": "命中初始得分：",
+      "baseNum": "命中基数：",
+      "operator": "操作符：",
+      "featureName": "指标字段：",
+      "rate": "比率："
+    },
+    "operator": {
+      "NONE": "无",
+      "ADD": "加",
+      "DEC": "减",
+      "MUL": "乘",
+      "DIV": "除"
+    },
+    "condition": {
+      "add": "添加过滤条件"
+    }
+  },
+  "historyRecordList": {
+    "title": "历史记录"
+  },
+  "definitionHistory": {
+    "title": "定义变更历史（最近 50 次）",
+    "col": {
+      "time": "保存时间",
+      "operator": "操作人",
+      "type": "类型"
+    },
+    "empty": "（空）"
+  },
+  "scorecard": {
+    "back": "返回策略列表",
+    "tip": {
+      "total": "总分 = 初始分 + Σ(特征首个命中分箱分 × 权重)；总分与策略警戒值/拒绝值比较得出决策"
+    },
+    "btn": {
+      "history": "变更历史",
+      "save": "保存"
+    },
+    "initialScore": {
+      "title": "初始分",
+      "hint": "评分卡基础分（如信用分离典型案例 600）"
+    },
+    "feature": {
+      "title": "特征 {{n}}：{{name}}",
+      "unnamed": "（未命名）",
+      "deleteConfirm": "确认删除该特征？",
+      "delete": "删除特征",
+      "labelAddon": "特征名",
+      "labelPlaceholder": "中文名",
+      "nameAddon": "标识",
+      "namePlaceholder": "英文标识",
+      "column": "变量：",
+      "columnPlaceholder": "选择字段/指标",
+      "weight": "权重：",
+      "defaultScore": "默认分：",
+      "add": "添加特征"
+    },
+    "bin": {
+      "col": {
+        "label": "分箱名",
+        "operator": "操作符",
+        "value": "阈值/名单",
+        "score": "分值",
+        "action": "操作"
+      },
+      "labelPlaceholder": "如 18-25",
+      "listPlaceholder": "选择名单",
+      "valuePlaceholder": "阈值",
+      "deleteConfirm": "确认删除该分箱？",
+      "empty": "暂无分箱，无命中时取默认分",
+      "add": "添加分箱",
+      "hint": "分箱按顺序求值，首个命中生效，建议区间互斥"
+    },
+    "validate": {
+      "featureName": "第{{n}}个特征请填写特征名",
+      "featureId": "第{{n}}个特征请填写特征标识",
+      "column": "特征「{{name}}」请选择变量",
+      "binOperator": "特征「{{name}}」分箱{{n}}请选择操作符",
+      "binValue": "特征「{{name}}」分箱{{n}}请填写阈值/名单",
+      "binScore": "特征「{{name}}」分箱{{n}}请填写分值"
+    },
+    "msg": {
+      "saved": "评分卡已保存，保存即生效"
+    }
+  },
+  "tree": {
+    "back": "返回策略列表",
+    "tip": {
+      "flow": "从根节点按条件走路径到叶节点，叶节点直接决定 通过/审核/拒绝"
+    },
+    "btn": {
+      "history": "变更历史",
+      "save": "保存"
+    },
+    "decision": {
+      "pass": "通过(pass)",
+      "review": "审核(review)",
+      "reject": "拒绝(reject)"
+    },
+    "msg": {
+      "selectParent": "请先选择一个条件节点作为父节点",
+      "branchFull": "该节点两个分支均已挂接子节点",
+      "saved": "决策树已保存，保存即生效"
+    },
+    "validate": {
+      "empty": "决策树为空，请先添加节点",
+      "noRoot": "请设置根节点",
+      "noLeaf": "至少需要一个叶节点",
+      "conditionIncomplete": "条件节点「{{name}}」条件不完整",
+      "missingTrue": "条件节点「{{name}}」缺少\"是\"分支",
+      "missingFalse": "条件节点「{{name}}」缺少\"否\"分支",
+      "invalidDecision": "叶节点「{{name}}」决策非法",
+      "cycle": "决策树存在环路或重复挂接的节点",
+      "unreachable": "存在从根不可达的节点：{{names}}",
+      "nameSep": "、"
+    },
+    "panel": {
+      "empty": "从左侧选择节点，或添加新节点",
+      "name": "节点名",
+      "setRoot": "设为根节点",
+      "rootTag": "根节点",
+      "deleteConfirm": "确认删除该节点？",
+      "condition": "条件",
+      "noCondition": "尚未配置条件",
+      "addCondition": "添加条件",
+      "trueBranch": "满足时（是）→ ",
+      "falseBranch": "不满足时（否）→ ",
+      "childPlaceholder": "选择子节点",
+      "nodeOption": "{{name}}（{{kind}}）",
+      "kindLeaf": "叶",
+      "kindCondition": "条件",
+      "addConditionChild": "添加条件子节点",
+      "addLeafChild": "添加叶子子节点",
+      "decision": "决策：",
+      "score": "分值：",
+      "reason": "理由",
+      "reasonPlaceholder": "写入命中明细 desc，如：命中白名单",
+      "parent": "父节点：{{name}}",
+      "orphanParent": "（未挂接，游离节点）"
+    },
+    "treeTitle": "树结构",
+    "addConditionNode": "条件节点",
+    "addLeafNode": "叶节点",
+    "emptyTree": "空树：添加条件节点作为起点",
+    "editTitle": "节点编辑"
+  },
+  "table": {
+    "back": "返回策略列表",
+    "tip": {
+      "flow": "决策行按顺序求值，行内条件全部成立即命中该行并直出决策；无行命中走缺省决策。"
+    },
+    "btn": {
+      "history": "变更历史",
+      "save": "保存"
+    },
+    "decision": {
+      "pass": "通过(pass)",
+      "review": "人工审核(review)",
+      "reject": "拒绝(reject)"
+    },
+    "default": {
+      "title": "缺省决策（无行命中时）",
+      "decision": "决策：",
+      "score": "得分："
+    },
+    "row": {
+      "title": "第 {{n}} 行：{{name}}",
+      "unnamed": "未命名",
+      "defaultLabel": "行{{n}}",
+      "delete": "删除行",
+      "name": "行名：",
+      "decision": "决策：",
+      "score": "得分：",
+      "reason": "理由：",
+      "reasonPlaceholder": "写入命中明细",
+      "conditions": "命中条件（AND）：",
+      "addCondition": "加条件",
+      "columnPlaceholder": "选择字段/特征",
+      "valuePlaceholder": "阈值/比较值",
+      "deleteCondition": "删除",
+      "add": "添加决策行"
+    },
+    "validate": {
+      "empty": "决策表为空，请至少添加一行",
+      "noCondition": "行「{{name}}」缺少条件",
+      "noColumn": "行「{{name}}」第{{n}}个条件缺少变量"
+    },
+    "msg": {
+      "saved": "决策表已保存，保存即生效"
+    }
+  },
+  "listMatch": {
+    "back": "返回策略列表",
+    "tip": {
+      "flow": "事件字段值比对预加载数据名单：命中直出命中决策，未命中放行。"
+    },
+    "btn": {
+      "history": "变更历史",
+      "save": "保存"
+    },
+    "decision": {
+      "pass": "通过(pass)",
+      "review": "人工审核(review)",
+      "reject": "拒绝(reject)"
+    },
+    "defaultHitReason": "命中名单",
+    "match": {
+      "title": "匹配规则",
+      "dataList": "数据名单：",
+      "listPlaceholder": "选择名单",
+      "matchField": "事件匹配字段：",
+      "fieldPlaceholder": "选择字段/特征",
+      "hitDecision": "命中决策：",
+      "hitScore": "命中得分：",
+      "hitReason": "命中理由：",
+      "reasonPlaceholder": "写入命中明细的理由",
+      "hint": "未命中时放行（pass/0）。名单在名单管理页维护，保存即生效（缓存自动刷新）。"
+    },
+    "validate": {
+      "dataList": "请选择数据名单",
+      "matchField": "请选择匹配字段"
+    },
+    "msg": {
+      "saved": "名单匹配已保存，保存即生效"
+    }
+  },
+  "treeCanvas": {
+    "decision": {
+      "pass": "通过",
+      "review": "审核",
+      "reject": "拒绝"
+    },
+    "unnamedLeaf": "（未命名叶）",
+    "unnamed": "（未命名）",
+    "root": "根",
+    "score": "分 {{n}}",
+    "condition": "条件",
+    "orphan": "（游离）",
+    "yes": "是",
+    "no": "否",
+    "fitView": "适配视图"
+  },
+  "addStrategy": {
+    "title": "新增策略",
+    "btn": {
+      "add": "新增"
+    },
+    "form": {
+      "label": "策略名：",
+      "comment": "备注：",
+      "type": "策略类型：",
+      "median": "警戒值：",
+      "high": "拒绝值："
+    },
+    "tip": {
+      "label": "显示名称，一般为中文，如\"异常注册\"",
+      "median": "如果实际风险分数大于此数字，此交易则需要人工审核",
+      "high": "如果实际风险分数大于此数字，此交易则直接拒绝"
+    },
+    "validate": {
+      "labelRequired": "请输入策略名",
+      "labelPattern": "按照提示输入正确的策略名",
+      "medianRequired": "请输入警戒值",
+      "medianNumeric": "警戒值必须为数字",
+      "highRequired": "请输入拒绝值",
+      "highNumeric": "拒绝值必须为数字"
+    },
+    "submit": {
+      "failedTitle": "提交失败",
+      "failedContent": "请确认表单内容输入正确"
+    },
+    "msg": {
+      "added": "添加成功"
+    }
+  },
+  "editStrategy": {
+    "title": "编辑字段",
+    "btn": {
+      "edit": "编辑"
+    },
+    "form": {
+      "label": "策略名：",
+      "comment": "备注：",
+      "median": "警戒值：",
+      "high": "拒绝值："
+    },
+    "tip": {
+      "label": "显示名称，一般为中文，如\"异常注册\"",
+      "median": "如果实际风险分数大于此数字，此交易则需要人工审核",
+      "high": "如果实际风险分数大于此数字，此交易则直接拒绝"
+    },
+    "validate": {
+      "strategyNameRequired": "请输入策略名",
+      "strategyNamePattern": "按照提示输入正确的策略名",
+      "labelRequired": "请输入显示名称",
+      "labelPattern": "按照提示输入正确的显示名称",
+      "medianRequired": "请输入警戒值",
+      "medianNumeric": "警戒值必须为数字",
+      "highRequired": "请输入拒绝值",
+      "highNumeric": "拒绝值必须为数字"
+    },
+    "submit": {
+      "failedTitle": "提交失败",
+      "failedContent": "请确认表单内容输入正确"
+    },
+    "msg": {
+      "updated": "修改成功"
+    }
+  }
 }

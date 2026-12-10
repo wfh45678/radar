@@ -1,2 +1,56 @@
 {
+  "breadcrumb": {
+    "home": "首页",
+    "title": "插件管理"
+  },
+  "upload": {
+    "button": "上传插件 jar",
+    "successWithKeys": "{{msg}}：{{keys}}",
+    "failed": "上传失败",
+    "failedWithReason": "上传失败：{{reason}}"
+  },
+  "toggle": {
+    "enabled": "已启用",
+    "disabled": "已禁用"
+  },
+  "delete": {
+    "success": "已删除",
+    "confirm": "确定删除插件 {{key}} 吗？"
+  },
+  "action": {
+    "delete": "删除"
+  },
+  "reload": {
+    "button": "手动重载",
+    "success": "重载完成，外置插件 {{n}} 个生效",
+    "hotOn": "热重载：即时生效",
+    "hotOff": "热重载关闭：重启生效",
+    "hotOnTip": "上传/删除后自动热重载（旧加载器宽限释放）",
+    "hotOffTip": "热重载已关闭（plugin.admin.hot-reload=false），上传/删除需重启引擎生效"
+  },
+  "source": {
+    "external": "外置",
+    "builtinV2": "内置 v2",
+    "builtin": "内置"
+  },
+  "column": {
+    "key": "插件 key",
+    "desc": "描述",
+    "version": "版本",
+    "provider": "提供方",
+    "source": "来源",
+    "jarFile": "jar 文件",
+    "enabled": "启用",
+    "metrics": "执行统计",
+    "action": "操作"
+  },
+  "metrics": {
+    "summary": "成功 {{success}} / 失败 {{fail}}",
+    "notFoundTip": "配置了不存在的插件",
+    "missing": "缺失 {{n}}",
+    "avg": "　均 {{n}}ms"
+  },
+  "dir": {
+    "label": "插件目录：{{dir}}"
+  }
 }

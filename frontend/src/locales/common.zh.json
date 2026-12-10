@@ -105,5 +105,20 @@
     "Field_Less_Equal": "小于等于（字段）",
     "Field_Equal": "等于（字段）",
     "Field_Not_Equal": "不等于（字段）"
+  },
+  "config": {
+    "breadcrumb": {
+      "home": "首页",
+      "title": "配置中心"
+    },
+    "datalist": {
+      "title": "数据列表配置",
+      "desc": "配置系统级黑白名单数据，此数据所有场景共用。"
+    },
+    "todo": {
+      "title": "待开发",
+      "desc": "待开发。。。"
+    },
+    "enter": "进入配置"
   }
 }

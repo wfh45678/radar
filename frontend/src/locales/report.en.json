@@ -18,5 +18,235 @@
       "saved": "Report URL saved",
       "failed": "Failed to save"
     }
+  },
+  "layout": {
+    "breadcrumb": {
+      "home": "Home",
+      "reports": "Reports"
+    },
+    "scenarioLabel": "Scenario: ",
+    "selectScenario": "Please select a scenario!",
+    "menu": {
+      "event": "Event Query",
+      "graph": "Rule Hits",
+      "health": "Rule Health Check",
+      "anomaly": "Anomaly Analysis",
+      "watch": "Feature Distribution Watch",
+      "dashboard": "Dashboard"
+    }
+  },
+  "event": {
+    "validate": {
+      "field": "Please select a field!",
+      "fieldValue": "Please enter the field value!",
+      "strategy": "Please select a strategy!",
+      "rule": "Please select a rule!",
+      "risk": "Please select the decision result!"
+    },
+    "list": {
+      "index": "No."
+    },
+    "filter": {
+      "timeLabel": "Time Range",
+      "rangePlaceholder": "Select a time range",
+      "range3d": "Last 3 Days",
+      "range7d": "Last 7 Days",
+      "range1m": "Last Month",
+      "search": "Query",
+      "advanced": "Advanced Search >>",
+      "typeLabel": "Search Type",
+      "typeAll": "Select search type",
+      "typeField": "By Field",
+      "typeRule": "By Rule",
+      "typeRisk": "By Decision Result",
+      "fieldLabel": "Select Field: ",
+      "fieldValueLabel": "Field Value: ",
+      "strategyLabel": "Select Strategy: ",
+      "ruleLabel": "Select Rule: ",
+      "decisionLabel": "Decision: "
+    },
+    "risk": {
+      "pass": "Pass",
+      "review": "Manual Review",
+      "reject": "Reject"
+    },
+    "detail": {
+      "index": "No.",
+      "hitRule": "Hit Rule",
+      "score": "Score",
+      "strategyName": "Strategy Name",
+      "decision": "Decision",
+      "title": "Risk Details",
+      "hitsTitle": "Hit Details",
+      "strategyTitle": "Strategy Details",
+      "aiBtn": "AI Explain"
+    },
+    "ai": {
+      "noEntry": "Cannot locate the event unique key (entryName={{entryName}}); please check the scenario input configuration",
+      "title": "AI Decision Explanation"
+    }
+  },
+  "ruleHits": {
+    "list": {
+      "index": "No."
+    },
+    "filter": {
+      "strategyLabel": "Select Strategy: ",
+      "ruleLabel": "Select Rule: ",
+      "decisionLabel": "Decision: ",
+      "timeLabel": "Time Range",
+      "range3d": "Last 3 Days",
+      "range7d": "Last 7 Days",
+      "range1m": "Last Month",
+      "search": "Query"
+    },
+    "risk": {
+      "pass": "Pass",
+      "review": "Manual Review",
+      "reject": "Reject"
+    },
+    "detail": {
+      "index": "No.",
+      "hitRule": "Hit Rule",
+      "score": "Score",
+      "strategyName": "Strategy Name",
+      "decision": "Decision",
+      "title": "Risk Details",
+      "hitsTitle": "Hit Details",
+      "strategyTitle": "Strategy Details",
+      "aiBtn": "AI Explain"
+    },
+    "ai": {
+      "noEntry": "Cannot locate the event unique key (entryName={{entryName}}); please check the scenario input configuration",
+      "title": "AI Decision Explanation"
+    }
+  },
+  "graph": {
+    "col": {
+      "field": "Field Name",
+      "hits": "Hit Count",
+      "action": "Action",
+      "view": "View Details"
+    },
+    "filter": {
+      "timeLabel": "Time Range",
+      "rangePlaceholder": "Select a time range",
+      "range3d": "Last 3 Days",
+      "range7d": "Last 7 Days",
+      "range1m": "Last Month",
+      "search": "Query"
+    },
+    "hits": "Hit Count"
+  },
+  "health": {
+    "title": "Rule Health Check",
+    "selectScenario": "Please select a scenario on the Reports page first",
+    "params": {
+      "windowDays": "Observation window (days): ",
+      "recentWindow": "Recent window (days): ",
+      "dropThreshold": "Drop threshold: ",
+      "dropTip": "A drop of recent hits vs baseline ≥ this value is flagged as a drop",
+      "minBaseline": "Baseline floor: ",
+      "minBaselineTip": "No drop is flagged when baseline hits are below this value (prevents false positives on small cardinality)",
+      "run": "Run Check"
+    },
+    "alert": "All three check items are computed on the engine side (zero Token): zombie rules (zero hits in the observation window) / hit drop (recent vs baseline) / new rules with no hits; the scope is rule set strategies (decision trees/scorecards are not included).",
+    "col": {
+      "type": "Type",
+      "rule": "Rule",
+      "strategy": "Strategy",
+      "recentHits": "Recent Hits",
+      "baselineHits": "Baseline Hits",
+      "action": "Suggested Action"
+    },
+    "emptyNoRules": "No enabled rules (or rule set strategies) in this scenario",
+    "emptyPass": "Check passed: no abnormal rules found",
+    "footer": "Checked {{checked}} rules in total, {{found}} anomalies found",
+    "emptyTip": "Set the parameters and click \"Run Check\"",
+    "aiBtn": "AI Interpretation",
+    "aiTitle": "AI Health Check Interpretation",
+    "signal": {
+      "zombie": "Zombie Rule",
+      "drop": "Hit Drop"
+    }
+  },
+  "anomaly": {
+    "title": "Anomaly Analysis",
+    "selectScenario": "Please select a scenario on the Reports page first",
+    "noData": "No Data",
+    "params": {
+      "windowDays": "Observation window (days): ",
+      "recentWindow": "Recent window (days): ",
+      "windowTip": "Baseline window = Observation window − Recent window",
+      "run": "Run Analysis"
+    },
+    "alert": "The dual time-window comparison is computed entirely on the engine side (zero Token): per-strategy decision distributions (terms aggregation) and rule hit counts (filter aggregation; a drop is counted only when the baseline ≥50, preventing false positives on small cardinality).",
+    "col": {
+      "strategy": "Strategy",
+      "recentDecisions": "Recent Pass/Review/Reject",
+      "baselineDecisions": "Baseline Pass/Review/Reject",
+      "recentPassRate": "Recent Pass Rate",
+      "baselinePassRate": "Baseline Pass Rate",
+      "deltaPassRate": "Δ Pass Rate",
+      "rule": "Rule",
+      "recentHits": "Recent Hits",
+      "baselineHits": "Baseline Hits",
+      "drop": "Drop (Baseline − Recent)"
+    },
+    "strategyTitle": "Per-Strategy Decision Distribution Comparison",
+    "ruleTitle": "Top Changed Rules (sorted by drop)",
+    "ruleEmpty": "No significant rule hit drop found within the observation window",
+    "aiBtn": "AI Attribution",
+    "emptyTip": "Set the time window and click \"Run Analysis\"",
+    "aiTitle": "AI Attribution"
+  },
+  "watch": {
+    "title": "Feature Distribution Watch",
+    "selectScenario": "Please select a scenario on the Reports page first",
+    "noItems": "Please select at least one watch item (field or feature)",
+    "params": {
+      "windowDays": "Observation window (days): ",
+      "recentWindow": "Recent window (days): ",
+      "threshold": "Drift threshold: ",
+      "thresholdTip": "Threshold for ratio / relative change rate drift",
+      "minCount": "Min count: ",
+      "minCountTip": "Lower bound of baseline frequency for ratio shift and recent frequency for new values (prevents false positives on small cardinality)",
+      "run": "Run Watch"
+    },
+    "alert": "All four signals are computed on the engine side with zero Token usage: for enumerating fields, Top ratio shift / new high-frequency values (high-cardinality main form; bulk new device IDs/IPs are reported as soon as they appear); for numeric values, mean shift / P95 shift. The watch list is not persisted, and selections are remembered locally per scenario.",
+    "selectedCount": "Watch items ({{selected}}/{{total}} selected)",
+    "itemsTip": "For high-cardinality fields (e.g. userId/deviceId), rely on the \"New High-Frequency Values\" signal only; the Top ratio signal suits low-cardinality fields (e.g. os/channel) better",
+    "fieldTag": "Field",
+    "featureTag": "Feature",
+    "fieldLabel": "<0>Fields: </0>",
+    "featureLabel": "<0>Features: </0>",
+    "emptyCandidates": "No candidates yet (waiting for the field/feature list to load)",
+    "col": {
+      "type": "Type",
+      "name": "Name",
+      "signal": "Signal",
+      "value": "Value",
+      "recent": "Recent",
+      "baseline": "Baseline",
+      "suggestion": "Suggestion"
+    },
+    "noDrift": "Checked {{checked}} items: no distribution drift signal found",
+    "unavailable": "Cannot aggregate {{count}} items: {{list}}",
+    "aiBtn": "AI Interpretation",
+    "emptyTip": "Select watch items and click \"Run Watch\"",
+    "aiTitle": "AI Distribution Interpretation",
+    "signal": {
+      "topShift": "Top Share Shift",
+      "newHighFreq": "New High-frequency Value",
+      "meanDrift": "Mean Drift"
+    }
+  },
+  "exportField": {
+    "title": "Select Fields to Export",
+    "ok": "Export Report",
+    "noFields": "No fields available in this scenario",
+    "noFieldSelected": "Please select fields to export",
+    "failedTitle": "Export Failed",
+    "failedContent": "Please check the query conditions and try again"
   }
 }

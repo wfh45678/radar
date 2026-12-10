@@ -1,6 +1,7 @@
 import React,{Component} from 'react';
 import {Row,Col,Input,Button,Card,InputNumber,Switch,Tag,Alert,message,Spin,Tooltip} from 'antd';
 import {QuestionCircleOutlined,ApiOutlined,SaveOutlined} from '@ant-design/icons';
+import {withTranslation} from 'react-i18next';
 import {FetchUtil} from '../utils/fetchUtil';
 
 const formItemLayout={labelCol:{span:6},wrapperCol:{span:14}};
@@ -10,7 +11,7 @@ const formItemLayout={labelCol:{span:6},wrapperCol:{span:14}};
  * 超时/温度/输出上限/脱敏开关/启停；连接测试（1-token 探活，返回延迟）。
  * 隐私说明：事件字段值（默认脱敏）将发送至你配置的 LLM 端点。
  */
-export default class AiSetting extends Component{
+class AiSetting extends Component{
 
     constructor(props){
         super(props);
@@ -74,14 +75,16 @@ export default class AiSetting extends Component{
     }
 
     validate=()=>{
+        const { t } = this.props;
         const s=this.state;
-        if(!s.baseUrl.trim()){ return '请填写 BASE_URL（OpenAI 兼容端点）'; }
-        if(!s.model.trim()){ return '请填写模型名'; }
-        if(!s.id&&!s.plainApiKey.trim()){ return '首次配置必须填写 API Key'; }
+        if(!s.baseUrl.trim()){ return t('ai:setting.validateBaseUrl'); }
+        if(!s.model.trim()){ return t('ai:setting.validateModel'); }
+        if(!s.id&&!s.plainApiKey.trim()){ return t('ai:setting.validateApiKey'); }
         return null;
     }
 
     handleSubmit=()=>{
+        const { t } = this.props;
         const error=this.validate();
         if(error){ message.warning(error); return; }
         this.setState({saving:true});
@@ -89,7 +92,7 @@ export default class AiSetting extends Component{
             (data)=>{
                 this.setState({saving:false});
                 if(data.success){
-                    message.success('AI 配置已保存，保存即生效');
+                    message.success(t('ai:setting.saveSuccess'));
                     this.setState({plainApiKey:''});
                     this.load();
                 }else{
@@ -99,6 +102,7 @@ export default class AiSetting extends Component{
     }
 
     handleTest=()=>{
+        const { t } = this.props;
         const error=this.validate();
         if(error){ message.warning(error); return; }
         this.setState({testing:true,testMsg:null,testError:null});
@@ -107,90 +111,91 @@ export default class AiSetting extends Component{
                 this.setState({testing:false});
                 if(data.success){
                     const c=data.data.config||{};
-                    this.setState({testMsg:c.testMessage||('连接成功，延迟 '+c.latencyMs+'ms'),testError:null});
+                    this.setState({testMsg:c.testMessage||t('ai:setting.testSuccess',{latency:c.latencyMs}),testError:null});
                 }else{
-                    this.setState({testMsg:null,testError:data.msg||'连接失败'});
+                    this.setState({testMsg:null,testError:data.msg||t('ai:setting.testFailed')});
                 }
             });
     }
 
     render(){
+        const { t } = this.props;
         const s=this.state;
         return (
             <div className="ant-layout-content">
                 <div className="ant-layout-header" style={{padding:"0 24px"}}>
-                    <span style={{fontWeight:'bold',fontSize:15}}>AI 设置</span>
+                    <span style={{fontWeight:'bold',fontSize:15}}>{t('ai:setting.title')}</span>
                     <Tag color="purple" style={{marginLeft:8}}>v6.0</Tag>
                 </div>
                 <div style={{padding:24,maxWidth:880}}>
-                    <Alert type="info" showIcon message="隐私说明：开启 AI 后，事件字段值（默认脱敏）与命中的规则定义将发送至你配置的 LLM 端点用于生成解释；所有调用均为按钮触发，未配置 AI 时功能面与历史版本一致。自托管 Ollama/vLLM 可将 BASE_URL 指向本地服务。"/>
+                    <Alert type="info" showIcon message={t('ai:setting.privacyNote')}/>
                     <Spin spinning={s.loading}>
-                        <Card style={{marginTop:16}} title={<span>LLM 接入（OpenAI 兼容协议，BYOK）</span>}
-                            extra={<Tag color={s.status?'green':'default'}>{s.status?'已启用':'未启用'}</Tag>}>
+                        <Card style={{marginTop:16}} title={<span>{t('ai:setting.accessTitle')}</span>}
+                            extra={<Tag color={s.status?'green':'default'}>{s.status?t('ai:setting.statusOn'):t('ai:setting.statusOff')}</Tag>}>
                             <Row gutter={8}>
                                 <Col span={20}>
-                                    <Card type="inner" title="端点" style={{marginBottom:16}}>
+                                    <Card type="inner" title={t('ai:setting.endpoint')} style={{marginBottom:16}}>
                                         <Input addonBefore="BASE_URL" name="baseUrl" value={s.baseUrl}
                                             onChange={this.handleChange} style={{marginBottom:12}}
-                                            placeholder="如 https://api.deepseek.com/v1（不含 /chat/completions）"/>
-                                        <Input addonBefore="模型" name="model" value={s.model}
+                                            placeholder={t('ai:setting.baseUrlPlaceholder')}/>
+                                        <Input addonBefore={t('ai:setting.model')} name="model" value={s.model}
                                             onChange={this.handleChange} style={{marginBottom:12}}
                                             placeholder="deepseek-chat / deepseek-ai/DeepSeek-R1 / qwen-plus …"/>
                                         <Input.Password addonBefore="API Key" name="plainApiKey"
                                             value={s.plainApiKey} onChange={this.handleChange}
-                                            placeholder={s.apiKeyMasked?('已保存（'+s.apiKeyMasked+'），留空则不修改'):'sk-...'}/>
+                                            placeholder={s.apiKeyMasked?t('ai:setting.apiKeySaved',{mask:s.apiKeyMasked}):'sk-...'}/>
                                         <div style={{color:'#999',marginTop:6,fontSize:12}}>
-                                            密钥 AES-GCM 加密落库，接口仅掩码返回；生产环境请通过环境变量 RADAR_AI_SECRET 配置加密密钥
+                                            {t('ai:setting.apiKeyHint')}
                                         </div>
                                     </Card>
-                                    <Card type="inner" title="生成参数" style={{marginBottom:16}}>
+                                    <Card type="inner" title={t('ai:setting.genParams')} style={{marginBottom:16}}>
                                         <Row gutter={16}>
                                             <Col span={6}>
-                                                <span>超时(ms)：</span>
+                                                <span>{t('ai:setting.timeout')}</span>
                                                 <InputNumber min={5000} max={600000} value={s.timeoutMs}
                                                     onChange={(v)=>this.setState({timeoutMs:v})}/>
                                             </Col>
                                             <Col span={6}>
-                                                <span>温度：</span>
+                                                <span>{t('ai:setting.temperature')}</span>
                                                 <InputNumber min={0} max={2} step={0.1} value={s.temperature}
                                                     onChange={(v)=>this.setState({temperature:v})}/>
-                                                <Tooltip title="默认 0.2：解释类任务要求稳定输出"><QuestionCircleOutlined style={{marginLeft:4}}/></Tooltip>
+                                                <Tooltip title={t('ai:setting.temperatureTip')}><QuestionCircleOutlined style={{marginLeft:4}}/></Tooltip>
                                             </Col>
                                             <Col span={6}>
-                                                <span>输出上限(token)：</span>
+                                                <span>{t('ai:setting.maxTokens')}</span>
                                                 <InputNumber min={64} max={8192} value={s.maxTokens}
                                                     onChange={(v)=>this.setState({maxTokens:v})}/>
                                             </Col>
                                         </Row>
                                     </Card>
-                                    <Card type="inner" title="行为开关">
+                                    <Card type="inner" title={t('ai:setting.behavior')}>
                                         <Row gutter={16}>
                                             <Col span={8}>
-                                                敏感值脱敏：
+                                                {t('ai:setting.maskSensitive')}
                                                 <Switch checked={s.maskSensitive}
                                                     onChange={(v)=>this.setState({maskSensitive:v})}/>
-                                                <Tooltip title="身份证/手机前 3 后 4、银行卡后 4、邮箱保留首字符与域名"><QuestionCircleOutlined style={{marginLeft:4}}/></Tooltip>
+                                                <Tooltip title={t('ai:setting.maskTip')}><QuestionCircleOutlined style={{marginLeft:4}}/></Tooltip>
                                             </Col>
                                             <Col span={8}>
-                                                思考模式：
+                                                {t('ai:setting.reasoning')}
                                                 <Switch checked={s.reasoning}
                                                     onChange={(v)=>this.setState({reasoning:v})}/>
-                                                <Tooltip title="开启后请求附 enable_thinking=true（DeepSeek-R1/Qwen-Thinking/vLLM 等推理模型）；仅对支持该参数的端点有效，OpenAI 官方端点请保持关闭"><QuestionCircleOutlined style={{marginLeft:4}}/></Tooltip>
-                                                <span style={{color:'#999',marginLeft:4}}>默认关闭</span>
+                                                <Tooltip title={t('ai:setting.reasoningTip')}><QuestionCircleOutlined style={{marginLeft:4}}/></Tooltip>
+                                                <span style={{color:'#999',marginLeft:4}}>{t('ai:setting.defaultOff')}</span>
                                             </Col>
                                             <Col span={8}>
-                                                启用 AI：
+                                                {t('ai:setting.enable')}
                                                 <Switch checked={s.status}
                                                     onChange={(v)=>this.setState({status:v})}/>
-                                                <span style={{color:'#999',marginLeft:4}}>停用时全部 AI 按钮不渲染</span>
+                                                <span style={{color:'#999',marginLeft:4}}>{t('ai:setting.disableHint')}</span>
                                             </Col>
                                         </Row>
                                     </Card>
                                 </Col>
                             </Row>
                             <div style={{marginTop:16}}>
-                                <Button type="primary" icon={<SaveOutlined/>} loading={s.saving} onClick={this.handleSubmit}>保存</Button>
-                                {' '}<Button icon={<ApiOutlined/>} loading={s.testing} onClick={this.handleTest}>连接测试</Button>
+                                <Button type="primary" icon={<SaveOutlined/>} loading={s.saving} onClick={this.handleSubmit}>{t('ai:setting.save')}</Button>
+                                {' '}<Button icon={<ApiOutlined/>} loading={s.testing} onClick={this.handleTest}>{t('ai:setting.test')}</Button>
                             </div>
                             {s.testMsg?<Alert type="success" showIcon style={{marginTop:12}} message={s.testMsg}/>:null}
                             {s.testError?<Alert type="error" showIcon style={{marginTop:12}} message={s.testError}/>:null}
@@ -201,3 +206,6 @@ export default class AiSetting extends Component{
         );
     }
 }
+
+// HOC 顺序（全站范式，T2 照抄）：withTranslation 包最内层
+export default withTranslation()(AiSetting);

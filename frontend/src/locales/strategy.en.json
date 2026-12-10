@@ -1,2 +1,423 @@
 {
+  "type": {
+    "RULE_SET": "Rule Set",
+    "SCORECARD": "Scorecard",
+    "DECISION_TREE": "Decision Tree",
+    "DECISION_TABLE": "Decision Table",
+    "LIST_MATCH": "List Match"
+  },
+  "strategyList": {
+    "form": {
+      "label": "Strategy Name:"
+    },
+    "col": {
+      "index": "No.",
+      "name": "Strategy Name",
+      "type": "Type",
+      "comment": "Comment",
+      "median": "Review Value",
+      "high": "Reject Value",
+      "action": "Actions"
+    },
+    "action": {
+      "copy": "Copy",
+      "config": "Configure",
+      "configTip": "{{type}} Configuration",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this strategy?"
+    },
+    "switch": {
+      "on": "On",
+      "off": "Off"
+    },
+    "msg": {
+      "deleted": "Deleted!",
+      "copied": "Copied!",
+      "enabled": "Enabled!",
+      "disabled": "Deactivated!"
+    }
+  },
+  "ruleList": {
+    "form": {
+      "label": "Display Name:"
+    },
+    "toolbar": {
+      "add": "Add",
+      "aiDraft": "AI Draft"
+    },
+    "newTitle": "New (please save)",
+    "msg": {
+      "deleted": "Deleted!",
+      "deleteFailed": "Failed to delete!",
+      "enabled": "Enabled!",
+      "disabled": "Disabled!",
+      "sorted": "Order saved!"
+    }
+  },
+  "rule": {
+    "form": {
+      "label": "Display Name:",
+      "initScore": "Initial Score:",
+      "baseNum": "Hit Base Number:",
+      "operator": "Operator:",
+      "featureName": "Metric Field:",
+      "rate": "Rate:",
+      "max": "Max Value:"
+    },
+    "tip": {
+      "label": "Rule name, usually in Chinese, e.g. \"Too many device registrations within 1 day or too short registration intervals\"",
+      "initScore": "Initial score; further scores are accumulated on top of it",
+      "baseNum": "Used with the operator to compute against the metric field",
+      "rate": "When the metric field value is too large or too small, scale it up or down to make the hit score more reasonable",
+      "max": "Maximum score of this rule"
+    },
+    "operator": {
+      "NONE": "None",
+      "ADD": "Add",
+      "SUB": "Subtract",
+      "MUL": "Multiply",
+      "DIV": "Divide"
+    },
+    "condition": {
+      "add": "Add Filter Condition"
+    },
+    "validate": {
+      "labelRequired": "Enter a display name",
+      "labelPattern": "Enter a valid display name following the hint",
+      "initScoreRequired": "Enter an initial score",
+      "baseNumRequired": "Enter a base number",
+      "featureNameRequired": "Select a feature field",
+      "rateRequired": "Enter a rate",
+      "maxNegative": "Max value cannot be negative"
+    },
+    "submit": {
+      "failedTitle": "Submit Failed",
+      "failedContent": "Please check the form inputs",
+      "needCondition": "Configure at least one filter condition",
+      "conditionIncomplete": "Please check that the filter conditions are complete"
+    },
+    "btn": {
+      "aiDraft": "AI Draft",
+      "save": "Save",
+      "delete": "Delete"
+    },
+    "msg": {
+      "added": "Added!",
+      "updated": "Updated!",
+      "updateFailed": "Failed to update!"
+    }
+  },
+  "historyRecord": {
+    "modifiedBy": "Modified by {{user}}",
+    "form": {
+      "label": "Display Name:",
+      "initScore": "Hit Initial Score:",
+      "baseNum": "Hit Base Number:",
+      "operator": "Operator:",
+      "featureName": "Metric Field:",
+      "rate": "Rate:"
+    },
+    "operator": {
+      "NONE": "None",
+      "ADD": "Add",
+      "DEC": "Subtract",
+      "MUL": "Multiply",
+      "DIV": "Divide"
+    },
+    "condition": {
+      "add": "Add Filter Condition"
+    }
+  },
+  "historyRecordList": {
+    "title": "History"
+  },
+  "definitionHistory": {
+    "title": "Definition History (last 50)",
+    "col": {
+      "time": "Save Time",
+      "operator": "Operator",
+      "type": "Type"
+    },
+    "empty": "(empty)"
+  },
+  "scorecard": {
+    "back": "Back to Strategy List",
+    "tip": {
+      "total": "Total = initial score + Σ(first hit bin score × weight); the total is compared with the strategy review/reject values to reach a decision"
+    },
+    "btn": {
+      "history": "History",
+      "save": "Save"
+    },
+    "initialScore": {
+      "title": "Initial Score",
+      "hint": "Base score of the scorecard (e.g. 600 in a typical credit-score case)"
+    },
+    "feature": {
+      "title": "Feature {{n}}: {{name}}",
+      "unnamed": "(unnamed)",
+      "deleteConfirm": "Delete this feature?",
+      "delete": "Delete Feature",
+      "labelAddon": "Name",
+      "labelPlaceholder": "Chinese name",
+      "nameAddon": "Identifier",
+      "namePlaceholder": "English identifier",
+      "column": "Variable:",
+      "columnPlaceholder": "Select field/metric",
+      "weight": "Weight:",
+      "defaultScore": "Default score:",
+      "add": "Add Feature"
+    },
+    "bin": {
+      "col": {
+        "label": "Bin Name",
+        "operator": "Operator",
+        "value": "Threshold/Data List",
+        "score": "Score",
+        "action": "Actions"
+      },
+      "labelPlaceholder": "e.g. 18-25",
+      "listPlaceholder": "Select data list",
+      "valuePlaceholder": "Threshold",
+      "deleteConfirm": "Delete this bin?",
+      "empty": "No bins yet; the default score applies when no bin hits",
+      "add": "Add Bin",
+      "hint": "Bins are evaluated in order and the first hit takes effect; keep ranges mutually exclusive"
+    },
+    "validate": {
+      "featureName": "Feature {{n}}: feature name is required",
+      "featureId": "Feature {{n}}: feature identifier is required",
+      "column": "Feature \"{{name}}\": select a variable",
+      "binOperator": "Feature \"{{name}}\" bin {{n}}: select an operator",
+      "binValue": "Feature \"{{name}}\" bin {{n}}: enter a threshold/data list",
+      "binScore": "Feature \"{{name}}\" bin {{n}}: enter a score"
+    },
+    "msg": {
+      "saved": "Scorecard saved and effective immediately"
+    }
+  },
+  "tree": {
+    "back": "Back to Strategy List",
+    "tip": {
+      "flow": "Walk from the root through conditions to a leaf node; the leaf directly decides Pass/Review/Reject"
+    },
+    "btn": {
+      "history": "History",
+      "save": "Save"
+    },
+    "decision": {
+      "pass": "Pass (pass)",
+      "review": "Review (review)",
+      "reject": "Reject (reject)"
+    },
+    "msg": {
+      "selectParent": "Select a condition node as the parent first",
+      "branchFull": "Both branches of this node already have child nodes",
+      "saved": "Decision tree saved and effective immediately"
+    },
+    "validate": {
+      "empty": "The decision tree is empty; add nodes first",
+      "noRoot": "Set the root node",
+      "noLeaf": "At least one leaf node is required",
+      "conditionIncomplete": "Condition node \"{{name}}\": condition incomplete",
+      "missingTrue": "Condition node \"{{name}}\": missing \"Yes\" branch",
+      "missingFalse": "Condition node \"{{name}}\": missing \"No\" branch",
+      "invalidDecision": "Leaf node \"{{name}}\": invalid decision",
+      "cycle": "The decision tree contains a cycle or doubly attached nodes",
+      "unreachable": "Unreachable nodes from the root: {{names}}",
+      "nameSep": ", "
+    },
+    "panel": {
+      "empty": "Select a node on the left, or add a new node",
+      "name": "Name",
+      "setRoot": "Set as Root",
+      "rootTag": "Root",
+      "deleteConfirm": "Delete this node?",
+      "condition": "Condition",
+      "noCondition": "No condition configured yet",
+      "addCondition": "Add Condition",
+      "trueBranch": "If met (Yes) → ",
+      "falseBranch": "If not met (No) → ",
+      "childPlaceholder": "Select child node",
+      "nodeOption": "{{name}} ({{kind}})",
+      "kindLeaf": "Leaf",
+      "kindCondition": "Condition",
+      "addConditionChild": "Add Condition Child",
+      "addLeafChild": "Add Leaf Child",
+      "decision": "Decision:",
+      "score": "Score:",
+      "reason": "Reason",
+      "reasonPlaceholder": "Enter hit detail, e.g. hit whitelist",
+      "parent": "Parent: {{name}}",
+      "orphanParent": "(not attached, orphan node)"
+    },
+    "treeTitle": "Tree Structure",
+    "addConditionNode": "Condition Node",
+    "addLeafNode": "Leaf Node",
+    "emptyTree": "Empty tree: add a condition node to start",
+    "editTitle": "Node Editor"
+  },
+  "table": {
+    "back": "Back to Strategy List",
+    "tip": {
+      "flow": "Decision rows are evaluated in order; a row hits when all its conditions hold and its decision is returned directly. If no row hits, the default decision applies."
+    },
+    "btn": {
+      "history": "History",
+      "save": "Save"
+    },
+    "decision": {
+      "pass": "Pass (pass)",
+      "review": "Manual review (review)",
+      "reject": "Reject (reject)"
+    },
+    "default": {
+      "title": "Default Decision (when no row hits)",
+      "decision": "Decision:",
+      "score": "Score:"
+    },
+    "row": {
+      "title": "Row {{n}}: {{name}}",
+      "unnamed": "(unnamed)",
+      "defaultLabel": "Row {{n}}",
+      "delete": "Delete Row",
+      "name": "Row name:",
+      "decision": "Decision:",
+      "score": "Score:",
+      "reason": "Reason:",
+      "reasonPlaceholder": "Enter hit detail",
+      "conditions": "Hit Conditions (AND):",
+      "addCondition": "Add Condition",
+      "columnPlaceholder": "Select field/feature",
+      "valuePlaceholder": "Threshold/comparison value",
+      "deleteCondition": "Delete",
+      "add": "Add Decision Row"
+    },
+    "validate": {
+      "empty": "The decision table is empty; add at least one row",
+      "noCondition": "Row \"{{name}}\": conditions missing",
+      "noColumn": "Row \"{{name}}\" condition {{n}}: variable missing"
+    },
+    "msg": {
+      "saved": "Decision table saved and effective immediately"
+    }
+  },
+  "listMatch": {
+    "back": "Back to Strategy List",
+    "tip": {
+      "flow": "The event field value is compared against the preloaded data list: on hit, the hit decision is returned directly; on miss, the event passes."
+    },
+    "btn": {
+      "history": "History",
+      "save": "Save"
+    },
+    "decision": {
+      "pass": "Pass (pass)",
+      "review": "Manual review (review)",
+      "reject": "Reject (reject)"
+    },
+    "defaultHitReason": "Hit data list",
+    "match": {
+      "title": "Match Rule",
+      "dataList": "Data List:",
+      "listPlaceholder": "Select data list",
+      "matchField": "Event Match Field:",
+      "fieldPlaceholder": "Select field/feature",
+      "hitDecision": "Hit Decision:",
+      "hitScore": "Hit Score:",
+      "hitReason": "Hit Reason:",
+      "reasonPlaceholder": "Enter the hit detail reason",
+      "hint": "On miss, pass (pass/0). Data lists are maintained on the Data List page; saving takes effect immediately (cache refreshes automatically)."
+    },
+    "validate": {
+      "dataList": "Select a data list",
+      "matchField": "Select a match field"
+    },
+    "msg": {
+      "saved": "List match saved and effective immediately"
+    }
+  },
+  "treeCanvas": {
+    "decision": {
+      "pass": "Pass",
+      "review": "Review",
+      "reject": "Reject"
+    },
+    "unnamedLeaf": "(unnamed leaf)",
+    "unnamed": "(unnamed)",
+    "root": "Root",
+    "score": "Score {{n}}",
+    "condition": "Condition",
+    "orphan": "(orphan)",
+    "yes": "Yes",
+    "no": "No",
+    "fitView": "Fit View"
+  },
+  "addStrategy": {
+    "title": "Add Strategy",
+    "btn": {
+      "add": "Add"
+    },
+    "form": {
+      "label": "Strategy Name:",
+      "comment": "Comment:",
+      "type": "Strategy Type:",
+      "median": "Review Value:",
+      "high": "Reject Value:"
+    },
+    "tip": {
+      "label": "Display name, usually in Chinese, e.g. \"Abnormal registration\"",
+      "median": "If the actual risk score is greater than this number, the transaction requires manual review",
+      "high": "If the actual risk score is greater than this number, the transaction is rejected directly"
+    },
+    "validate": {
+      "labelRequired": "Enter a strategy name",
+      "labelPattern": "Enter a valid strategy name following the hint",
+      "medianRequired": "Enter a review value",
+      "medianNumeric": "The review value must be a number",
+      "highRequired": "Enter a reject value",
+      "highNumeric": "The reject value must be a number"
+    },
+    "submit": {
+      "failedTitle": "Submit Failed",
+      "failedContent": "Please check the form inputs"
+    },
+    "msg": {
+      "added": "Added"
+    }
+  },
+  "editStrategy": {
+    "title": "Edit Fields",
+    "btn": {
+      "edit": "Edit"
+    },
+    "form": {
+      "label": "Strategy Name:",
+      "comment": "Comment:",
+      "median": "Review Value:",
+      "high": "Reject Value:"
+    },
+    "tip": {
+      "label": "Display name, usually in Chinese, e.g. \"Abnormal registration\"",
+      "median": "If the actual risk score is greater than this number, the transaction requires manual review",
+      "high": "If the actual risk score is greater than this number, the transaction is rejected directly"
+    },
+    "validate": {
+      "strategyNameRequired": "Enter a strategy name",
+      "strategyNamePattern": "Enter a valid strategy name following the hint",
+      "labelRequired": "Enter a display name",
+      "labelPattern": "Enter a valid display name following the hint",
+      "medianRequired": "Enter a review value",
+      "medianNumeric": "The review value must be a number",
+      "highRequired": "Enter a reject value",
+      "highNumeric": "The reject value must be a number"
+    },
+    "submit": {
+      "failedTitle": "Submit Failed",
+      "failedContent": "Please check the form inputs"
+    },
+    "msg": {
+      "updated": "Updated"
+    }
+  }
 }

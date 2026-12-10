@@ -1,6 +1,7 @@
 import React,{Component} from 'react';
 import {Modal,Input,Button,message,Alert,Descriptions,Tag} from 'antd';
 import {RobotOutlined,CheckOutlined} from '@ant-design/icons';
+import {withTranslation,Trans} from 'react-i18next';
 import {FetchUtil} from '../utils/fetchUtil';
 
 /**
@@ -9,15 +10,16 @@ import {FetchUtil} from '../utils/fetchUtil';
  * 填充 = 回调 onFill(draft) 映射进现有 Rule 表单，用户继续编辑后走既有保存通路
  * ——LLM 输出不存在绕过人工保存的落库路径。
  */
-export default class AiDraftModal extends Component{
+class AiDraftModal extends Component{
 
     state={description:'',generating:false,draft:null,violations:null};
 
     handleChange=(e)=>{ this.setState({description:e.target.value}); }
 
     handleGenerate=()=>{
+        const { t } = this.props;
         const description=this.state.description.trim();
-        if(!description){ message.warning('请先用一句话描述这条规则的业务逻辑'); return; }
+        if(!description){ message.warning(t('ai:draft.needDescription')); return; }
         this.setState({generating:true,draft:null,violations:null});
         FetchUtil('/ai/draft-rule/'+this.props.scenarioId,'POST',
             JSON.stringify({description:description}),
@@ -28,54 +30,54 @@ export default class AiDraftModal extends Component{
                     if(d.success&&d.draft){
                         this.setState({draft:d.draft});
                     }else{
-                        this.setState({violations:d.violations||['起草失败，请调整描述后重试']});
+                        this.setState({violations:d.violations||[t('ai:draft.failedRetry')]});
                     }
                 }else{
-                    this.setState({violations:[data.msg||'起草失败']});
+                    this.setState({violations:[data.msg||t('ai:draft.failed')]});
                 }
             });
     }
 
     handleFill=()=>{
+        const { t } = this.props;
         const draft=this.state.draft;
         if(!draft){ return; }
         this.props.onFill&&this.props.onFill(draft);
-        message.success('草稿已填充到表单，请核对条件与计分后再保存');
+        message.success(t('ai:draft.filled'));
         this.props.onClose&&this.props.onClose();
     }
 
     render(){
+        const { t } = this.props;
         const {open,onClose}=this.props;
         const {description,generating,draft,violations}=this.state;
         return (
-            <Modal title="AI 起草规则" open={open} onCancel={onClose} width={720}
+            <Modal title={t('ai:draft.title')} open={open} onCancel={onClose} width={720}
                 footer={[
-                    <Button key="close" onClick={onClose}>关闭</Button>,
+                    <Button key="close" onClick={onClose}>{t('ai:draft.close')}</Button>,
                     <Button key="gen" type={draft?'default':'primary'} icon={<RobotOutlined/>} loading={generating}
-                        onClick={this.handleGenerate}>{draft?'重新生成':'生成草稿'}</Button>,
-                    ...(draft?[<Button key="fill" type="primary" icon={<CheckOutlined/>} onClick={this.handleFill}>填充表单</Button>]:[])
+                        onClick={this.handleGenerate}>{draft?t('ai:draft.regenerate'):t('ai:draft.generate')}</Button>,
+                    ...(draft?[<Button key="fill" type="primary" icon={<CheckOutlined/>} onClick={this.handleFill}>{t('ai:draft.fill')}</Button>]:[])
                 ]}>
                 <Alert type="info" showIcon style={{marginBottom:12}}
-                    message="用一句话描述这条规则的业务逻辑（如：同一 IP 1 天内登录超过 5 次则加 30 分）。草稿经双闸门校验（结构 + 字段/特征/名单字典）后填充到表单，保存前请人工核对。"/>
+                    message={t('ai:draft.guide')}/>
                 <Input.TextArea rows={3} value={description} onChange={this.handleChange}
-                    placeholder="一句话描述规则的业务逻辑…"/>
+                    placeholder={t('ai:draft.placeholder')}/>
                 {violations
                     ? <Alert type="error" showIcon style={{marginTop:12}}
-                        message="草稿未通过校验，请调整描述后重新生成"
+                        message={t('ai:draft.violationsTitle')}
                         description={<ul style={{margin:'4px 0 0',paddingLeft:20}}>
                             {violations.map((v,i)=><li key={i}>{v}</li>)}</ul>}/>
                     : null}
                 {draft
                     ? <div style={{marginTop:12}}>
-                        <Alert type="success" showIcon message="草稿已通过双闸门校验（结构 + 字典），可填充到表单"/>
+                        <Alert type="success" showIcon message={t('ai:draft.passedTitle')}/>
                         <Descriptions bordered size="small" column={1} style={{marginTop:12}}>
-                            <Descriptions.Item label="规则名">{draft.label}</Descriptions.Item>
-                            <Descriptions.Item label="计分">
-                                INIT_SCORE {String(draft.initScore)} + base × {String(draft.rate)}%，
-                                运算 <Tag>{String(draft.operator)}</Tag>，封顶 {String(draft.max)}
-                                （0 不封顶）
+                            <Descriptions.Item label={t('ai:draft.labelName')}>{draft.label}</Descriptions.Item>
+                            <Descriptions.Item label={t('ai:draft.score')}>
+                                <Trans i18nKey="ai:draft.scoreDetail">INIT_SCORE {{initScore:String(draft.initScore)}} + base × {{rate:String(draft.rate)}}%， 运算 <Tag>{{operator:String(draft.operator)}}</Tag>，封顶 {{max:String(draft.max)}} （0 不封顶）</Trans>
                             </Descriptions.Item>
-                            <Descriptions.Item label="得分操作数">{String(draft.featureName)}</Descriptions.Item>
+                            <Descriptions.Item label={t('ai:draft.featureOperand')}>{String(draft.featureName)}</Descriptions.Item>
                         </Descriptions>
                       </div>
                     : null}
@@ -83,3 +85,6 @@ export default class AiDraftModal extends Component{
         );
     }
 }
+
+// HOC 顺序（全站范式，T2 照抄）：withTranslation 包最内层
+export default withTranslation()(AiDraftModal);

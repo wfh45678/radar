@@ -105,5 +105,20 @@
     "Field_Less_Equal": "Less than or equal (field)",
     "Field_Equal": "Equals (field)",
     "Field_Not_Equal": "Not equals (field)"
+  },
+  "config": {
+    "breadcrumb": {
+      "home": "Home",
+      "title": "Config Center"
+    },
+    "datalist": {
+      "title": "Data List Config",
+      "desc": "Configure system-level blacklist/whitelist data shared by all scenarios."
+    },
+    "todo": {
+      "title": "To Be Developed",
+      "desc": "To be developed..."
+    },
+    "enter": "Enter Config"
   }
 }

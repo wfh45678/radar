@@ -1,5 +1,6 @@
 import React from 'react';
 import {Button, Checkbox, Select, Radio, Switch, Form, Row, Col, Modal, Input, InputNumber, Cascader, Tooltip} from 'antd';
+import {withTranslation} from 'react-i18next';
 
 const FormItem = Form.Item;
 const RadioGroup = Radio.Group;
@@ -7,7 +8,7 @@ const RadioGroup = Radio.Group;
 import {FetchUtil} from '../../utils/fetchUtil';
 import {trim} from '../../utils/validateUtil';
 
-export default class EditDataListRecord extends React.Component{
+class EditDataListRecord extends React.Component{
 
 	constructor(props){
 		super(props);
@@ -72,6 +73,7 @@ export default class EditDataListRecord extends React.Component{
 	}
 
 	render(){
+		const { t } = this.props;
 		const formItemLayout = {
             labelCol: { span: 6 },
             wrapperCol: { span: 16 },
@@ -79,8 +81,8 @@ export default class EditDataListRecord extends React.Component{
         let valueArr=this.state.dataRecord.split(',');
 		return (
 			<span>
-				<Tooltip title="编辑" onClick={this.showModal}><a>编辑</a></Tooltip>
-				<Modal title="编辑记录" open={this.state.open} onOk={this.handleSubmit} onCancel={this.handleCancel}>
+				<Tooltip title={t('datalist:recordEdit.trigger.tip')} onClick={this.showModal}><a>{t('datalist:recordEdit.trigger.text')}</a></Tooltip>
+				<Modal title={t('datalist:recordEdit.modal.title')} open={this.state.open} onOk={this.handleSubmit} onCancel={this.handleCancel}>
                     <Form>
                     	{this.props.metaList.map(function(info,i){
                     		return (
@@ -96,3 +98,5 @@ export default class EditDataListRecord extends React.Component{
 	}
 
 }
+
+export default withTranslation()(EditDataListRecord);

@@ -1,6 +1,7 @@
 import React from 'react';
 import {Button, Modal, Form, Row, Col, Input, InputNumber, Select, Cascader, Tooltip, message, Switch, Tag} from 'antd';
 import {PlusOutlined, QuestionCircleOutlined} from '@ant-design/icons';
+import {withTranslation} from 'react-i18next';
 const FormItem = Form.Item;
 
 import {FetchUtil} from '../../utils/fetchUtil';
@@ -15,7 +16,7 @@ const formItemLayout = {labelCol: {span: 6}, wrapperCol: {span: 17}};
  * 统一保存 PUT /feature（definition 按 TYPE 组装 JSON）。
  * MODEL（算法模型）与 ENRICH 同构：definition {plugin, args, sourceFields} 委托算法模型插件。
  */
-export default class FeatureModal extends React.Component {
+class FeatureModal extends React.Component {
 
     constructor(props) {
         super(props);
@@ -135,35 +136,36 @@ export default class FeatureModal extends React.Component {
     }
 
     validate = () => {
+        const { t } = this.props;
         const s = this.state;
-        if (!s.label) { return '请填写特征名'; }
-        for (const t of FEATURE_TYPES) {
-            if (t.value === s.type && (!s.featureName || !/^[a-zA-Z][a-zA-Z0-9_]*$/.test(s.featureName))) {
-                return '特征标识必须为字母开头的字母/数字/下划线（引用键 features.<标识>）';
+        if (!s.label) { return t('feature:modal.msg.requiredName'); }
+        for (const ty of FEATURE_TYPES) {
+            if (ty.value === s.type && (!s.featureName || !/^[a-zA-Z][a-zA-Z0-9_]*$/.test(s.featureName))) {
+                return t('feature:modal.msg.invalidName');
             }
         }
         if (s.type === 'ENRICH' || s.type === 'MODEL') {
-            if (!s.plugin) { return '请选择插件'; }
-            if (!s.featureName) { return '请填写特征标识'; }
+            if (!s.plugin) { return t('feature:modal.msg.pluginRequired'); }
+            if (!s.featureName) { return t('feature:modal.msg.nameRequired'); }
         }
         if (s.type === 'AGGREGATE') {
-            if (!s.searchField) { return '请选择搜索字段'; }
+            if (!s.searchField) { return t('feature:modal.msg.searchFieldRequired'); }
             if (['SUM', 'AVERAGE', 'MAX', 'MIN', 'SD', 'VARIANCE', 'DEVIATION', 'MEDIAN'].indexOf(s.aggregateType) >= 0 && !s.functionField) {
-                return '该聚合类型需要选择统计字段';
+                return t('feature:modal.msg.functionFieldRequired');
             }
-            if (s.ruleDefinition && !validateRules(s.ruleDefinition)) { return '过滤条件不完整'; }
+            if (s.ruleDefinition && !validateRules(s.ruleDefinition)) { return t('feature:modal.msg.filterIncomplete'); }
         }
         if (s.type === 'DERIVED') {
             const arity = (DERIVED_FUNCTIONS.find(f => f.value === s.fn) || {arity: [2, 2]}).arity;
-            if (s.operands.length < arity[0]) { return '该函数至少需要 ' + arity[0] + ' 个操作数'; }
+            if (s.operands.length < arity[0]) { return t('feature:modal.msg.operandMin', {n: arity[0]}); }
             for (const o of s.operands) {
                 if (!o.column && (o.const === undefined || o.const === null || o.const === '')) {
-                    return '存在未填写的操作数';
+                    return t('feature:modal.msg.operandMissing');
                 }
             }
         }
         if (s.type === 'RATIO') {
-            if (!s.operands[0] || !s.operands[1]) { return '请填写分子与分母'; }
+            if (!s.operands[0] || !s.operands[1]) { return t('feature:modal.msg.ratioRequired'); }
         }
         return null;
     }
@@ -204,6 +206,7 @@ export default class FeatureModal extends React.Component {
     }
 
     handleSubmit = () => {
+        const { t } = this.props;
         const error = this.validate();
         if (error) { message.warning(error); return; }
         const s = this.state;
@@ -223,7 +226,7 @@ export default class FeatureModal extends React.Component {
             (data) => {
                 this.setState({saving: false});
                 if (data.success) {
-                    message.success('特征已保存，保存即生效');
+                    message.success(t('feature:modal.saved'));
                     this.setState({open: false});
                     this.props.reload && this.props.reload();
                 } else {
@@ -233,12 +236,13 @@ export default class FeatureModal extends React.Component {
     }
 
     renderPluginParams = () => {
+        const { t } = this.props;
         const meta = this.state.pluginList.find(x => x.method === this.state.plugin || x.key === this.state.plugin);
         if (!meta || !meta.paramSchema || meta.paramSchema.length === 0) {
             return (
-                <FormItem {...formItemLayout} label="插件参数：">
+                <FormItem {...formItemLayout} label={t('feature:modal.pluginParamsLabel')}>
                     <Input type="textarea" rows={2} name="argsText" value={this.state.argsText}
-                        onChange={this.handleChange} placeholder='JSON 对象，如 {"start":0,"end":7}；或自由文本（插件兜底）'/>
+                        onChange={this.handleChange} placeholder={t('feature:modal.pluginParamsPlaceholder')}/>
                 </FormItem>
             );
         }
@@ -279,49 +283,50 @@ export default class FeatureModal extends React.Component {
     }
 
     render() {
+        const { t } = this.props;
         const s = this.state;
-        const typeInfo = FEATURE_TYPES.find(t => t.value === s.type) || FEATURE_TYPES[0];
+        const typeInfo = FEATURE_TYPES.find(ty => ty.value === s.type) || FEATURE_TYPES[0];
         const isEdit = !!this.props.row;
         const cascader = (value, onChange, placeholder) => (
             <Cascader style={{width: '100%'}} options={this.state.fieldList} allowClear={false}
                 value={value ? value.split('.') : []}
                 displayRender={this.displayRender}
                 onChange={(v) => onChange(v.join('.'))}
-                placeholder={placeholder || '选择字段/特征'}/>
+                placeholder={placeholder || t('feature:modal.selectFieldPlaceholder')}/>
         );
 
         return (
             <span>
                 {isEdit ?
-                    <a onClick={this.showModal}>编辑</a> :
-                    <Button type="primary" icon={<PlusOutlined/>} onClick={this.showModal}>新增特征</Button>}
-                <Modal title={(isEdit ? '编辑特征' : '新增特征') + '（' + typeInfo.label + '）'}
+                    <a onClick={this.showModal}>{t('feature:modal.edit')}</a> :
+                    <Button type="primary" icon={<PlusOutlined/>} onClick={this.showModal}>{t('feature:modal.add')}</Button>}
+                <Modal title={(isEdit ? t('feature:modal.editTitle') : t('feature:modal.addTitle')) + '（' + t('feature:type.' + typeInfo.value) + '）'}
                     open={this.state.open}
                     onCancel={() => this.setState({open: false})}
                     onOk={this.handleSubmit}
                     confirmLoading={this.state.saving}
                     width={860}>
                     <Form>
-                        <FormItem {...formItemLayout} label="特征类型：" required>
+                        <FormItem {...formItemLayout} label={t('feature:modal.typeLabel')} required>
                             {isEdit ?
-                                <Tag color={typeInfo.color}>{typeInfo.label}</Tag> :
+                                <Tag color={typeInfo.color}>{t('feature:type.' + typeInfo.value)}</Tag> :
                                 <Select value={s.type} onChange={this.handleState.bind(this, 'type')}
-                                    options={FEATURE_TYPES.map(t => ({label: t.label, value: t.value}))}/>}
+                                    options={FEATURE_TYPES.map(ty => ({label: t('feature:type.' + ty.value), value: ty.value}))}/>}
                         </FormItem>
-                        <FormItem {...formItemLayout} label="特征名：" required
+                        <FormItem {...formItemLayout} label={t('feature:modal.nameLabel')} required
                             help={!s.label ? '' : undefined} validateStatus={s.label ? 'success' : 'warning'}>
                             <Input name="label" value={s.label} onChange={this.handleChange} maxLength={32}/>
                         </FormItem>
-                        <FormItem {...formItemLayout} label="特征标识：" required
-                            extra="引用键 features.<标识>，字母开头，字母/数字/下划线">
+                        <FormItem {...formItemLayout} label={t('feature:modal.identifierLabel')} required
+                            extra={t('feature:modal.identifierExtra')}>
                             <Input name="featureName" value={s.featureName} onChange={this.handleChange}
-                                placeholder="如 tran_ip_1_day_qty（留空自动生成）" maxLength={64}/>
+                                placeholder={t('feature:modal.identifierPlaceholder')} maxLength={64}/>
                         </FormItem>
-                        <FormItem {...formItemLayout} label="执行顺序：">
+                        <FormItem {...formItemLayout} label={t('feature:modal.orderLabel')}>
                             <InputNumber min={0} value={s.orderNo} onChange={this.handleState.bind(this, 'orderNo')}/>
-                            <Tooltip title="同阶段内按顺序执行，链式特征请编排顺序"><QuestionCircleOutlined style={{marginLeft: 6}}/></Tooltip>
+                            <Tooltip title={t('feature:modal.orderTip')}><QuestionCircleOutlined style={{marginLeft: 6}}/></Tooltip>
                         </FormItem>
-                        <FormItem {...formItemLayout} label="备注：">
+                        <FormItem {...formItemLayout} label={t('feature:modal.commentLabel')}>
                             <Input name="comment" value={s.comment} onChange={this.handleChange} maxLength={128}/>
                         </FormItem>
 
@@ -329,16 +334,16 @@ export default class FeatureModal extends React.Component {
 
                         {(s.type === 'ENRICH' || s.type === 'MODEL') && (
                             <div>
-                                <FormItem {...formItemLayout} label={s.type === 'MODEL' ? '算法模型插件：' : '插件：'} required>
+                                <FormItem {...formItemLayout} label={s.type === 'MODEL' ? t('feature:modal.modelPluginLabel') : t('feature:modal.pluginLabel')} required>
                                     <Select showSearch style={{width: 300}} value={s.plugin || undefined}
-                                        placeholder="选择插件"
+                                        placeholder={t('feature:modal.selectPlugin')}
                                         onChange={this.handleState.bind(this, 'plugin')}
                                         options={this.state.pluginList.map(x => ({label: (x.pluginName || x.key) + '（' + x.key + '）', value: x.key}))}/>
                                 </FormItem>
-                                <FormItem {...formItemLayout} label="来源字段：" required
-                                    extra="多个用逗号分隔；可引用前序特征（features.<标识>）实现链式加工">
+                                <FormItem {...formItemLayout} label={t('feature:modal.sourceFieldsLabel')} required
+                                    extra={t('feature:modal.sourceFieldsExtra')}>
                                     <Select mode="tags" style={{width: 300}} value={s.sourceFields}
-                                        placeholder="输入或选择来源字段"
+                                        placeholder={t('feature:modal.sourceFieldsPlaceholder')}
                                         onChange={this.handleState.bind(this, 'sourceFields')}
                                         options={this.state.fieldList.map(g => ({label: g.label, value: g.value, children: (g.children || []).map(c => ({label: c.label, value: c.value}))}))}/>
                                 </FormItem>
@@ -348,47 +353,47 @@ export default class FeatureModal extends React.Component {
 
                         {s.type === 'AGGREGATE' && (
                             <div>
-                                <FormItem {...formItemLayout} label="聚合类型：" required>
+                                <FormItem {...formItemLayout} label={t('feature:modal.aggregateTypeLabel')} required>
                                     <Select style={{width: 220}} value={s.aggregateType}
                                         onChange={this.handleState.bind(this, 'aggregateType')}
                                         options={[
-                                            {label: '计数 COUNT', value: 'COUNT'},
-                                            {label: '去重计数 DISTINCT_COUNT', value: 'DISTINCT_COUNT'},
-                                            {label: '求和 SUM', value: 'SUM'},
-                                            {label: '平均 AVERAGE', value: 'AVERAGE'},
-                                            {label: '最大 MAX', value: 'MAX'},
-                                            {label: '最小 MIN', value: 'MIN'},
-                                            {label: '标准差 SD', value: 'SD'},
-                                            {label: '方差 VARIANCE', value: 'VARIANCE'},
-                                            {label: '偏离率 DEVIATION', value: 'DEVIATION'},
-                                            {label: '中位数 MEDIAN', value: 'MEDIAN'}
+                                            {label: t('feature:modal.aggType.COUNT'), value: 'COUNT'},
+                                            {label: t('feature:modal.aggType.DISTINCT_COUNT'), value: 'DISTINCT_COUNT'},
+                                            {label: t('feature:modal.aggType.SUM'), value: 'SUM'},
+                                            {label: t('feature:modal.aggType.AVERAGE'), value: 'AVERAGE'},
+                                            {label: t('feature:modal.aggType.MAX'), value: 'MAX'},
+                                            {label: t('feature:modal.aggType.MIN'), value: 'MIN'},
+                                            {label: t('feature:modal.aggType.SD'), value: 'SD'},
+                                            {label: t('feature:modal.aggType.VARIANCE'), value: 'VARIANCE'},
+                                            {label: t('feature:modal.aggType.DEVIATION'), value: 'DEVIATION'},
+                                            {label: t('feature:modal.aggType.MEDIAN'), value: 'MEDIAN'}
                                         ]}/>
                                 </FormItem>
-                                <FormItem {...formItemLayout} label="搜索字段：" required
-                                    extra="按该字段值检索历史事件（建议已建索引字段）">
+                                <FormItem {...formItemLayout} label={t('feature:modal.searchFieldLabel')} required
+                                    extra={t('feature:modal.searchFieldExtra')}>
                                     {cascader(s.searchField, (v) => this.handleState('searchField', v))}
                                 </FormItem>
-                                <FormItem {...formItemLayout} label="时间窗：" required>
-                                    往前
+                                <FormItem {...formItemLayout} label={t('feature:modal.timeWindowLabel')} required>
+                                    {t('feature:modal.timeWindowPrefix')}
                                     <InputNumber min={1} style={{width: 80, margin: '0 6px'}} value={s.intervalValue}
                                         onChange={this.handleState.bind(this, 'intervalValue')}/>
                                     <Select style={{width: 100}} value={s.intervalType}
                                         onChange={this.handleState.bind(this, 'intervalType')}
                                         options={[
-                                            {label: '年', value: 1}, {label: '月', value: 2}, {label: '日', value: 5},
-                                            {label: '时', value: 11}, {label: '分', value: 12}, {label: '秒', value: 13}]}/>
+                                            {label: t('feature:modal.unit.year'), value: 1}, {label: t('feature:modal.unit.month'), value: 2}, {label: t('feature:modal.unit.day'), value: 5},
+                                            {label: t('feature:modal.unit.hour'), value: 11}, {label: t('feature:modal.unit.minute'), value: 12}, {label: t('feature:modal.unit.second'), value: 13}]}/>
                                 </FormItem>
                                 {['SUM', 'AVERAGE', 'MAX', 'MIN', 'SD', 'VARIANCE', 'DEVIATION', 'MEDIAN'].indexOf(s.aggregateType) >= 0 && (
-                                    <FormItem {...formItemLayout} label="统计字段：" required>
+                                    <FormItem {...formItemLayout} label={t('feature:modal.functionFieldLabel')} required>
                                         {cascader(s.functionField, (v) => this.handleState('functionField', v))}
                                     </FormItem>
                                 )}
-                                <FormItem {...formItemLayout} label="过滤条件：">
+                                <FormItem {...formItemLayout} label={t('feature:modal.filterLabel')}>
                                     {s.ruleDefinition ?
                                         <ComplexCondition fieldList={this.state.fieldList} dataList={[]}
                                             condition={s.ruleDefinition} changeParentCondition={this.handleFilterChange} index={0}/> :
                                         <Button onClick={() => this.handleState('ruleDefinition', {class: 'PDCT', enabled: true, linking: 'All', conditions: []})}>
-                                            添加过滤条件（缺省恒真）
+                                            {t('feature:modal.addFilter')}
                                         </Button>}
                                 </FormItem>
                             </div>
@@ -396,41 +401,41 @@ export default class FeatureModal extends React.Component {
 
                         {s.type === 'DERIVED' && (
                             <div>
-                                <FormItem {...formItemLayout} label="函数：" required>
+                                <FormItem {...formItemLayout} label={t('feature:modal.fnLabel')} required>
                                     <Select style={{width: 220}} value={s.fn} onChange={this.handleState.bind(this, 'fn')}
-                                        options={DERIVED_FUNCTIONS.map(f => ({label: f.label + '（' + f.value + '）', value: f.value}))}/>
+                                        options={DERIVED_FUNCTIONS.map(f => ({label: t('feature:fn.' + f.value) + '（' + f.value + '）', value: f.value}))}/>
                                 </FormItem>
-                                <FormItem {...formItemLayout} label="操作数：" required>
+                                <FormItem {...formItemLayout} label={t('feature:modal.operandLabel')} required>
                                     {s.operands.map((o, i) => (
                                         <Row key={i} gutter={8} style={{marginBottom: 6}}>
                                             <Col span={17}>
                                                 {o.const !== undefined ?
-                                                    <Input addonBefore="常量" value={o.const}
+                                                    <Input addonBefore={t('feature:modal.constAddon')} value={o.const}
                                                         onChange={(e) => this.updateOperand(i, 'const', e.target.value)}/> :
                                                     cascader(o.column, (v) => this.updateOperand(i, 'column', v))}
                                             </Col>
                                             <Col span={6}>
                                                 <Button size="small" onClick={() => this.updateOperand(i, 'const', o.const !== undefined ? o.column : '')}>
-                                                    {o.const !== undefined ? '改为变量' : '改为常量'}
+                                                    {o.const !== undefined ? t('feature:modal.toVariable') : t('feature:modal.toConstant')}
                                                 </Button>
-                                                {' '}<a style={{color: '#FD5B5B'}} onClick={this.removeOperand.bind(this, i)}>删除</a>
+                                                {' '}<a style={{color: '#FD5B5B'}} onClick={this.removeOperand.bind(this, i)}>{t('feature:modal.delete')}</a>
                                             </Col>
                                         </Row>
                                     ))}
-                                    <Button type="dashed" icon={<PlusOutlined/>} onClick={this.addOperand}>添加操作数</Button>
+                                    <Button type="dashed" icon={<PlusOutlined/>} onClick={this.addOperand}>{t('feature:modal.addOperand')}</Button>
                                 </FormItem>
                             </div>
                         )}
 
                         {s.type === 'RATIO' && (
                             <div>
-                                <FormItem {...formItemLayout} label="运算函数：" required>
+                                <FormItem {...formItemLayout} label={t('feature:modal.ratioFnLabel')} required>
                                     <Select style={{width: 220}} value={s.fn === 'ADD' ? 'ADD' : (s.fn)}
                                         onChange={this.handleState.bind(this, 'fn')}
-                                        options={[{label: '相除（比率）', value: 'DIV'}, {label: '相减（差额）', value: 'SUB'}]}/>
+                                        options={[{label: t('feature:modal.ratioDiv'), value: 'DIV'}, {label: t('feature:modal.ratioSub'), value: 'SUB'}]}/>
                                 </FormItem>
                                 {[0, 1].map(i => (
-                                    <FormItem key={i} {...formItemLayout} label={i === 0 ? '被运算数：' : '运算数：'} required>
+                                    <FormItem key={i} {...formItemLayout} label={i === 0 ? t('feature:modal.ratioLeft') : t('feature:modal.ratioRight')} required>
                                         {cascader((s.operands[i] && s.operands[i].column) || '',
                                             (v) => {
                                                 const ops = s.operands.slice();
@@ -447,3 +452,6 @@ export default class FeatureModal extends React.Component {
         );
     }
 }
+
+// HOC 顺序（全站范式，T2 照抄）：withTranslation 包最内层
+export default withTranslation()(FeatureModal);

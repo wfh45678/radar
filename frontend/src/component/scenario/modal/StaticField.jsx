@@ -1,13 +1,14 @@
 import React from 'react';
 import {Button,Select,Form,Row,Col,Modal,Input,Tooltip,message } from 'antd';
 import {QuestionCircleOutlined} from '@ant-design/icons';
+import {withTranslation} from 'react-i18next';
 
 const FormItem = Form.Item;
 
 import {FetchUtil} from '../../utils/fetchUtil';
 import {trim} from '../../utils/validateUtil';
 
-export default class StaticField extends React.Component{
+class StaticField extends React.Component{
 	constructor(props){
 		super(props);
 
@@ -67,10 +68,11 @@ export default class StaticField extends React.Component{
     }
 
     handleSubmit=(validated)=>{
+		const { t } = this.props;
 		if(!validated){
 			Modal.error({
-			    title: '提交失败',
-			    content: '请确认表单内容输入正确',
+			    title: t('scenario:staticField.msg.submitFailedTitle'),
+			    content: t('scenario:staticField.msg.submitFailedContent'),
 			  });
 		}
 		else{
@@ -120,6 +122,7 @@ export default class StaticField extends React.Component{
 	}
 
 	render(){
+		const { t } = this.props;
 		const formItemLayout = {
             labelCol: { span: 5 },
             wrapperCol: { span: 19 },
@@ -162,106 +165,106 @@ export default class StaticField extends React.Component{
         let isValidated=true;
 
 		if(!this.state.entityName){
-			validate.entityName.help='请输入实体名';
+			validate.entityName.help=t('scenario:staticField.validate.entityName.required');
 			validate.entityName.status='warning';
 			isValidated=false;
 		}else {
 			let reg = /^[a-zA-z]\w{1,29}$/;
 			let entityName = this.state.entityName;
 			if(!reg.test(entityName)){
-				validate.entityName.help='按照提示输入正确的实体名';
+				validate.entityName.help=t('scenario:staticField.validate.entityName.pattern');
 				validate.entityName.status='error';
 				isValidated=false;
 			}
 		}
 		if(!this.state.entityLabel){
-			validate.entityLabel.help='请输入实体显示名';
+			validate.entityLabel.help=t('scenario:staticField.validate.entityLabel.required');
 			validate.entityLabel.status='warning';
 			isValidated=false;
 		}else {
 			let reg = /^[\u4e00-\u9fa5 \w]{2,20}$/;
 			let entityLabel = this.state.entityLabel;
 			if(!reg.test(entityLabel)){
-				validate.entityLabel.help='按照提示输入正确的实体显示名';
+				validate.entityLabel.help=t('scenario:staticField.validate.entityLabel.pattern');
 				validate.entityLabel.status='error';
 				isValidated=false;
 
 			}
 		}
         if(!this.state.entityType){
-            validate.entityType.help='请选择实体类型';
+            validate.entityType.help=t('scenario:staticField.validate.entityType.required');
             validate.entityType.status='warning';
             isValidated=false;
         }
 		if(!this.state.entryName){
-			validate.entryName.help='请输入事件ID';
+			validate.entryName.help=t('scenario:staticField.validate.entryName.required');
 			validate.entryName.status='warning';
 			isValidated=false;
 		}else {
 			let reg = /^[a-zA-z]\w{1,29}$/;
 			let entryName = this.state.entryName;
 			if(!reg.test(entryName)){
-				validate.entryName.help='按照提示输入正确的事件ID';
+				validate.entryName.help=t('scenario:staticField.validate.entryName.pattern');
 				validate.entryName.status='error';
 				isValidated=false;
 			}
 		}
         if(this.state.entityName&&(this.state.entityName==this.state.entryName)){
-            validate.entryName.help='事件ID不能与实体名相同!';
+            validate.entryName.help=t('scenario:staticField.validate.entryName.duplicateEntity');
             validate.entryName.status='error';
             isValidated=false;
         }
 		if(!this.state.entryLabel){
-			validate.entryLabel.help='请输入事件ID显示名';
+			validate.entryLabel.help=t('scenario:staticField.validate.entryLabel.required');
 			validate.entryLabel.status='warning';
 			isValidated=false;
 		}else {
 			let reg = /^[\u4e00-\u9fa5 \w]{2,20}$/;
 			let entryLabel = this.state.entryLabel;
 			if(!reg.test(entryLabel)){
-				validate.entryLabel.help='按照提示输入正确的事件ID显示名';
+				validate.entryLabel.help=t('scenario:staticField.validate.entryLabel.pattern');
 				validate.entryLabel.status='error';
 				isValidated=false;
 
 			}
 		}
         if(!this.state.entryType){
-            validate.entryType.help='请选择事件ID类型';
+            validate.entryType.help=t('scenario:staticField.validate.entryType.required');
             validate.entryType.status='warning';
             isValidated=false;
         }
         if(this.state.entityName&&(this.state.entityName==this.state.referenceDate)){
-            validate.referenceDate.help='事件时间不能与实体名相同!';
+            validate.referenceDate.help=t('scenario:staticField.validate.referenceDate.duplicateEntity');
             validate.referenceDate.status='error';
             isValidated=false;
         }
         if(this.state.entryName&&(this.state.entryName==this.state.referenceDate)){
-            validate.referenceDate.help='事件时间不能与事件ID相同!';
+            validate.referenceDate.help=t('scenario:staticField.validate.referenceDate.duplicateEntry');
             validate.referenceDate.status='error';
             isValidated=false;
         }
 		if(!this.state.referenceDate){
-			validate.referenceDate.help='请输入事件时间';
+			validate.referenceDate.help=t('scenario:staticField.validate.referenceDate.required');
 			validate.referenceDate.status='warning';
 			isValidated=false;
 		}else {
 			let reg = /^[a-zA-z]\w{1,29}$/;
 			let referenceDate = this.state.referenceDate;
 			if(!reg.test(referenceDate)){
-				validate.referenceDate.help='按照提示输入正确的事件时间';
+				validate.referenceDate.help=t('scenario:staticField.validate.referenceDate.pattern');
 				validate.referenceDate.status='error';
 				isValidated=false;
 			}
 		}
 		if(!this.state.referenceDateLabel){
-			validate.referenceDateLabel.help='请输入事件时间显示名';
+			validate.referenceDateLabel.help=t('scenario:staticField.validate.referenceDateLabel.required');
 			validate.referenceDateLabel.status='warning';
 			isValidated=false;
 		}else {
 			let reg = /^[\u4e00-\u9fa5 \w]{2,20}$/;
 			let referenceDateLabel = this.state.referenceDateLabel;
 			if(!reg.test(referenceDateLabel)){
-				validate.referenceDateLabel.help='按照提示输入正确的事件时间显示名';
+				validate.referenceDateLabel.help=t('scenario:staticField.validate.referenceDateLabel.pattern');
 				validate.referenceDateLabel.status='error';
 				isValidated=false;
 
@@ -270,116 +273,116 @@ export default class StaticField extends React.Component{
 
 		return (
 			<span>
-				<Tooltip title="创建必备字段"><a onClick={this.showModal}>创建必备字段</a></Tooltip>
-				<Modal title="创建必备字段" open={this.state.open} onOk={this.handleSubmit.bind(this,isValidated)} onCancel={this.handleCancel}>
+				<Tooltip title={t('scenario:staticField.action.create')}><a onClick={this.showModal}>{t('scenario:staticField.action.create')}</a></Tooltip>
+				<Modal title={t('scenario:staticField.title')} open={this.state.open} onOk={this.handleSubmit.bind(this,isValidated)} onCancel={this.handleCancel}>
                     <Form>
-                        <FormItem required={true} {...formItemLayout} label="实体名：" help={validate.entityName.help} validateStatus={validate.entityName.status}>
+                        <FormItem required={true} {...formItemLayout} label={t('scenario:staticField.form.entityName')} help={validate.entityName.help} validateStatus={validate.entityName.status}>
                         	<Row>
                         		<Col span={20}>
                             		<Input size="large" style={{marginTop:2}} type="text" name="entityName" value={this.state.entityName} onChange={this.handleChange}/>
                             	</Col>                           
                             	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={'场景目标实体字段，如"deviceId"(2-30位英文字母、数字、下划线的组合，以英文字母开头)'}>
+		                            <Tooltip placement="right" title={t('scenario:staticField.tip.entityName')}>
 		                            	<QuestionCircleOutlined style={{fontSize:16}} />
 		                            </Tooltip>
                             	</Col>
                             </Row>
                         </FormItem>
-                        <FormItem required={true} {...formItemLayout} label="实体显示名：" help={validate.entityLabel.help} validateStatus={validate.entityLabel.status}>
+                        <FormItem required={true} {...formItemLayout} label={t('scenario:staticField.form.entityLabel')} help={validate.entityLabel.help} validateStatus={validate.entityLabel.status}>
                         	<Row>
                         		<Col span={20}>
                             		<Input size="large" style={{marginTop:2}} type="text" name="entityLabel" value={this.state.entityLabel} onChange={this.handleChange}/>
                             	</Col>                           
                             	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={'场景目标实体显示名称，可以输入中文'}>
+		                            <Tooltip placement="right" title={t('scenario:staticField.tip.entityLabel')}>
 		                            	<QuestionCircleOutlined style={{fontSize:16}} />
 		                            </Tooltip>
                             	</Col>
                             </Row>
                         </FormItem>
-                        <FormItem required={true} {...formItemLayout} label="实体类型：" help={validate.entityType.help} validateStatus={validate.entityType.status}>
+                        <FormItem required={true} {...formItemLayout} label={t('scenario:staticField.form.entityType')} help={validate.entityType.help} validateStatus={validate.entityType.status}>
                         	<Row>
                         		<Col span={20}>
 	                            		<Select size="large" name="entityType" value={this.state.entityType} onChange={this.handleSelect.bind(this,'entityType')}
-	                            			options={[{label:'请选择', value:''}, ...this.state.fieldTypes.map(x=>({label:x.desc, value:x.name}))]}
+	                            			options={[{label:t('scenario:staticField.option.pleaseSelect'), value:''}, ...this.state.fieldTypes.map(x=>({label:x.desc, value:x.name}))]}
 	                            		/>
                             	</Col>                           
                             	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={'场景目标实体类型，请选择类型'}>
+		                            <Tooltip placement="right" title={t('scenario:staticField.tip.entityType')}>
 		                            	<QuestionCircleOutlined style={{fontSize:16}} />
 		                            </Tooltip>
                             	</Col>
                             </Row>
                         </FormItem>
-                        <FormItem required={true} {...formItemLayout} label="事件ID：" help={validate.entryName.help} validateStatus={validate.entryName.status}>
+                        <FormItem required={true} {...formItemLayout} label={t('scenario:staticField.form.entryName')} help={validate.entryName.help} validateStatus={validate.entryName.status}>
                         	<Row>
                         		<Col span={20}>
                             		<Input size="large" style={{marginTop:2}} type="text" name="entryName" value={this.state.entryName} onChange={this.handleChange}/>
                             	</Col>                           
                             	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={'场景时间ID字段，一般为场景主键，如"id"(2-30位英文字母、数字、下划线的组合，以英文字母开头)'}>
+		                            <Tooltip placement="right" title={t('scenario:staticField.tip.entryName')}>
 		                            	<QuestionCircleOutlined style={{fontSize:16}} />
 		                            </Tooltip>
                             	</Col>
                             </Row>
                         </FormItem>
-                        <FormItem required={true} {...formItemLayout} label="事件ID显示：" help={validate.entryLabel.help} validateStatus={validate.entryLabel.status}>
+                        <FormItem required={true} {...formItemLayout} label={t('scenario:staticField.form.entryLabel')} help={validate.entryLabel.help} validateStatus={validate.entryLabel.status}>
                         	<Row>
                         		<Col span={20}>
                             		<Input size="large" style={{marginTop:2}} type="text" name="entryLabel" value={this.state.entryLabel} onChange={this.handleChange}/>
                             	</Col>                           
                             	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={'场景目标实体显示名称，可以输入中文'}>
+		                            <Tooltip placement="right" title={t('scenario:staticField.tip.entityLabel')}>
 		                            	<QuestionCircleOutlined style={{fontSize:16}} />
 		                            </Tooltip>
                             	</Col>
                             </Row>
                         </FormItem>
-                        <FormItem required={true} {...formItemLayout} label="事件ID类型：" help={validate.entryType.help} validateStatus={validate.entryType.status}>
+                        <FormItem required={true} {...formItemLayout} label={t('scenario:staticField.form.entryType')} help={validate.entryType.help} validateStatus={validate.entryType.status}>
                         	<Row>
                         		<Col span={20}>
 	                            		<Select size="large" name="entryType" value={this.state.entryType} onChange={this.handleSelect.bind(this,'entryType')}
-	                            			options={[{label:'请选择', value:''}, ...this.state.fieldTypes.map(x=>({label:x.desc, value:x.name}))]}
+	                            			options={[{label:t('scenario:staticField.option.pleaseSelect'), value:''}, ...this.state.fieldTypes.map(x=>({label:x.desc, value:x.name}))]}
 	                            		/>
                             	</Col>                           
                             	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={'场景目标实体类型，请选择类型'}>
+		                            <Tooltip placement="right" title={t('scenario:staticField.tip.entityType')}>
 		                            	<QuestionCircleOutlined style={{fontSize:16}} />
 		                            </Tooltip>
                             	</Col>
                             </Row>
                         </FormItem>
-                        <FormItem required={true} {...formItemLayout} label="事件时间：" help={validate.referenceDate.help} validateStatus={validate.referenceDate.status}>
+                        <FormItem required={true} {...formItemLayout} label={t('scenario:staticField.form.referenceDate')} help={validate.referenceDate.help} validateStatus={validate.referenceDate.status}>
                         	<Row>
                         		<Col span={20}>
                             		<Input size="large" style={{marginTop:2}} type="text" name="referenceDate" value={this.state.referenceDate} onChange={this.handleChange}/>
                             	</Col>                           
                             	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={'场景事件时间字段，如"accessTime"(2-30位英文字母、数字、下划线的组合，以英文字母开头)'}>
+		                            <Tooltip placement="right" title={t('scenario:staticField.tip.referenceDate')}>
 		                            	<QuestionCircleOutlined style={{fontSize:16}} />
 		                            </Tooltip>
                             	</Col>
                             </Row>
                         </FormItem>
-                        <FormItem required={true} {...formItemLayout} label="事件时间显示：" help={validate.referenceDateLabel.help} validateStatus={validate.referenceDateLabel.status}>
+                        <FormItem required={true} {...formItemLayout} label={t('scenario:staticField.form.referenceDateLabel')} help={validate.referenceDateLabel.help} validateStatus={validate.referenceDateLabel.status}>
                         	<Row>
                         		<Col span={20}>
                             		<Input size="large" style={{marginTop:2}} type="text" name="referenceDateLabel" value={this.state.referenceDateLabel} onChange={this.handleChange}/>
                             	</Col>                           
                             	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={'场景事件时间显示名称，可以输入中文'}>
+		                            <Tooltip placement="right" title={t('scenario:staticField.tip.referenceDateLabel')}>
 		                            	<QuestionCircleOutlined style={{fontSize:16}} />
 		                            </Tooltip>
                             	</Col>
                             </Row>
                         </FormItem>
-                        <FormItem required={true} {...formItemLayout} label="事件时间类型：">
+                        <FormItem required={true} {...formItemLayout} label={t('scenario:staticField.form.referenceDateType')}>
                         	<Row>
                         		<Col span={20}>
-                            		<Select disabled size="large" value={this.state.referenceDateType} options={[{label:'长整数', value:'LONG'}]} />
+                            		<Select disabled size="large" value={this.state.referenceDateType} options={[{label:t('scenario:staticField.option.long'), value:'LONG'}]} />
                             	</Col>                           
                             	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={'事件时间类型，固定为长整数'}>
+		                            <Tooltip placement="right" title={t('scenario:staticField.tip.referenceDateType')}>
 		                            	<QuestionCircleOutlined style={{fontSize:16}} />
 		                            </Tooltip>
                             	</Col>
@@ -391,3 +394,5 @@ export default class StaticField extends React.Component{
 			);
 	}
 }
+
+export default withTranslation()(StaticField);

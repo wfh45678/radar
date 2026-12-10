@@ -1,2 +1,56 @@
 {
+  "breadcrumb": {
+    "home": "Home",
+    "title": "Plugin Management"
+  },
+  "upload": {
+    "button": "Upload Plugin Jar",
+    "successWithKeys": "{{msg}}: {{keys}}",
+    "failed": "Upload failed",
+    "failedWithReason": "Upload failed: {{reason}}"
+  },
+  "toggle": {
+    "enabled": "Enabled",
+    "disabled": "Disabled"
+  },
+  "delete": {
+    "success": "Deleted",
+    "confirm": "Delete plugin {{key}}?"
+  },
+  "action": {
+    "delete": "Delete"
+  },
+  "reload": {
+    "button": "Reload Manually",
+    "success": "Reload completed, {{n}} external plugins in effect",
+    "hotOn": "Hot reload: effective immediately",
+    "hotOff": "Hot reload off: effective after restart",
+    "hotOnTip": "Auto hot reload after upload/delete (old loader releases within grace period)",
+    "hotOffTip": "Hot reload is off (plugin.admin.hot-reload=false); upload/delete takes effect after engine restart"
+  },
+  "source": {
+    "external": "External",
+    "builtinV2": "Built-in v2",
+    "builtin": "Built-in"
+  },
+  "column": {
+    "key": "Plugin Key",
+    "desc": "Description",
+    "version": "Version",
+    "provider": "Provider",
+    "source": "Source",
+    "jarFile": "Jar File",
+    "enabled": "Enabled",
+    "metrics": "Metrics",
+    "action": "Actions"
+  },
+  "metrics": {
+    "summary": "Success {{success}} / Fail {{fail}}",
+    "notFoundTip": "Configured a non-existent plugin",
+    "missing": "Missing {{n}}",
+    "avg": "avg {{n}}ms"
+  },
+  "dir": {
+    "label": "Plugin directory: {{dir}}"
+  }
 }

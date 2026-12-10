@@ -1,5 +1,6 @@
 import React from 'react';
 import {Breadcrumb,Form,Row,Col,Input,Button,Table,Tooltip,Pagination,Select,Popconfirm,message} from 'antd';
+import {withTranslation} from 'react-i18next';
 import {withParams} from '../utils/routerUtil';
 import { Link } from 'react-router';
 const FormItem = Form.Item;
@@ -80,47 +81,49 @@ class Datalist extends React.Component{
     }
 
     deleteModel=(id)=>{
+        const { t } = this.props;
         FetchUtil('/datalist/','DELETE','['+id+']',
             (data) => {
-                message.info('删除成功!');
+                message.info(t('datalist:list.msg.deleteSuccess'));
                 this.fetchTableData();
             });
     }   
 
     render(){
+        const { t } = this.props;
         /*定义表格列*/
         const columns = [
         {
-            title: '序号',
+            title: t('datalist:list.column.index'),
             dataIndex: 'id',
-            render:(t,r,i)=>{
+            render:(text,r,i)=>{
                 return i+1;
             }
         },
         {
-            title: '名单名称',
+            title: t('datalist:list.column.name'),
             dataIndex: 'label'
         }, {
-            title: '备注',
+            title: t('datalist:list.column.remark'),
             dataIndex: 'comment'
         },{
-            title: '名单类型',
+            title: t('datalist:list.column.type'),
             dataIndex: 'listType'
         },{
-            title: '操作',
+            title: t('datalist:list.column.action'),
             dataIndex: 'handle',
             render: 
-                (t,r,i) => {
+                (text,r,i) => {
                     return(
                     <span>
                         <EditDataList scenarioId={this.props.params.id} row={r} reload={this.fetchTableData}/>
                         <span className="ant-divider"></span>
                         <EditDataListMeta scenarioId={this.props.params.id} row={r}/>
                         <span className="ant-divider"></span>
-                        <Tooltip title="管理名单内容"><Link to={"/datalistRecord/"+this.props.params.id+"/"+r.id}>管理内容</Link></Tooltip>
+                        <Tooltip title={t('datalist:list.action.manageContentTip')}><Link to={"/datalistRecord/"+this.props.params.id+"/"+r.id}>{t('datalist:list.action.manageContent')}</Link></Tooltip>
                         <span className="ant-divider"></span>
-                        <Popconfirm placement="bottomRight" title={'确认删除该场景吗？'} onConfirm={this.deleteModel.bind(this,r.id)}>
-                            <Tooltip title="删除"><a style={{color:'#FD5B5B'}}>删除</a></Tooltip>
+                        <Popconfirm placement="bottomRight" title={t('datalist:list.action.deleteConfirm')} onConfirm={this.deleteModel.bind(this,r.id)}>
+                            <Tooltip title={t('datalist:list.action.deleteTip')}><a style={{color:'#FD5B5B'}}>{t('datalist:list.action.delete')}</a></Tooltip>
                         </Popconfirm>
                     </span>
                 );
@@ -131,7 +134,7 @@ class Datalist extends React.Component{
             <div className="ant-layout-content">
                 <div id="header">
                     <Form layout="inline">
-                                <FormItem label="名单名称：">
+                                <FormItem label={t('datalist:list.form.name')}>
                                     <Input value={this.state.name} name="name" id="blue" onChange={this.handleChange}/>
                                 </FormItem>
                                 {' '}
@@ -166,4 +169,5 @@ class Datalist extends React.Component{
     }
 }
 
-export default withParams(Datalist);
+// HOC 顺序（全站范式，T2 照抄）：withTranslation 包最内层，业务 HOC（withParams 等）在外
+export default withParams(withTranslation()(Datalist));

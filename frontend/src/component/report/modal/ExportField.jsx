@@ -1,11 +1,12 @@
 import React from 'react';
 import {Button,Modal,Tree,Tooltip} from 'antd';
+import {withTranslation,Trans} from 'react-i18next';
 
 const TreeNode = Tree.TreeNode;
 
 import {fetchVersion} from '../../utils/fetchUtil';
 
-export default class ExportField extends React.Component{
+class ExportField extends React.Component{
 
 	constructor(props){
 		super(props);
@@ -28,9 +29,10 @@ export default class ExportField extends React.Component{
 	}
 
 	handleOk=()=>{
+		const { t } = this.props;
 		if(this.state.selectedKeys.length==0){
 			Modal.error({
-				title: '请选择需要导出的字段'
+				title: t('report:exportField.noFieldSelected')
 			});
 			return;
 		}
@@ -68,7 +70,7 @@ export default class ExportField extends React.Component{
 			})
 			.catch(()=>{
 				this.setState({loading:false});
-				Modal.error({title:'导出失败',content:'请检查查询条件后重试'});
+				Modal.error({title:t('report:exportField.failedTitle'),content:t('report:exportField.failedContent')});
 			});
 	}
 
@@ -84,6 +86,7 @@ export default class ExportField extends React.Component{
 	}
 
 	render(){
+		const { t } = this.props;
 		return (
 			<span>
 			{/*	{this.props.disabled?
@@ -92,9 +95,9 @@ export default class ExportField extends React.Component{
 				</Tooltip>
 				:<Button type="primary" loading={this.state.loading} onClick={this.showModal}>导出</Button>
 				}*/}
-                <Modal title="选择需要导出的字段" open={this.state.open} maskClosable={false} closable={false} onOk={this.handleOk} okText={'导出报表'} confirmLoading={this.state.loading} onCancel={this.handleCancel}>
-					{this.props.eventFieldList.length==0?'该场景无字段可选':
-					<Tree checkable onCheck={this.onSelect} selectedKeys={this.state.selectedKeys}>					
+                <Modal title={t('report:exportField.title')} open={this.state.open} maskClosable={false} closable={false} onOk={this.handleOk} okText={t('report:exportField.ok')} confirmLoading={this.state.loading} onCancel={this.handleCancel}>
+					{this.props.eventFieldList.length==0?t('report:exportField.noFields'):
+					<Tree checkable onCheck={this.onSelect} selectedKeys={this.state.selectedKeys}>
 						{this.props.eventFieldList.map((info,i)=>{
 							return (
 								<TreeNode key={info.value} title={info.label}>
@@ -102,7 +105,7 @@ export default class ExportField extends React.Component{
 										return <TreeNode key={info.value+'.'+child.value} title={child.label}/>
 									})}
 								</TreeNode>
-							);						
+							);
 						})}
 					</Tree>
 					}
@@ -112,3 +115,6 @@ export default class ExportField extends React.Component{
 	}
 
 }
+
+// withTranslation 包最内层（全站范式，T2 照抄）；本组件无业务 HOC
+export default withTranslation()(ExportField);

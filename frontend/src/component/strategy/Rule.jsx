@@ -1,6 +1,7 @@
 
 import React from 'react';
 
+import {withTranslation} from 'react-i18next';
 import {Form, Input, InputNumber, Breadcrumb, Row, Col, Card, Select, Button, Cascader, Tooltip, message, Modal} from 'antd';
 import {PlusOutlined, QuestionCircleOutlined, RobotOutlined} from '@ant-design/icons';
 
@@ -15,7 +16,7 @@ import {normalizeDraftCondition} from '../utils/ruleDraftUtil';
 import AiDraftModal from '../ai/AiDraftModal';
 const { Option } = Select;
 
-export default class Rule extends React.Component{
+export class Rule extends React.Component{
 
 	constructor(props){
 		super(props);
@@ -113,22 +114,23 @@ export default class Rule extends React.Component{
 	}
 
 	handleSubmit=(validated)=>{
+		const { t } = this.props;
 		if(!validated){
 			Modal.error({
-			    title: '提交失败',
-			    content: '请确认表单内容输入正确',
+			    title: t('strategy:rule.submit.failedTitle'),
+			    content: t('strategy:rule.submit.failedContent'),
 			  });
 		}
 		else{
 			if(!this.state.ruleDefinition){
 				Modal.error({
-					title:'请至少配置一条过滤规则'
+					title:t('strategy:rule.submit.needCondition')
 				});
 				return false;
 			}
 			if(!validateRules(this.state.ruleDefinition)){
 				Modal.error({
-					title:'请检查过滤条件是否配置完整'
+					title:t('strategy:rule.submit.conditionIncomplete')
 				});
 				return false;
 			}
@@ -149,21 +151,21 @@ export default class Rule extends React.Component{
 			param.ruleDefinition=this.state.ruleDefinition;
 			param.status=1;
 
-		    FetchUtil('/rule/','PUT',JSON.stringify(param),
-		    	(data) => {
-		            if(data.success==true){
-		            	if(this.props.rule.id==0){
-		            		message.success('添加成功！');
+			    FetchUtil('/rule/','PUT',JSON.stringify(param),
+			    	(data) => {
+			            if(data.success==true){
+			            	if(this.props.rule.id==0){
+			            		message.success(t('strategy:rule.msg.added'));
+			            	}
+			            	else{
+		                		message.success(t('strategy:rule.msg.updated'));
+		                	}
 		            	}
 		            	else{
-	                		message.success('修改成功!');
-	                	}
-	            	}
-	            	else{
-	            		message.error('修改失败！');	            		
-	            	}
-	            	this.props.reload();		            
-		        });
+		            		message.error(t('strategy:rule.msg.updateFailed'));
+		            	}
+		            	this.props.reload();
+			        });
 		}
 	}
 
@@ -195,6 +197,7 @@ export default class Rule extends React.Component{
 	}
 
 	render(){
+		const { t } = this.props;
 		const formItemLayout = {
             labelCol: { span: 4 },
             wrapperCol: { span: 18 },
@@ -238,41 +241,41 @@ export default class Rule extends React.Component{
         let isValidated=true;
 
 		if(!this.state.label){
-			validate.label.help='请输入显示名称';
+			validate.label.help=t('strategy:rule.validate.labelRequired');
 			validate.label.status='warning';
 			isValidated=false;
 		}else {
 			let reg = /^[\u4e00-\u9fa5 \w]{2,20}$/;
 			let label = this.state.label;
 			if(!reg.test(label)){
-				validate.label.help='按照提示输入正确的显示名称';
+				validate.label.help=t('strategy:rule.validate.labelPattern');
 				validate.label.status='error';
 				isValidated=false;
 
 			}
 		}
         if(!this.state.initScore){
-        	validate.initScore.help='请输入初始得分';
+        	validate.initScore.help=t('strategy:rule.validate.initScoreRequired');
         	validate.initScore.status='warning';
         	isValidated=false;
         }
         if(this.state.baseNum < 0){
-        	validate.baseNum.help='请输入基数';
+        	validate.baseNum.help=t('strategy:rule.validate.baseNumRequired');
         	validate.baseNum.status='warning';
         	isValidated=false;
         }
         if(this.state.operator!='NONE'&&!this.state.featureName){
-        	validate.featureName.help='请选择特征字段';
+        	validate.featureName.help=t('strategy:rule.validate.featureNameRequired');
         	validate.featureName.status='warning';
         	isValidated=false;
         }
         if(this.state.rate < 0 ){
-        	validate.rate.help='请输入rate';
+        	validate.rate.help=t('strategy:rule.validate.rateRequired');
         	validate.rate.status='warning';
         	isValidated=false;
         }
         if(this.state.max < 0 ){
-        	validate.max.help='max不能为负数';
+        	validate.max.help=t('strategy:rule.validate.maxNegative');
         	validate.max.status='warning';
         	isValidated=false;
         }
@@ -296,50 +299,50 @@ export default class Rule extends React.Component{
 			<div>
 				<div style={{width:750}}>	                
 				<Form>
-                    <FormItem required={true} {...formItemLayout} label="显示名称：" help={validate.label.help} validateStatus={validate.label.status}>
+                    <FormItem required={true} {...formItemLayout} label={t('strategy:rule.form.label')} help={validate.label.help} validateStatus={validate.label.status}>
 						<Row>
 							<Col span={20}>
 								<Input type="text" name="label" value={this.state.label} onChange={this.handleChange}/>
 							</Col>
 							<Col span={2} offset={1}>
-								<Tooltip placement="right" title={'规则名称，一般为中文，如"1天内设备注册次数过多或注册时间间隔过短"'}>
+								<Tooltip placement="right" title={t('strategy:rule.tip.label')}>
 									<QuestionCircleOutlined style={{fontSize:16}}/>
 								</Tooltip>
 							</Col>
 						</Row>
-                    </FormItem>                 
+                    </FormItem>
 
-                    <FormItem required={true} {...formItemLayout} label="初始得分：" help={validate.initScore.help} validateStatus={validate.initScore.status}>
+                    <FormItem required={true} {...formItemLayout} label={t('strategy:rule.form.initScore')} help={validate.initScore.help} validateStatus={validate.initScore.status}>
 						<Row>
 							<Col span={4}>
 								<InputNumber name="initScore" value={this.state.initScore} onChange={this.handleSelect.bind(this,'initScore')}/>
 							</Col>
 							<Col span={2} offset={1}>
-								<Tooltip placement="right" title={'初始得分，在此基础上进行累加计算'}>
+								<Tooltip placement="right" title={t('strategy:rule.tip.initScore')}>
 									<QuestionCircleOutlined style={{fontSize:16}}/>
 								</Tooltip>
 							</Col>
 						</Row>
                     </FormItem>
 
-                    <FormItem required={true} {...formItemLayout} label="命中基数：" help={validate.baseNum.help} validateStatus={validate.baseNum.status}>
+                    <FormItem required={true} {...formItemLayout} label={t('strategy:rule.form.baseNum')} help={validate.baseNum.help} validateStatus={validate.baseNum.status}>
 						<Row>
 							<Col span={4}>
 								<InputNumber name="baseNum" value={this.state.baseNum} onChange={this.handleSelect.bind(this,'baseNum')}/>
 							</Col>
 							<Col span={2} offset={1}>
-								<Tooltip placement="right" title={'配合操作符，与指标字段进行运算'}>
+								<Tooltip placement="right" title={t('strategy:rule.tip.baseNum')}>
 									<QuestionCircleOutlined style={{fontSize:16}}/>
 								</Tooltip>
 							</Col>
 						</Row>
                     </FormItem>
 
-                    <FormItem {...formItemLayout} label="操作符：">
-                        <Select value={this.state.operator} onChange={this.handleSelect.bind(this,'operator')} options={[{label:'无', value:'NONE'}, {label:'加', value:'ADD'}, {label:'减', value:'SUB'}, {label:'乘', value:'MUL'}, {label:'除', value:'DIV'}]}/>
+                    <FormItem {...formItemLayout} label={t('strategy:rule.form.operator')}>
+                        <Select value={this.state.operator} onChange={this.handleSelect.bind(this,'operator')} options={[{label:t('strategy:rule.operator.NONE'), value:'NONE'}, {label:t('strategy:rule.operator.ADD'), value:'ADD'}, {label:t('strategy:rule.operator.SUB'), value:'SUB'}, {label:t('strategy:rule.operator.MUL'), value:'MUL'}, {label:t('strategy:rule.operator.DIV'), value:'DIV'}]}/>
                     </FormItem>
 
-                    <FormItem {...formItemLayout} label="指标字段：" help={validate.featureName.help} validateStatus={validate.featureName.status}>
+                    <FormItem {...formItemLayout} label={t('strategy:rule.form.featureName')} help={validate.featureName.help} validateStatus={validate.featureName.status}>
                     {/* 
                         <Select disabled={this.state.operator=='NONE'} value={this.state.featureName} onChange={this.handleSelect.bind(this,'featureName')}> 
                               {abstractionList==undefined?null:abstractionList.map((x,index)=><Option key={x.value+index} value={x.value}>{x.label}</Option>)}  
@@ -359,25 +362,25 @@ export default class Rule extends React.Component{
 					/>
                     </FormItem>
 
-                    <FormItem required={true} {...formItemLayout} label="比率：" help={validate.rate.help} validateStatus={validate.rate.status}>
+                    <FormItem required={true} {...formItemLayout} label={t('strategy:rule.form.rate')} help={validate.rate.help} validateStatus={validate.rate.status}>
 						<Row>
 							<Col span={4}>
 								<InputNumber name="rate" value={this.state.rate} onChange={this.handleSelect.bind(this,'rate')}/>
 							</Col>
 							<Col span={2} offset={1}>
-								<Tooltip placement="right" title={'当指标字段值过大或者过小时，对指标字段进行放大或者缩小，使命中分数更加合理'}>
+								<Tooltip placement="right" title={t('strategy:rule.tip.rate')}>
 									<QuestionCircleOutlined style={{fontSize:16}}/>
 								</Tooltip>
 							</Col>
 						</Row>
                     </FormItem>
-                    <FormItem required={true} {...formItemLayout} label="最大值：" help={validate.max.help} validateStatus={validate.max.status}>
+                    <FormItem required={true} {...formItemLayout} label={t('strategy:rule.form.max')} help={validate.max.help} validateStatus={validate.max.status}>
 						<Row>
 							<Col span={4}>
 								<InputNumber name="max" value={this.state.max}   onChange={this.handleSelect.bind(this,'max')}/>
 							</Col>
 							<Col span={2} offset={1}>
-								<Tooltip placement="right" title={'设置该条规则最大得分值'}>
+								<Tooltip placement="right" title={t('strategy:rule.tip.max')}>
 									<QuestionCircleOutlined style={{fontSize:16}}/>
 								</Tooltip>
 							</Col>
@@ -387,19 +390,19 @@ export default class Rule extends React.Component{
                 </div>
                 <div>
                 	<div>
-				    <Tooltip title="添加过滤条件" onClick={this.handleAddCondition}><span className="addRule"><PlusOutlined />&nbsp;添加过滤条件</span></Tooltip>
-                    </div>
-                    <ComplexCondition fieldList={this.props.fieldList} dataList={this.props.dataList} condition={this.state.ruleDefinition} changeParentCondition={this.handleChangeCondition} index={0}/>
+				    <Tooltip title={t('strategy:rule.condition.add')} onClick={this.handleAddCondition}><span className="addRule"><PlusOutlined />&nbsp;{t('strategy:rule.condition.add')}</span></Tooltip>
+                </div>
+                <ComplexCondition fieldList={this.props.fieldList} dataList={this.props.dataList} condition={this.state.ruleDefinition} changeParentCondition={this.handleChangeCondition} index={0}/>
 
 					<div className="separate"></div>
 					<Row>
 				      	<Col span={4} offset={4}>
                         	{this.state.aiEnabled
                         		? <Button ghost type="primary" icon={<RobotOutlined/>} style={{marginRight:8}}
-                        			onClick={()=>this.setState({aiDraftOpen:true})}>AI 起草</Button>
+                        			onClick={()=>this.setState({aiDraftOpen:true})}>{t('strategy:rule.btn.aiDraft')}</Button>
                         		: null}
-                        	<Button type="primary" onClick={this.handleSubmit.bind(this,isValidated)}>保存</Button>{' '}
-                        	<Button type="primary" onClick={this.props.delete}>删除</Button>
+                        	<Button type="primary" onClick={this.handleSubmit.bind(this,isValidated)}>{t('strategy:rule.btn.save')}</Button>{' '}
+                        	<Button type="primary" onClick={this.props.delete}>{t('strategy:rule.btn.delete')}</Button>
                         </Col>
                     </Row>
                 </div>
@@ -426,6 +429,9 @@ export default class Rule extends React.Component{
 	componentDidMount(){
 		// v6.1：AI 起草入口降级判定（未配置 AI 时按钮不渲染）
 		FetchUtil('/ai/config/status','GET','',
-			(data)=>{ this.setState({aiEnabled:data.data.enabled===true}); });
+				(data)=>{ this.setState({aiEnabled:data.data.enabled===true}); });
 	}
 }
+
+// 范式：withTranslation 包最内层
+export default withTranslation()(Rule);

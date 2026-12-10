@@ -1,6 +1,7 @@
 import React from 'react';
 import {Breadcrumb,Form,Row,Col,Input,Button,Table,Tooltip,Pagination,Select,Popconfirm,message,Switch,Tag} from 'antd';
 import {withParams} from '../utils/routerUtil';
+import {withTranslation} from 'react-i18next';
 import { Link } from 'react-router';
 const FormItem = Form.Item;
 
@@ -56,7 +57,7 @@ class Strategy extends React.Component{
                     tData:data.data.page.list,
                     pageNo:data.data.page.pageNum,
                     rowCount:data.data.page.rowCount
-                }); 
+                });
             });
     }
 
@@ -85,83 +86,87 @@ class Strategy extends React.Component{
     }
 
     deleteStrategy=(id)=>{
+        const { t } = this.props;
         FetchUtil('/strategy/','DELETE','['+id+']',
         	(data) => {
-                message.info('删除成功!');
+                message.info(t('strategy:strategyList.msg.deleted'));
                 this.fetchTableData();
             });
-    }   
+    }
 
     handleCopy=(id)=>{
+        const { t } = this.props;
         FetchUtil('/strategy/copy','POST',id,
             (data) => {
-                message.info('Copy成功!');
+                message.info(t('strategy:strategyList.msg.copied'));
                 this.fetchTableData();
             });
     }
     changeStatus=(id, checked)=>{
+        const { t } = this.props;
         console.log(`switch to ${id}, ${checked}`);
         if (checked) {
             FetchUtil('/strategy/enable/' + id, 'POST','',
                 (data) => {
-                    message.info('已启用!');
+                    message.info(t('strategy:strategyList.msg.enabled'));
                 });
         } else {
             FetchUtil('/strategy/disable/' + id, 'POST','',
                 (data) => {
-                    message.info('已停用!');
-                });   
+                    message.info(t('strategy:strategyList.msg.disabled'));
+                });
         }
     }
     render(){
+        const { t } = this.props;
         /*定义表格列*/
         const columns = [
         {
-            title: '序号',
+            title: t('strategy:strategyList.col.index'),
             dataIndex: 'id',
-            render:(t,r,i)=>{
+            render:(v,r,i)=>{
                 return i+1;
             }
         },
         {
-            title: '策略名',
+            title: t('strategy:strategyList.col.name'),
             dataIndex: 'label'
         },{
-            title: '类型',
+            title: t('strategy:strategyList.col.type'),
             dataIndex: 'type',
-            render: (t) => {
-                const x = strategyTypeOf(t);
-                return <Tag color={x.color}>{x.label}</Tag>;
+            render: (v) => {
+                const x = strategyTypeOf(v);
+                return <Tag color={x.color}>{t('strategy:type.'+x.value)}</Tag>;
             }
         },{
-            title: '备注',
+            title: t('strategy:strategyList.col.comment'),
             dataIndex: 'comment'
         },{
-            title: '警戒值',
+            title: t('strategy:strategyList.col.median'),
             dataIndex: 'median'
         },{
-            title: '拒绝值',
+            title: t('strategy:strategyList.col.high'),
             dataIndex: 'high'
         },{
-            title: '操作',
+            title: t('strategy:strategyList.col.action'),
             dataIndex: 'handle',
             render:
-                (t,r,i) => {
+                (v,r,i) => {
                     return(
                     <span>
-                        <Tooltip title="复制"><a onClick={this.handleCopy.bind(this,r.id)}>复制</a></Tooltip>
+                        <Tooltip title={t('strategy:strategyList.action.copy')}><a onClick={this.handleCopy.bind(this,r.id)}>{t('strategy:strategyList.action.copy')}</a></Tooltip>
                         <span className="ant-divider"></span>
                     	<EditStrategy scenarioId={this.props.params.id} row={r} reload={this.fetchTableData}/>
                         <span className="ant-divider"></span>
-                    	<Tooltip title={strategyTypeOf(r.type).label + '配置'}>
-                            <Link to={"/strategyDetail/"+r.scenarioId+"/"+r.id}>配置</Link>
+                    	<Tooltip title={t('strategy:strategyList.action.configTip', {type: t('strategy:type.'+strategyTypeOf(r.type).value)})}>
+                            <Link to={"/strategyDetail/"+r.scenarioId+"/"+r.id}>{t('strategy:strategyList.action.config')}</Link>
                         </Tooltip>
                         <span className="ant-divider"></span>
-                        <Popconfirm placement="bottomRight" title={'确认删除该策略吗？'} onConfirm={this.deleteStrategy.bind(this,r.id)}>
-                            <Tooltip title="删除"><a style={{color:'#FD5B5B'}}>删除</a></Tooltip>
+                        <Popconfirm placement="bottomRight" title={t('strategy:strategyList.action.deleteConfirm')} onConfirm={this.deleteStrategy.bind(this,r.id)}>
+                            <Tooltip title={t('strategy:strategyList.action.delete')}><a style={{color:'#FD5B5B'}}>{t('strategy:strategyList.action.delete')}</a></Tooltip>
                         </Popconfirm>
                         <span className="ant-divider"></span>
-                        <Switch checkedChildren={'开'} unCheckedChildren={'关'}  checked={r.status > 0} onChange={this.changeStatus.bind(this, r.id)} />
+                        <Switch checkedChildren={t('strategy:strategyList.switch.on')} unCheckedChildren={t('strategy:strategyList.switch.off')}  checked={r.status > 0} onChange={this.changeStatus.bind(this, r.id)} />
                     </span>
                 );
                 }
@@ -171,7 +176,7 @@ class Strategy extends React.Component{
             <div className="ant-layout-content">
                 <div id="header">
                     <Form layout="inline">
-                        <FormItem label="策略名：">
+                        <FormItem label={t('strategy:strategyList.form.label')}>
                             <Input value={this.state.name} name="name" id="blue" onChange={this.handleChange}/>
                         </FormItem>
                         {' '}
@@ -189,8 +194,8 @@ class Strategy extends React.Component{
                                 return true;
                             }
                         })}
-                        columns={columns} 
-                        size="middle" 
+                        columns={columns}
+                        size="middle"
                         pagination={false}
                         loading={this.state.loading}
                         rowKey={record => record.id}
@@ -199,11 +204,12 @@ class Strategy extends React.Component{
                         <div style={{float:"right"}}>
                         <Pagination onChange={this.selectPage} defaultCurrent={this.state.pageNo} total={this.state.rowCount} />
                         </div>
-                    </div>                   
+                    </div>
                 </div>
             </div>
         );
     }
 }
 
-export default withParams(Strategy);
+// HOC 顺序（全站范式）：withTranslation 包最内层，业务 HOC（withParams 等）在外
+export default withParams(withTranslation()(Strategy));

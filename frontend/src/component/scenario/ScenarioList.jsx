@@ -1,6 +1,7 @@
 import React from 'react';
 import {Breadcrumb,Form,Input,Table,Tooltip,Pagination,Popconfirm,message,Modal} from 'antd';
 import { Link } from 'react-router';
+import {withTranslation} from 'react-i18next';
 const FormItem = Form.Item;
 
 import AddScenario from './modal/AddScenario';
@@ -15,7 +16,7 @@ import './Scenario.less';
 import {FetchUtil} from '../utils/fetchUtil';
 import {trim} from '../utils/validateUtil';
 
-export default class ScenarioList extends React.Component{
+class ScenarioList extends React.Component{
     constructor(props){
         super(props);
 
@@ -75,6 +76,7 @@ export default class ScenarioList extends React.Component{
     }
 
     copyModel=(r)=>{
+        const { t } = this.props;
         var param={};
         param.id=r.id;
         param.scenarioName=r.scenarioName;
@@ -87,7 +89,7 @@ export default class ScenarioList extends React.Component{
         FetchUtil('/scenario/copy','POST',JSON.stringify(param),
             (data) => {
                 if(data.success){
-                    message.success('复制成功!');
+                    message.success(t('scenario:list.msg.copied'));
                 }
                 else{
                     message.error(data.msg);
@@ -101,10 +103,11 @@ export default class ScenarioList extends React.Component{
     }
 
     deleteModel=(id)=>{
+        const { t } = this.props;
         FetchUtil('/scenario/','DELETE','['+id+']',
             (data) => {
                 if(data.success){
-                    message.success('删除成功!');
+                    message.success(t('scenario:list.msg.deleted'));
                 }
                 else{
                     message.error(data.msg);
@@ -115,13 +118,14 @@ export default class ScenarioList extends React.Component{
 
     // 导出策略包（v3.2）：blob 下载（带鉴权头，Content-Disposition 同源可读）
     exportModel=(r)=>{
+        const { t } = this.props;
         fetch('/services/v1/scenario/export/' + r.id, {
             method: 'GET',
             credentials: 'include',
             headers: {'x-auth-token': localStorage.getItem('x-auth-token')}
         }).then((res) => {
             if(!res.ok){
-                message.error('导出失败：场景不存在或服务异常');
+                message.error(t('scenario:list.msg.exportFailedNoService'));
                 return null;
             }
             const disposition = res.headers.get('content-disposition') || '';
@@ -141,56 +145,57 @@ export default class ScenarioList extends React.Component{
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            message.success('导出成功');
+            message.success(t('scenario:list.msg.exportSuccess'));
         }).catch((e) => {
-            message.error('导出失败：' + e.message);
+            message.error(t('scenario:list.msg.exportFailed', {msg: e.message}));
         });
     }
 
     render(){
+        const { t } = this.props;
         let showGuid=function(guid){
             Modal.info({
-                title: '通过接口上传请携带此参数',
+                title: t('scenario:list.guid.title'),
                 content: 'guid:'+guid,
             });
         }
         /*定义表格列*/
         const columns = [
         {
-            title: '序号',
+            title: t('scenario:list.column.index'),
             dataIndex: 'id',
-            render:(t,r,i)=>{
+            render:(v,r,i)=>{
                 return i+1;
             }
         },
         {
-            title: '场景名',
+            title: t('scenario:list.column.scenarioName'),
             dataIndex: 'label'
         },
         {
-            title: '实体名',
+            title: t('scenario:list.column.entityName'),
             dataIndex: 'entityName'
         }, {
-            title: '事件ID',
+            title: t('scenario:list.column.eventId'),
             dataIndex: 'entryName'
         }, {
-            title: '唯一标识',
+            title: t('scenario:list.column.uniqueKey'),
             dataIndex: 'guid',
-            render:(t,r,i)=>{
-                return <a onClick={showGuid.bind(this,r.guid)}>查看</a>;
+            render:(v,r,i)=>{
+                return <a onClick={showGuid.bind(this,r.guid)}>{t('scenario:list.column.view')}</a>;
             }
         },{
-            title: '事件时间',
+            title: t('scenario:list.column.eventTime'),
             dataIndex: 'referenceDate'
         },{
-            title: '操作',
+            title: t('scenario:list.column.actions'),
             dataIndex: 'handle',
             render: 
                 (t,r,i) => {
                     return(
                     <span>
                         {r.entityName?
-                        <Tooltip title="进入场景"><Link to={"/field/"+r.id}>进入场景</Link></Tooltip>                        
+                        <Tooltip title={t('scenario:list.action.enter')}><Link to={"/field/"+r.id}>{t('scenario:list.action.enter')}</Link></Tooltip>                        
                         :
                         <StaticField row={r} reload={this.fetchTableData}/>
                         }
@@ -201,12 +206,12 @@ export default class ScenarioList extends React.Component{
                         ''
                         }
                         {r.entityName?<span className="ant-divider"></span>:''}
-                        <Tooltip title="导出策略包 json（v3.2）"><a onClick={this.exportModel.bind(this,r)}>导出</a></Tooltip>
+                        <Tooltip title={t('scenario:list.action.exportTip')}><a onClick={this.exportModel.bind(this,r)}>{t('scenario:list.action.export')}</a></Tooltip>
                         <span className="ant-divider"></span>
 
                         <EditScenario tData={this.state.tData} row={r} reload={this.fetchTableData}/><span className="ant-divider"></span>
-                        <Popconfirm placement="bottomRight" title={'确认删除该场景吗？'} onConfirm={this.deleteModel.bind(this,r.id)}>
-                            <Tooltip title="删除"><a style={{color:'#FD5B5B'}}>删除</a></Tooltip>
+                        <Popconfirm placement="bottomRight" title={t('scenario:list.delete.confirm')} onConfirm={this.deleteModel.bind(this,r.id)}>
+                            <Tooltip title={t('scenario:list.action.delete')}><a style={{color:'#FD5B5B'}}>{t('scenario:list.action.delete')}</a></Tooltip>
                         </Popconfirm>
                     </span>
                 );
@@ -216,13 +221,13 @@ export default class ScenarioList extends React.Component{
         return (
             <div className="ant-layout-wrapper"> 
                 <div className="ant-layout-breadcrumb">
-                    <Breadcrumb items={[{title:'首页'},{title:'场景列表'}]}/>
+                    <Breadcrumb items={[{title:t('scenario:list.breadcrumb.home')},{title:t('scenario:list.breadcrumb.title')}]}/>
                 </div>
                 <div className="ant-layout-container">
                     <div className="ant-layout-content">
                         <div id="header">
                             <Form layout="inline">
-                                        <FormItem label="场景名：">
+                                        <FormItem label={t('scenario:list.form.scenarioName')}>
                                             <Input value={this.state.scenarioName} name="scenarioName" id="blue" onChange={this.handleChange}/>
                                         </FormItem>
                                         {' '}
@@ -262,3 +267,5 @@ export default class ScenarioList extends React.Component{
         );
     }
 }
+
+export default withTranslation()(ScenarioList);

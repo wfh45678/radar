@@ -1,5 +1,6 @@
 import React from 'react';
 import {Button, Checkbox, Select, Radio, Switch, Form, Row, Col, Modal, Input, InputNumber, Cascader, Tooltip, message} from 'antd';
+import {withTranslation} from 'react-i18next';
 import {QuestionCircleOutlined} from '@ant-design/icons';
 
 const FormItem = Form.Item;
@@ -8,7 +9,7 @@ const RadioGroup = Radio.Group;
 import {FetchUtil} from '../../utils/fetchUtil';
 import {trim} from '../../utils/validateUtil';
 
-export default class AddDataList extends React.Component{
+class AddDataList extends React.Component{
 
 	constructor(props){
 		super(props);
@@ -52,10 +53,11 @@ export default class AddDataList extends React.Component{
 	}
 
 	handleSubmit=(validated)=>{
+		const { t } = this.props;
 		if(!validated){
 			Modal.error({
-			    title: '提交失败',
-			    content: '请确认表单内容输入正确',
+			    title: t('datalist:add.msg.submitFailed'),
+			    content: t('datalist:add.msg.invalidForm'),
 			  });
 		}
 		else{
@@ -70,7 +72,7 @@ export default class AddDataList extends React.Component{
 		    FetchUtil('/datalist/','PUT',JSON.stringify(param),
 		    	(data) => {
 		    		if(data.success){
-		    			message.success('添加成功');
+			    			message.success(t('datalist:add.msg.addSuccess'));
 		    		}else{
 		    			message.error(data.msg);
 		    		}
@@ -89,6 +91,7 @@ export default class AddDataList extends React.Component{
 	}
 
 	render(){
+		const { t } = this.props;
 		const formItemLayout = {
             labelCol: { span: 6 },
             wrapperCol: { span: 16 },
@@ -107,48 +110,48 @@ export default class AddDataList extends React.Component{
         let isValidated=true;
 		
 		if(!this.state.label){
-			validate.label.help='请输入名单名称';
+			validate.label.help=t('datalist:add.validate.nameRequired');
 			validate.label.status='warning';
 			isValidated=false;
 		}else {
 			let reg = /^[\u4e00-\u9fa5 \w]{2,20}$/;
 			let label = this.state.label;
 			if(!reg.test(label)){
-				validate.label.help='按照提示输入正确的显示名称';
+				validate.label.help=t('datalist:add.validate.nameInvalid');
 				validate.label.status='error';
 				isValidated=false;
 
 			}
 		}
         if(!this.state.listType){
-        	validate.listType.help='请选择名单类型';
+        	validate.listType.help=t('datalist:add.validate.typeRequired');
         	validate.listType.status='warning';
         	isValidated=false;
         }
 
 		return (
 			<span>
-				<Button onClick={this.showModal} type="primary">新增</Button>
-				<Modal title="编辑字段" open={this.state.open} onOk={this.handleSubmit.bind(this,isValidated)} onCancel={this.handleCancel}>
+				<Button onClick={this.showModal} type="primary">{t('datalist:add.button.add')}</Button>
+				<Modal title={t('datalist:add.modal.title')} open={this.state.open} onOk={this.handleSubmit.bind(this,isValidated)} onCancel={this.handleCancel}>
                     <Form>
-                        <FormItem {...formItemLayout} label="名单名称：" help={validate.label.help} validateStatus={validate.label.status}>
+                        <FormItem {...formItemLayout} label={t('datalist:add.form.name')} help={validate.label.help} validateStatus={validate.label.status}>
 							<Row>
 								<Col span={20}>
 									<Input type="text" name="label" value={this.state.label} onChange={this.handleChange}/>
                             	</Col>
                             	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={'列表显示名称，一般为中文，如"注册手机黑名单"'}>
+		                            <Tooltip placement="right" title={t('datalist:add.form.nameTip')}>
 		                            	<QuestionCircleOutlined style={{fontSize:16}}/>
 		                            </Tooltip>
                             	</Col>
                             </Row>
                         </FormItem>
 
-                        <FormItem {...formItemLayout} label="备注：">
+                        <FormItem {...formItemLayout} label={t('datalist:add.form.remark')}>
                             <Input type="text" name="comment" value={this.state.comment} onChange={this.handleChange}/>
                         </FormItem>
-                        <FormItem {...formItemLayout} label="名单类型：" help={validate.listType.help} validateStatus={validate.listType.status}>
-                            <Select value={this.state.listType} style={{ width: 120 }} onChange={this.handleSelect.bind(this,'listType')} options={[{label:'请选择', value:''}, {label:'黑名单', value:'BLACK'}, {label:'白名单', value:'WHITE'}]}/>
+                        <FormItem {...formItemLayout} label={t('datalist:add.form.type')} help={validate.listType.help} validateStatus={validate.listType.status}>
+                            <Select value={this.state.listType} style={{ width: 120 }} onChange={this.handleSelect.bind(this,'listType')} options={[{label:t('datalist:add.option.pleaseSelect'), value:''}, {label:t('datalist:add.option.blacklist'), value:'BLACK'}, {label:t('datalist:add.option.whitelist'), value:'WHITE'}]}/>
                         </FormItem>
                     </Form>
                 </Modal>
@@ -157,3 +160,5 @@ export default class AddDataList extends React.Component{
 	}
 
 }
+
+export default withTranslation()(AddDataList);

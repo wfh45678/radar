@@ -1,5 +1,6 @@
 import React,{Component} from 'react';
 import {withParams} from '../utils/routerUtil';
+import {withTranslation} from 'react-i18next';
 import {Breadcrumb, Form, Row, Col, Input, Button, Table, Tooltip, Pagination, Select, Popconfirm, message, Timeline} from 'antd';
 import {LeftCircleOutlined} from '@ant-design/icons';
 import CollapseGroup from '../common/CollapseGroup';
@@ -98,10 +99,11 @@ class HistoryRecordList extends Component{
     }
 
     render(){
+        const { t } = this.props;
         return (
             <div className="ant-layout-content">
                 <div id="header" style={{fontSize:'16px',marginBottom:'20px'}}>
-                    <Link to={"/ruleList/"+this.props.params.id+"/"+this.props.params.strategyId}><LeftCircleOutlined style={{marginRight:'10px'}}/>{this.state.label}</Link><span style={{marginLeft:'20px'}}>历史记录</span>
+                    <Link to={"/ruleList/"+this.props.params.id+"/"+this.props.params.strategyId}><LeftCircleOutlined style={{marginRight:'10px'}}/>{this.state.label}</Link><span style={{marginLeft:'20px'}}>{t('strategy:historyRecordList.title')}</span>
                 </div>
 
                 <Timeline style={{marginLeft:'150px'}}>
@@ -121,4 +123,5 @@ class HistoryRecordList extends Component{
     }
 }
 
-export default withParams(HistoryRecordList);
+// HOC 顺序（全站范式）：withTranslation 包最内层，业务 HOC（withParams 等）在外
+export default withParams(withTranslation()(HistoryRecordList));

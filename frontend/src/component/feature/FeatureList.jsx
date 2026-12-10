@@ -1,5 +1,6 @@
 import React from 'react';
 import {Form, Row, Col, Input, Button, Table, Tooltip, Popconfirm, message, Switch, Tag} from 'antd';
+import {withTranslation} from 'react-i18next';
 import {withParams} from '../utils/routerUtil';
 import { Link } from 'react-router';
 const FormItem = Form.Item;
@@ -61,65 +62,68 @@ class FeatureList extends React.Component {
     }
 
     deleteFeature = (id) => {
+        const { t } = this.props;
         FetchUtil('/feature', 'DELETE', '[' + id + ']',
             (data) => {
-                message.info('删除成功!');
+                message.info(t('feature:list.deleteOk'));
                 this.fetchTableData();
             });
     }
 
     changeStatus = (id, checked) => {
+        const { t } = this.props;
         FetchUtil('/feature/' + (checked ? 'enable/' : 'disable/') + id, 'POST', '',
             (data) => {
-                message.info(checked ? '已启用!' : '已停用!');
+                message.info(checked ? t('feature:list.enabledOk') : t('feature:list.disabledOk'));
                 this.fetchTableData();
             });
     }
 
     render() {
+        const { t } = this.props;
         const columns = [
             {
-                title: '序号',
+                title: t('feature:list.col.index'),
                 dataIndex: 'id',
                 render: (t, r, i) => i + 1
             },
             {
-                title: '特征名',
+                title: t('feature:list.col.name'),
                 dataIndex: 'label'
             }, {
-                title: '标识',
+                title: t('feature:list.col.identifier'),
                 dataIndex: 'featureName'
             }, {
-                title: '类型',
+                title: t('feature:list.col.type'),
                 dataIndex: 'type',
-                render: (t) => {
-                    const x = featureTypeOf(t);
-                    return <Tag color={x.color}>{x.label}</Tag>;
+                render: (v) => {
+                    const x = featureTypeOf(v);
+                    return <Tag color={x.color}>{t('feature:type.' + x.value, {defaultValue: x.value})}</Tag>;
                 }
             }, {
-                title: '阶段',
+                title: t('feature:list.col.stage'),
                 dataIndex: 'type',
-                render: (t) => FEATURE_STAGES[t] || '-'
+                render: (v) => FEATURE_STAGES[v] ? t('feature:stage.' + FEATURE_STAGES[v]) : '-'
             }, {
-                title: '顺序',
+                title: t('feature:list.col.order'),
                 dataIndex: 'orderNo',
                 width: 70
             }, {
-                title: '备注',
+                title: t('feature:list.col.comment'),
                 dataIndex: 'comment'
             }, {
-                title: '操作',
+                title: t('feature:list.col.handle'),
                 dataIndex: 'handle',
-                render: (t, r) => (
+                render: (v, r) => (
                     <span>
                         <FeatureModal scenarioId={this.props.params.id} row={r} reload={this.fetchTableData}/>
                         <span className="ant-divider"></span>
-                        <Popconfirm placement="bottomRight" title={'确认删除该特征吗？'}
+                        <Popconfirm placement="bottomRight" title={t('feature:list.deleteConfirm')}
                             onConfirm={this.deleteFeature.bind(this, r.id)}>
-                            <Tooltip title="删除"><a style={{color: '#FD5B5B'}}>删除</a></Tooltip>
+                            <Tooltip title={t('feature:list.delete')}><a style={{color: '#FD5B5B'}}>{t('feature:list.delete')}</a></Tooltip>
                         </Popconfirm>
                         <span className="ant-divider"></span>
-                        <Switch checkedChildren={'开'} unCheckedChildren={'关'} checked={r.status > 0}
+                        <Switch checkedChildren={t('feature:list.on')} unCheckedChildren={t('feature:list.off')} checked={r.status > 0}
                             onChange={this.changeStatus.bind(this, r.id)}/>
                     </span>
                 )
@@ -129,18 +133,18 @@ class FeatureList extends React.Component {
             <div className="ant-layout-content">
                 <div id="header">
                     <Form layout="inline">
-                        <FormItem label="特征名：">
+                        <FormItem label={t('feature:list.nameLabel')}>
                             <Input value={this.state.label} name="label" onChange={this.handleChange}/>
                         </FormItem>
                         {' '}
                         <Button type="primary" onClick={() => {
                             this.setState({label: ''}, () => this.fetchTableData());
-                        }}>查询</Button>
+                        }}>{t('feature:list.search')}</Button>
                         {' '}
                         <FeatureModal scenarioId={this.props.params.id} reload={this.fetchTableData}/>
                         {' '}
-                        <Tooltip title="规则与策略通过 features.<特征名> 引用特征值">
-                            <a style={{color: '#999'}}>引用方式：features.&lt;特征名&gt;</a>
+                        <Tooltip title={t('feature:list.referenceTip')}>
+                            <a style={{color: '#999'}}>{t('feature:list.reference')}</a>
                         </Tooltip>
                     </Form>
                 </div>
@@ -158,4 +162,5 @@ class FeatureList extends React.Component {
     }
 }
 
-export default withParams(FeatureList);
+// HOC 顺序（全站范式，T2 照抄）：withTranslation 包最内层，业务 HOC（withParams）在外
+export default withParams(withTranslation()(FeatureList));

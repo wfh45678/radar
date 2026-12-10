@@ -1,6 +1,7 @@
 ﻿import React from 'react';
 import {Form,Button,Table,Pagination,Input,Select,Modal,DatePicker,Cascader,message} from 'antd';
 import {RobotOutlined} from '@ant-design/icons';
+import {withTranslation,Trans} from 'react-i18next';
 import {withParams, withOutletCtx} from '../utils/routerUtil';
 import dayjs from 'dayjs';
 
@@ -200,10 +201,11 @@ class Rule extends React.Component{
     }
 
     showModal=(record)=>{
+        const { t } = this.props;
         const hitsDetail=record.hitsDetail;
         const strategies=record.strategies;
         const columns=[{
-            title: '序号',
+            title: t('report:ruleHits.detail.index'),
             dataIndex: 'id',
             key:'id',
             width:50,
@@ -211,11 +213,11 @@ class Rule extends React.Component{
                 return i+1;
             }
         },{
-            title: '命中规则',
+            title: t('report:ruleHits.detail.hitRule'),
             dataIndex: 'desc',
             key: 'rule'
         },{
-            title: '得分',
+            title: t('report:ruleHits.detail.score'),
             dataIndex:'value'
         }];
         let data=[];
@@ -226,7 +228,7 @@ class Rule extends React.Component{
         }
 
         const columnsStrategy=[{
-            title: '序号',
+            title: t('report:ruleHits.detail.index'),
             dataIndex: 'id',
             key:'id',
             width:50,
@@ -234,34 +236,34 @@ class Rule extends React.Component{
                 return i+1;
             }
         },{
-            title: '策略名称',
+            title: t('report:ruleHits.detail.strategyName'),
             dataIndex: 'name',
         },{
-            title: '得分',
+            title: t('report:ruleHits.detail.score'),
             dataIndex:'score'
         },{
-            title: '处理结果',
+            title: t('report:ruleHits.detail.decision'),
             dataIndex:'risk'
         }];
         let dataStrategy=[];
         for(var Keys in strategies){
             strategies[Keys].name = Keys;
             if(strategies[Keys].risk === 'pass'){
-                strategies[Keys].risk = '通过';
+                strategies[Keys].risk = t('report:ruleHits.risk.pass');
             }else if(strategies[Keys].risk === 'review'){
-                strategies[Keys].risk = '人工审核';
+                strategies[Keys].risk = t('report:ruleHits.risk.review');
             }else if(strategies[Keys].risk === 'reject'){
-                strategies[Keys].risk = '拒绝';
+                strategies[Keys].risk = t('report:ruleHits.risk.reject');
             }
             dataStrategy.push(strategies[Keys]);
         }
 
         Modal.info({
-            title: '风险详情',
+            title: t('report:ruleHits.detail.title'),
             width:600,
             content: (
                 <div style={{paddingTop:20}}>
-                    <h3>命中明细</h3>
+                    <h3>{t('report:ruleHits.detail.hitsTitle')}</h3>
                     <Table
                         dataSource={data}
                         columns={columns}
@@ -270,7 +272,7 @@ class Rule extends React.Component{
                         pagination={false}
                         loading={this.state.loading}
                     />
-                    <h3 style={{paddingTop:20}}>策略明细</h3>
+                    <h3 style={{paddingTop:20}}>{t('report:ruleHits.detail.strategyTitle')}</h3>
                     <Table
                         dataSource={dataStrategy}
                         columns={columnsStrategy}
@@ -281,7 +283,7 @@ class Rule extends React.Component{
                     />
                     {this.state.aiEnabled
                         ? <Button type="primary" ghost icon={<RobotOutlined/>} style={{marginTop:16}}
-                            onClick={()=>this.openAiExplain(record)}>AI 解释</Button>
+                            onClick={()=>this.openAiExplain(record)}>{t('report:ruleHits.detail.aiBtn')}</Button>
                         : null}
                 </div>
             )
@@ -290,21 +292,23 @@ class Rule extends React.Component{
 
     /** v6.0：AI 决策解释（流式弹窗）。未配置 AI 时按钮不渲染（降级约定）。 */
     openAiExplain=(record)=>{
+        const { t } = this.props;
         const raw=record&&record['__raw'];
         const entryName=(this.props.model&&this.props.model.entryName)
             ||this.state.modelEntryName||'eventId';
         const reqId=raw&&raw.fields?raw.fields[entryName]:null;
         if(!reqId){
-            message.warning('无法定位事件唯一键（entryName='+entryName+'），请检查场景入参配置');
+            message.warning(t('report:ruleHits.ai.noEntry', {entryName:entryName}));
             return;
         }
         this.setState({aiExplain:{open:true,url:'/ai/explain/decision/'+this.props.scenarioId,body:{reqId:reqId}}});
     }
 
     render(){
+        const { t } = this.props;
         let columns = [
             {
-                title: '序号',
+                title: t('report:ruleHits.list.index'),
                 dataIndex: 'id',
                 key:'id',
                 width:50,
@@ -383,33 +387,33 @@ class Rule extends React.Component{
             <div className="ant-layout-content">
                 <div id="header">
                     <Form layout="inline">
-                        <FormItem label="选择策略：">
+                        <FormItem label={t('report:ruleHits.filter.strategyLabel')}>
                             <Select dropdownMatchSelectWidth={false} value={this.state.strategyName} onChange={this.handleSelect.bind(this,'strategyName')} style={{width:100}}
                                 options={this.props.strategyList.map((info)=>({label:info.label, value:info.value}))}
                             />
                         </FormItem>
-                        <FormItem label="选择规则：">
+                        <FormItem label={t('report:ruleHits.filter.ruleLabel')}>
                             <Select dropdownMatchSelectWidth={false} value={this.state.ruleId} onChange={this.handleSelect.bind(this,'ruleId')} style={{width:100}}
                                 options={ruleList==undefined?[]:ruleList.map((info)=>({label:info.label, value:info.type}))}
                             />
                         </FormItem>
                         &nbsp;&nbsp;&nbsp;&nbsp;
 
-                        <FormItem label="处理结果：">
+                        <FormItem label={t('report:ruleHits.filter.decisionLabel')}>
                             <Select dropdownMatchSelectWidth={false} value={this.state.risk} onChange={this.handleSelect.bind(this,'risk')} style={{width:100}}
-                                options={[{label:'通过', value:'pass'},{label:'人工审核', value:'review'},{label:'拒绝', value:'reject'}]}
+                                options={[{label:t('report:ruleHits.risk.pass'), value:'pass'},{label:t('report:ruleHits.risk.review'), value:'review'},{label:t('report:ruleHits.risk.reject'), value:'reject'}]}
                             />
                         </FormItem>
                         &nbsp;&nbsp;&nbsp;&nbsp;
 
-                        <FormItem label="起始时间">
+                        <FormItem label={t('report:ruleHits.filter.timeLabel')}>
                             <Select dropdownMatchSelectWidth={false} showSearch defaultValue='-3' onChange={this.handleChangeDate} style={{width:100,marginRight:10}}
-                                options={[{label:'三天内', value:'-3'},{label:'七天内', value:'-7'},{label:'一月内', value:'-1'}]}
+                                options={[{label:t('report:ruleHits.filter.range3d'), value:'-3'},{label:t('report:ruleHits.filter.range7d'), value:'-7'},{label:t('report:ruleHits.filter.range1m'), value:'-1'}]}
                             />
                             <RangePicker value={[this.state.beginTime,this.state.endTime]} showTime format="YYYY/MM/DD HH:mm:ss" onChange={this.handleCalendar} />
                         </FormItem>
 
-                        <Button type="primary" onClick={this.handleSearch}>查询</Button>
+                        <Button type="primary" onClick={this.handleSearch}>{t('report:ruleHits.filter.search')}</Button>
                         {' '}
                     </Form>
                 </div>
@@ -434,11 +438,12 @@ class Rule extends React.Component{
                 </div>
                 {this.state.aiExplain
                     ? <AiExplainModal open={this.state.aiExplain.open} url={this.state.aiExplain.url}
-                        body={this.state.aiExplain.body} title="AI 决策解释"
+                        body={this.state.aiExplain.body} title={t('report:ruleHits.ai.title')}
                         onClose={()=>this.setState({aiExplain:null})}/>
                     : null}
             </div>);
     }
 }
 
-export default withParams(withOutletCtx(Rule));
+// HOC 顺序（全站范式，T2 照抄）：withTranslation 包最内层，业务 HOC（withParams/withOutletCtx 等）在外
+export default withParams(withOutletCtx(withTranslation()(Rule)));

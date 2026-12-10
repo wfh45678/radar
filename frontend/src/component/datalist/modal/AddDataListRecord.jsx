@@ -1,5 +1,6 @@
 import React from 'react';
 import {Button, Checkbox, Select, Radio, Switch, Form, Row, Col, Modal, Input, InputNumber, Cascader, Tooltip, Upload, message} from 'antd';
+import {withTranslation} from 'react-i18next';
 import {UploadOutlined} from '@ant-design/icons';
 
 const FormItem = Form.Item;
@@ -8,7 +9,7 @@ const RadioGroup = Radio.Group;
 import {FetchUtil} from '../../utils/fetchUtil';
 import {trim} from '../../utils/validateUtil';
 
-export default class AddDataListRecord extends React.Component{
+class AddDataListRecord extends React.Component{
 
 	constructor(props){
 		super(props);
@@ -90,6 +91,7 @@ export default class AddDataListRecord extends React.Component{
 		})
 	}
 	render(){
+		const { t } = this.props;
 		const formItemLayout = {
             labelCol: { span: 6 },
             wrapperCol: { span: 16 },
@@ -115,10 +117,10 @@ export default class AddDataListRecord extends React.Component{
         let valueArr=this.state.dataRecord.split(',');
 		return (
 			<span>
-				<Button onClick={this.showModal} type="primary">新增</Button> &nbsp;&nbsp;
-				<Button onClick={this.showModal2} type="primary">导入数据</Button>
-				<span>&nbsp;&nbsp;</span> <a href="/res/dataRecord_temp.xlsx">下载数据模板</a>
-				<Modal title="新增记录" open={this.state.open} onOk={this.handleSubmit} onCancel={this.handleCancel}>
+				<Button onClick={this.showModal} type="primary">{t('datalist:recordAdd.button.add')}</Button> &nbsp;&nbsp;
+				<Button onClick={this.showModal2} type="primary">{t('datalist:recordAdd.button.import')}</Button>
+				<span>&nbsp;&nbsp;</span> <a href="/res/dataRecord_temp.xlsx">{t('datalist:recordAdd.button.downloadTemplate')}</a>
+				<Modal title={t('datalist:recordAdd.modal.addTitle')} open={this.state.open} onOk={this.handleSubmit} onCancel={this.handleCancel}>
                     <Form>
                     	{this.props.metaList.map(function(info,i){
                     		return (
@@ -129,7 +131,7 @@ export default class AddDataListRecord extends React.Component{
                     	}.bind(this))}                                                                
                     </Form>
                 </Modal>
-                <Modal title="导入数据" open={this.state.importVisible} onCancel={this.handleCancel2} onOk={this.handleCancel2}>
+                <Modal title={t('datalist:recordAdd.modal.importTitle')} open={this.state.importVisible} onCancel={this.handleCancel2} onOk={this.handleCancel2}>
 					<Upload {...uploadProps}>
 					    <Button>
 					      <UploadOutlined /> Click to Upload
@@ -141,3 +143,5 @@ export default class AddDataListRecord extends React.Component{
 	}
 
 }
+
+export default withTranslation()(AddDataListRecord);

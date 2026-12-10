@@ -1,5 +1,6 @@
 import React,{Component} from 'react';
 import {withParams} from '../utils/routerUtil';
+import {withTranslation} from 'react-i18next';
 import {Breadcrumb, Form, Row, Col, Input, Button, Table, Tooltip, Pagination, Select, Popconfirm, message, Spin} from 'antd';
 import {RobotOutlined} from '@ant-design/icons';
 import CollapseGroup from '../common/CollapseGroup';
@@ -135,16 +136,17 @@ class RuleList extends Component{
     }
 
     handleDelete=(index)=>{
+        const { t } = this.props;
         let tData=this.state.tData;
         let id=tData[index].id;
         if(id!=0){
             FetchUtil('/rule/','DELETE','['+id+']',
             	(data) => {
                 	if(data.success==true){
-                    	message.success('删除成功!');
+                    	message.success(t('strategy:ruleList.msg.deleted'));
                 	}
                 	else{
-                		message.error('删除失败！');
+                		message.error(t('strategy:ruleList.msg.deleteFailed'));
                 	}
                     this.fetchTableData();
                 });
@@ -158,16 +160,17 @@ class RuleList extends Component{
     }
 
     handleSwitch=(rule)=>{
+        const { t } = this.props;
         rule.status=(rule.status==0?1:0);
 
         FetchUtil('/rule/','PUT',JSON.stringify(rule),
             (data) => {
                 if(data.success==true){
                     if(rule.status==1){
-                        message.success('启用成功!');
+                        message.success(t('strategy:ruleList.msg.enabled'));
                     }
                     else{
-                        message.success('禁用成功!');
+                        message.success(t('strategy:ruleList.msg.disabled'));
                     }
                 }
                 else{
@@ -178,28 +181,29 @@ class RuleList extends Component{
     }
 
     handleReOrder=(ruleOrder=this.state.ruleOrder,showMessage=false)=>{
-        let formData = new FormData(); 
+        const { t } = this.props;
+        let formData = new FormData();
         formData.append("strategyId",this.props.params.strategyId);
         formData.append("ruleOrder",ruleOrder.join(','));
         fetch(fetchVersion+'/strategy/updateOrder',{credentials: 'include',method: 'POST',
             body:formData})
             .then((res) => {
-                if(res.ok){ 
+                if(res.ok){
                     return res.json();
                 }
                 else{
                     Modal.error({
-                        title: '系统错误',
-                        content: '请检查是否有参数配置错误',
+                        title: t('common:error.title'),
+                        content: t('common:error.content'),
                     });
-                } 
+                }
             })
             .then((data)=>{
                 if(showMessage){
-                    message.success('排序成功！');
+                    message.success(t('strategy:ruleList.msg.sorted'));
                 }
             })
-            .catch((e) => { 
+            .catch((e) => {
                 console.log(e.message);
             });
     }
@@ -285,18 +289,19 @@ class RuleList extends Component{
     }
 
     render(){
+        const { t } = this.props;
         return (
                 <div className="ant-layout-content">
                     <div id="header">
                         <Form layout="inline">
-                            <FormItem label="显示名称：">
+                            <FormItem label={t('strategy:ruleList.form.label')}>
                                 <Input value={this.state.label} name="label" id="blue" onChange={this.handleChange}/>
                             </FormItem>
                             {' '}
-                            <Button type="primary" onClick={this.handleAdd}>新增</Button>
+                            <Button type="primary" onClick={this.handleAdd}>{t('strategy:ruleList.toolbar.add')}</Button>
                             {this.state.aiEnabled
                                 ? <Button ghost type="primary" icon={<RobotOutlined/>} style={{marginLeft:8}}
-                                    onClick={()=>this.setState({aiDraftOpen:true})}>AI 起草</Button>
+                                    onClick={()=>this.setState({aiDraftOpen:true})}>{t('strategy:ruleList.toolbar.aiDraft')}</Button>
                                 : null}
                         </Form>
                     </div>
@@ -308,15 +313,15 @@ class RuleList extends Component{
                             var reg = new RegExp('('+ this.state.label+')','gi');
                             return reg.test(info.label);
                         }else {
-                            return  true; 
+                            return  true;
                         }
                     }).map((info,index)=>{
-                        return (<Collapse ruleId={info.id} ruleOrder={this.state.ruleOrder} switcher={info.status=='1'} scenarioId={this.props.params.id} strategyId={this.props.params.strategyId} type="calendar" onSwitch={this.handleSwitch.bind(this,info)} key={info.id?info.id:index} title={info.label?info.label:'新增（请保存）'}>
+                        return (<Collapse ruleId={info.id} ruleOrder={this.state.ruleOrder} switcher={info.status=='1'} scenarioId={this.props.params.id} strategyId={this.props.params.strategyId} type="calendar" onSwitch={this.handleSwitch.bind(this,info)} key={info.id?info.id:index} title={info.label?info.label:t('strategy:ruleList.newTitle')}>
                             <Rule rule={info} scenarioId={this.props.params.id} strategyId={this.props.params.strategyId} fieldList={this.state.fieldList} dataList={this.state.dataList} reload={this.fetchTableData} delete={this.handleDelete.bind(this,index)}/>
                         </Collapse>);
                     })
                     }
-                        
+
                     </CollapseGroup>
                     </Spin>
 
@@ -340,4 +345,5 @@ class RuleList extends Component{
     }
 }
 
-export default withParams(RuleList);
+// HOC 顺序（全站范式）：withTranslation 包最内层，业务 HOC（withParams 等）在外
+export default withParams(withTranslation()(RuleList));

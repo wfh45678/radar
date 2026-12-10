@@ -2,6 +2,7 @@ import React,{Component} from 'react';
 import {Row,Col,Input,Button,Card,Table,Tooltip,Select,InputNumber,Cascader,Tag,Popconfirm,message,Spin,Empty} from 'antd';
 import {PlusOutlined,QuestionCircleOutlined,DeleteOutlined,SaveOutlined,ArrowLeftOutlined,HistoryOutlined} from '@ant-design/icons';
 import {withParams} from '../utils/routerUtil';
+import {withTranslation} from 'react-i18next';
 import { Link } from 'react-router';
 import {FetchUtil} from '../utils/fetchUtil';
 import {strategyTypeOf} from './strategyTypes';
@@ -127,22 +128,24 @@ class ScorecardEditor extends Component{
 
     // ===== 校验与保存 =====
     validate=()=>{
+        const { t } = this.props;
         for(let i=0;i<this.state.features.length;i++){
             const f=this.state.features[i];
-            if(!f.label){ return '第'+(i+1)+'个特征请填写特征名'; }
-            if(!f.name){ return '第'+(i+1)+'个特征请填写特征标识'; }
-            if(!f.column){ return '特征「'+f.label+'」请选择变量'; }
+            if(!f.label){ return t('strategy:scorecard.validate.featureName', {n: i+1}); }
+            if(!f.name){ return t('strategy:scorecard.validate.featureId', {n: i+1}); }
+            if(!f.column){ return t('strategy:scorecard.validate.column', {name: f.label}); }
             for(let j=0;j<f.bins.length;j++){
                 const b=f.bins[j];
-                if(!b.operator){ return '特征「'+f.label+'」分箱'+(j+1)+'请选择操作符'; }
-                if(b.value===undefined||b.value===null||b.value===''){ return '特征「'+f.label+'」分箱'+(j+1)+'请填写阈值/名单'; }
-                if(b.score===undefined||b.score===null||b.score===''){ return '特征「'+f.label+'」分箱'+(j+1)+'请填写分值'; }
+                if(!b.operator){ return t('strategy:scorecard.validate.binOperator', {name: f.label, n: j+1}); }
+                if(b.value===undefined||b.value===null||b.value===''){ return t('strategy:scorecard.validate.binValue', {name: f.label, n: j+1}); }
+                if(b.score===undefined||b.score===null||b.score===''){ return t('strategy:scorecard.validate.binScore', {name: f.label, n: j+1}); }
             }
         }
         return null;
     }
 
     handleSubmit=()=>{
+        const { t } = this.props;
         const error=this.validate();
         if(error){
             message.warning(error);
@@ -183,7 +186,7 @@ class ScorecardEditor extends Component{
             (data) => {
                 this.setState({saving:false});
                 if(data.success){
-                    message.success('评分卡已保存，保存即生效');
+                    message.success(t('strategy:scorecard.msg.saved'));
                 }else{
                     message.error(data.msg);
                 }
@@ -191,6 +194,7 @@ class ScorecardEditor extends Component{
     }
 
     render(){
+        const { t } = this.props;
         const typeInfo=strategyTypeOf(this.state.strategy?this.state.strategy.type:null);
         const binValueInput=(fi,b,bi)=>{
             const isListOp=b.operator==='InList'||b.operator==='NotInList';
@@ -198,39 +202,39 @@ class ScorecardEditor extends Component{
                 return (
                     <Select style={{width:150}} dropdownMatchSelectWidth={false}
                         value={b.value||undefined}
-                        placeholder="选择名单"
+                        placeholder={t('strategy:scorecard.bin.listPlaceholder')}
                         onChange={this.updateBin.bind(this,fi,bi,'value')}
                         options={this.state.dataList.map(op=>({label:op.label,value:op.name}))}/>
                 );
             }
-            return <Input style={{width:150}} value={b.value} onChange={(e)=>this.updateBin(fi,bi,'value',e.target.value)} placeholder="阈值"/>;
+            return <Input style={{width:150}} value={b.value} onChange={(e)=>this.updateBin(fi,bi,'value',e.target.value)} placeholder={t('strategy:scorecard.bin.valuePlaceholder')}/>;
         };
 
         const binColumns=(featureIndex)=>[
             {
-                title:'分箱名', dataIndex:'label', width:140,
-                render:(t,b,bi)=><Input value={b.label} onChange={(e)=>this.updateBin(featureIndex,bi,'label',e.target.value)} placeholder="如 18-25"/>
+                title:t('strategy:scorecard.bin.col.label'), dataIndex:'label', width:140,
+                render:(v,b,bi)=><Input value={b.label} onChange={(e)=>this.updateBin(featureIndex,bi,'label',e.target.value)} placeholder={t('strategy:scorecard.bin.labelPlaceholder')}/>
             },
             {
-                title:'操作符', dataIndex:'operator', width:150,
-                render:(t,b,bi)=>(
+                title:t('strategy:scorecard.bin.col.operator'), dataIndex:'operator', width:150,
+                render:(v,b,bi)=>(
                     <Select style={{width:130}} value={b.operator}
                         onChange={this.updateBin.bind(this,featureIndex,bi,'operator')}
                         options={BIN_OPERATORS.map(op=>({label:op,value:op}))}/>
                 )
             },
             {
-                title:'阈值/名单', dataIndex:'value',
-                render:(t,b,bi)=>binValueInput(featureIndex,b,bi)
+                title:t('strategy:scorecard.bin.col.value'), dataIndex:'value',
+                render:(v,b,bi)=>binValueInput(featureIndex,b,bi)
             },
             {
-                title:'分值', dataIndex:'score', width:120,
-                render:(t,b,bi)=><InputNumber value={b.score} onChange={this.updateBin.bind(this,featureIndex,bi,'score')}/>
+                title:t('strategy:scorecard.bin.col.score'), dataIndex:'score', width:120,
+                render:(v,b,bi)=><InputNumber value={b.score} onChange={this.updateBin.bind(this,featureIndex,bi,'score')}/>
             },
             {
-                title:'操作', width:60,
-                render:(t,b,bi)=>(
-                    <Popconfirm title="确认删除该分箱？" onConfirm={this.removeBin.bind(this,featureIndex,bi)}>
+                title:t('strategy:scorecard.bin.col.action'), width:60,
+                render:(v,b,bi)=>(
+                    <Popconfirm title={t('strategy:scorecard.bin.deleteConfirm')} onConfirm={this.removeBin.bind(this,featureIndex,bi)}>
                         <a style={{color:'#FD5B5B'}}><DeleteOutlined/></a>
                     </Popconfirm>
                 )
@@ -242,17 +246,17 @@ class ScorecardEditor extends Component{
                 <div id="header">
                     <Row>
                         <Col span={16}>
-                            <Link to={"/strategy/"+this.props.params.id}><ArrowLeftOutlined/> 返回策略列表</Link>
-                            {' '}<Tag color={typeInfo.color}>评分卡</Tag>
+                            <Link to={"/strategy/"+this.props.params.id}><ArrowLeftOutlined/> {t('strategy:scorecard.back')}</Link>
+                            {' '}<Tag color={typeInfo.color}>{t('strategy:type.SCORECARD')}</Tag>
                             <span style={{fontWeight:'bold',fontSize:15}}>{this.state.strategy?this.state.strategy.label:''}</span>
-                            <Tooltip placement="right" title={'总分 = 初始分 + Σ(特征首个命中分箱分 × 权重)；总分与策略警戒值/拒绝值比较得出决策'}>
+                            <Tooltip placement="right" title={t('strategy:scorecard.tip.total')}>
                                 <QuestionCircleOutlined style={{fontSize:15,marginLeft:8}}/>
                             </Tooltip>
                         </Col>
                         <Col span={8} style={{textAlign:'right'}}>
                             <Button icon={<HistoryOutlined/>} style={{marginRight:8}}
-                                onClick={()=>this.setState({historyOpen:true})}>变更历史</Button>
-                            <Button type="primary" icon={<SaveOutlined/>} loading={this.state.saving} onClick={this.handleSubmit}>保存</Button>
+                                onClick={()=>this.setState({historyOpen:true})}>{t('strategy:scorecard.btn.history')}</Button>
+                            <Button type="primary" icon={<SaveOutlined/>} loading={this.state.saving} onClick={this.handleSubmit}>{t('strategy:scorecard.btn.save')}</Button>
                         </Col>
                     </Row>
                 </div>
@@ -263,63 +267,64 @@ class ScorecardEditor extends Component{
                     : null}
 
                 <Spin size="large" spinning={this.state.loading}>
-                    <Card size="small" title="初始分" style={{marginBottom:12}}>
+                    <Card size="small" title={t('strategy:scorecard.initialScore.title')} style={{marginBottom:12}}>
                         <InputNumber value={this.state.initialScore} onChange={(v)=>this.setState({initialScore:v})}/>
-                        <span style={{color:'#999',marginLeft:8}}>评分卡基础分（如信用分离典型案例 600）</span>
+                        <span style={{color:'#999',marginLeft:8}}>{t('strategy:scorecard.initialScore.hint')}</span>
                     </Card>
 
                     {this.state.features.map((f,fi)=>(
                         <Card size="small" style={{marginBottom:12}}
-                            title={<span>特征 {fi+1}：{f.label||'（未命名）'}</span>}
+                            title={<span>{t('strategy:scorecard.feature.title', {n: fi+1, name: f.label||t('strategy:scorecard.feature.unnamed')})}</span>}
                             extra={
-                                <Popconfirm title="确认删除该特征？" onConfirm={this.removeFeature.bind(this,fi)}>
-                                    <a style={{color:'#FD5B5B'}}><DeleteOutlined/> 删除特征</a>
+                                <Popconfirm title={t('strategy:scorecard.feature.deleteConfirm')} onConfirm={this.removeFeature.bind(this,fi)}>
+                                    <a style={{color:'#FD5B5B'}}><DeleteOutlined/> {t('strategy:scorecard.feature.delete')}</a>
                                 </Popconfirm>
                             }
                             key={fi}>
                             <Row gutter={12}>
                                 <Col span={5}>
-                                    <Input addonBefore="特征名" value={f.label}
-                                        onChange={(e)=>this.updateFeature(fi,'label',e.target.value)} placeholder="中文名"/>
+                                    <Input addonBefore={t('strategy:scorecard.feature.labelAddon')} value={f.label}
+                                        onChange={(e)=>this.updateFeature(fi,'label',e.target.value)} placeholder={t('strategy:scorecard.feature.labelPlaceholder')}/>
                                 </Col>
                                 <Col span={5}>
-                                    <Input addonBefore="标识" value={f.name}
-                                        onChange={(e)=>this.updateFeature(fi,'name',e.target.value)} placeholder="英文标识"/>
+                                    <Input addonBefore={t('strategy:scorecard.feature.nameAddon')} value={f.name}
+                                        onChange={(e)=>this.updateFeature(fi,'name',e.target.value)} placeholder={t('strategy:scorecard.feature.namePlaceholder')}/>
                                 </Col>
                                 <Col span={7}>
-                                    <span style={{marginRight:4}}>变量：</span>
+                                    <span style={{marginRight:4}}>{t('strategy:scorecard.feature.column')}</span>
                                     <Cascader style={{width:'80%'}} options={this.state.fieldList}
                                         allowClear={false}
                                         value={f.column?f.column.split('.'):[]}
                                         displayRender={this.displayRender}
                                         onChange={(v)=>this.updateFeature(fi,'column',v.join('.'))}
-                                        placeholder="选择字段/指标"/>
+                                        placeholder={t('strategy:scorecard.feature.columnPlaceholder')}/>
                                 </Col>
                                 <Col span={3}>
-                                    <span style={{marginRight:4}}>权重：</span>
+                                    <span style={{marginRight:4}}>{t('strategy:scorecard.feature.weight')}</span>
                                     <InputNumber step={0.1} min={0} value={f.weight} onChange={this.updateFeature.bind(this,fi,'weight')}/>
                                 </Col>
                                 <Col span={4}>
-                                    <span style={{marginRight:4}}>默认分：</span>
+                                    <span style={{marginRight:4}}>{t('strategy:scorecard.feature.defaultScore')}</span>
                                     <InputNumber value={f.defaultScore} onChange={this.updateFeature.bind(this,fi,'defaultScore')}/>
                                 </Col>
                             </Row>
                             <div style={{marginTop:10}}>
                                 <Table size="small" rowKey={(b,bi)=>bi} columns={binColumns(fi)}
                                     dataSource={f.bins} pagination={false}
-                                    locale={{emptyText:<Empty description="暂无分箱，无命中时取默认分"/>}}/>
+                                    locale={{emptyText:<Empty description={t('strategy:scorecard.bin.empty')}/>}}/>
                                 <Button size="small" type="dashed" icon={<PlusOutlined/>}
-                                    style={{marginTop:8}} onClick={this.addBin.bind(this,fi)}>添加分箱</Button>
-                                <span style={{color:'#999',marginLeft:8}}>分箱按顺序求值，首个命中生效，建议区间互斥</span>
+                                    style={{marginTop:8}} onClick={this.addBin.bind(this,fi)}>{t('strategy:scorecard.bin.add')}</Button>
+                                <span style={{color:'#999',marginLeft:8}}>{t('strategy:scorecard.bin.hint')}</span>
                             </div>
                         </Card>
                     ))}
 
-                    <Button type="dashed" block icon={<PlusOutlined/>} onClick={this.addFeature}>添加特征</Button>
+                    <Button type="dashed" block icon={<PlusOutlined/>} onClick={this.addFeature}>{t('strategy:scorecard.feature.add')}</Button>
                 </Spin>
             </div>
         );
     }
 }
 
-export default withParams(ScorecardEditor);
+// HOC 顺序（全站范式）：withTranslation 包最内层，业务 HOC（withParams 等）在外
+export default withParams(withTranslation()(ScorecardEditor));

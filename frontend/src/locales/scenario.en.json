@@ -1,2 +1,282 @@
 {
+  "list": {
+    "msg": {
+      "copied": "Copied!",
+      "deleted": "Deleted!",
+      "exportFailedNoService": "Export failed: scenario not found or service error",
+      "exportSuccess": "Exported",
+      "exportFailed": "Export failed: {{msg}}"
+    },
+    "guid": {
+      "title": "Include this parameter when uploading via the API"
+    },
+    "column": {
+      "index": "No.",
+      "scenarioName": "Scenario",
+      "entityName": "Entity Name",
+      "eventId": "Event ID",
+      "uniqueKey": "Unique Key",
+      "view": "View",
+      "eventTime": "Event Time",
+      "actions": "Actions"
+    },
+    "action": {
+      "enter": "Enter Scenario",
+      "exportTip": "Export strategy package json (v3.2)",
+      "export": "Export",
+      "delete": "Delete"
+    },
+    "delete": {
+      "confirm": "Delete this scenario?"
+    },
+    "breadcrumb": {
+      "home": "Home",
+      "title": "Scenario List"
+    },
+    "form": {
+      "scenarioName": "Scenario:"
+    }
+  },
+  "detail": {
+    "build": {
+      "confirmTitle": "Rebuild this scenario?",
+      "confirmContent": "Rebuilding the scenario will clear all historical data!",
+      "statusTitle": "Build Status",
+      "success": "Build succeeded!",
+      "button": "Build Scenario"
+    },
+    "breadcrumb": {
+      "home": "Home",
+      "scenario": "Scenario \"{{label}}\""
+    },
+    "header": {
+      "scenario": "Scenario: \"{{label}}\"",
+      "createTime": "Scenario created at: "
+    },
+    "switch": {
+      "on": "On",
+      "off": "Off"
+    },
+    "menu": {
+      "field": "Field Management",
+      "feature": "Feature Engineering",
+      "datalist": "Data List Management",
+      "strategy": "Strategy Management"
+    }
+  },
+  "staticField": {
+    "title": "Create Required Fields",
+    "action": {
+      "create": "Create Required Fields"
+    },
+    "msg": {
+      "submitFailedTitle": "Submission Failed",
+      "submitFailedContent": "Please check the form inputs"
+    },
+    "validate": {
+      "entityName": {
+        "required": "Please enter the entity name",
+        "pattern": "Please enter a valid entity name as prompted"
+      },
+      "entityLabel": {
+        "required": "Please enter the entity display name",
+        "pattern": "Please enter a valid entity display name as prompted"
+      },
+      "entityType": {
+        "required": "Please select the entity type"
+      },
+      "entryName": {
+        "required": "Please enter the event ID",
+        "pattern": "Please enter a valid event ID as prompted",
+        "duplicateEntity": "The event ID cannot be the same as the entity name!"
+      },
+      "entryLabel": {
+        "required": "Please enter the event ID display name",
+        "pattern": "Please enter a valid event ID display name as prompted"
+      },
+      "entryType": {
+        "required": "Please select the event ID type"
+      },
+      "referenceDate": {
+        "required": "Please enter the event time",
+        "pattern": "Please enter a valid event time as prompted",
+        "duplicateEntity": "The event time cannot be the same as the entity name!",
+        "duplicateEntry": "The event time cannot be the same as the event ID!"
+      },
+      "referenceDateLabel": {
+        "required": "Please enter the event time display name",
+        "pattern": "Please enter a valid event time display name as prompted"
+      }
+    },
+    "form": {
+      "entityName": "Entity Name:",
+      "entityLabel": "Entity Display Name:",
+      "entityType": "Entity Type:",
+      "entryName": "Event ID:",
+      "entryLabel": "Event ID Display:",
+      "entryType": "Event ID Type:",
+      "referenceDate": "Event Time:",
+      "referenceDateLabel": "Event Time Display:",
+      "referenceDateType": "Event Time Type:"
+    },
+    "tip": {
+      "entityName": "Target entity field of the scenario, e.g. \"deviceId\" (2-30 letters, digits or underscores, starting with a letter)",
+      "entityLabel": "Display name of the target entity, Chinese allowed",
+      "entityType": "Target entity type, please select one",
+      "entryName": "Event ID field of the scenario, usually the primary key, e.g. \"id\" (2-30 letters, digits or underscores, starting with a letter)",
+      "referenceDate": "Event time field of the scenario, e.g. \"accessTime\" (2-30 letters, digits or underscores, starting with a letter)",
+      "referenceDateLabel": "Display name of the event time, Chinese allowed",
+      "referenceDateType": "Event time type, fixed to Long Integer"
+    },
+    "option": {
+      "pleaseSelect": "Select",
+      "long": "Long Integer"
+    }
+  },
+  "import": {
+    "title": "Import Scenario Package",
+    "action": {
+      "open": "Import Scenario"
+    },
+    "okText": "Import",
+    "msg": {
+      "invalidFile": "Please select a .json strategy package file",
+      "noFile": "Please select a strategy package file",
+      "noLabel": "Please enter the scenario display name",
+      "successWithWarnings": "Import succeeded with {{n}} warning(s)",
+      "success": "Import succeeded (new scenario id: {{id}}), build the scenario to make it effective",
+      "failed": "Import failed",
+      "failedWithReason": "Import failed: {{msg}}"
+    },
+    "form": {
+      "file": "Package:",
+      "chooseFile": "Select .json file",
+      "noFile": "No file selected",
+      "label": "Display Name:",
+      "labelPlaceholder": "Scenario display name after import (unique under the same merchant code, <=32 characters)",
+      "merchantCode": "Merchant Code:",
+      "merchantCodePlaceholder": "Leave empty to use the current merchant",
+      "scenarioName": "Scenario Name:",
+      "scenarioNamePlaceholder": "Leave empty to auto-generate model_id"
+    }
+  },
+  "library": {
+    "title": "Official Template Library",
+    "action": {
+      "open": "Template Library"
+    },
+    "intro": "Pick a scenario template to create an editable copy in one click; it takes effect after building.",
+    "badge": {
+      "connected": "Online source connected",
+      "unavailable": "Online source unavailable · built-in only",
+      "disabled": "Online source not configured · built-in only"
+    },
+    "tag": {
+      "remote": "Online",
+      "builtin": "Built-in"
+    },
+    "msg": {
+      "noLabel": "Please enter the scenario display name"
+    },
+    "created": {
+      "title": "Created: {{label}}",
+      "ok": "Got it"
+    },
+    "tip": {
+      "key": "Template key: {{key}} · Minimum engine version: {{version}}"
+    },
+    "stats": "Rules {{rules}} · Features {{abstractions}} · Fields {{fields}}",
+    "card": {
+      "label": "Display name:",
+      "create": "Create"
+    },
+    "empty": "No templates available"
+  },
+  "add": {
+    "title": "Edit Scenario",
+    "action": {
+      "open": "Create Scenario"
+    },
+    "msg": {
+      "duplicateTitle": "Notice",
+      "duplicate": "Scenario name already exists",
+      "submitFailedTitle": "Submission Failed",
+      "submitFailedContent": "Please check the form inputs",
+      "success": "Added"
+    },
+    "validate": {
+      "label": {
+        "required": "Please enter the scenario name",
+        "pattern": "Please enter a valid scenario name as prompted"
+      }
+    },
+    "form": {
+      "scenarioName": "Scenario Name:",
+      "template": "Template:"
+    },
+    "tip": {
+      "scenarioName": "Scenario display name, usually Chinese, e.g. \"Registration\"",
+      "template": "It is recommended to create a scenario from a template in one click; you can create your own once familiar"
+    },
+    "option": {
+      "systemTemplate": "[System]{{label}}",
+      "newScenario": "Create Scenario"
+    }
+  },
+  "edit": {
+    "title": "Edit Scenario",
+    "action": {
+      "open": "Edit"
+    },
+    "msg": {
+      "duplicateTitle": "Notice",
+      "duplicate": "Scenario name already exists",
+      "submitFailedTitle": "Submission Failed",
+      "submitFailedContent": "Please check the form inputs",
+      "success": "Updated"
+    },
+    "validate": {
+      "label": {
+        "required": "Please enter the scenario name",
+        "pattern": "Please enter a valid scenario name as prompted"
+      }
+    },
+    "form": {
+      "scenarioName": "Scenario Name:"
+    },
+    "tip": {
+      "scenarioName": "Scenario display name, usually Chinese, e.g. \"Registration\""
+    }
+  },
+  "copy": {
+    "title": "Copy Scenario",
+    "action": {
+      "tip": "Copy Scenario",
+      "open": "Copy"
+    },
+    "msg": {
+      "duplicateTitle": "Notice",
+      "duplicate": "Scenario name already exists",
+      "submitFailedTitle": "Submission Failed",
+      "submitFailedContent": "Please check the form inputs",
+      "success": "Copied"
+    },
+    "validate": {
+      "label": {
+        "required": "Please enter the scenario name",
+        "pattern": "Please enter a valid scenario name as prompted"
+      }
+    },
+    "form": {
+      "origin": "Copy Scenario:",
+      "newName": "New Scenario Name:"
+    },
+    "tip": {
+      "newName": "Scenario display name, usually Chinese, e.g. \"Registration\""
+    }
+  },
+  "result": {
+    "intro": "New scenario id: {{id}}, build the scenario to make it effective.",
+    "warnings": "There are {{n}} warning(s):"
+  }
 }

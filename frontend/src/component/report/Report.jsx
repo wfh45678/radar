@@ -1,6 +1,7 @@
 import React from 'react';
 import {Breadcrumb, Menu, Form, Select} from 'antd';
 import {FileTextOutlined, PushpinOutlined, SafetyCertificateOutlined, FundViewOutlined, DashboardOutlined, PieChartOutlined} from '@ant-design/icons';
+import {withTranslation,Trans} from 'react-i18next';
 
 const FormItem=Form.Item;
 
@@ -97,8 +98,9 @@ class Report extends React.Component{
     }
 
     getItems=()=>{
+        const { t } = this.props;
         if(this.state.scenarioId==''){
-            return '请选择场景！';
+            return t('report:layout.selectScenario');
         }
         // 原 rr3 cloneElement 注入子页 props，router 6/7 下走 Outlet context
         const ctx={
@@ -113,15 +115,16 @@ class Report extends React.Component{
     }
 
 	render() {
+        const { t } = this.props;
         return (
             <div className="ant-layout-wrapper">
                 <div className="ant-layout-breadcrumb">
-                    <Breadcrumb items={['首页', '统计报表']}/>
+                    <Breadcrumb items={[t('report:layout.breadcrumb.home'), t('report:layout.breadcrumb.reports')]}/>
                 </div>
                 <div className="ant-layout-container">
                     <div style={{lineHeight:"46px",padding:"0 20px 0",margin:"0 24px",borderBottom:"1px solid #e9e9e9"}}>
                         <Form layout="inline">
-                            <FormItem label="场景：">
+                            <FormItem label={t('report:layout.scenarioLabel')}>
                                 <Select dropdownMatchSelectWidth={false} value={this.state.scenarioId} onChange={this.handleSelect.bind(this,'scenarioId')} style={{width:100}}
                                     options={this.state.scenarioList.map((info)=>({label:info.label, value:info.id+''}))}
                                 />
@@ -131,12 +134,12 @@ class Report extends React.Component{
                     <div className="ant-layout-header" style={{padding:"0 24px 24px"}}>
                         <Menu onClick={this.handleClick} selectedKeys={[this.state.current]} mode="horizontal"
                             items={[
-                              { key:'event', label:<><FileTextOutlined />事件查询</> },
-                              { key:'graph', label:<><PushpinOutlined />规则命中</> },
-                              { key:'health', label:<><SafetyCertificateOutlined />规则体检</> },
-                              { key:'anomaly', label:<><FundViewOutlined />异因分析</> },
-                              { key:'watch', label:<><DashboardOutlined />特征分布监控</> },
-                              { key:'dashboard', label:<><PieChartOutlined />数据看板</> },
+                              { key:'event', label:<><FileTextOutlined />{t('report:layout.menu.event')}</> },
+                              { key:'graph', label:<><PushpinOutlined />{t('report:layout.menu.graph')}</> },
+                              { key:'health', label:<><SafetyCertificateOutlined />{t('report:layout.menu.health')}</> },
+                              { key:'anomaly', label:<><FundViewOutlined />{t('report:layout.menu.anomaly')}</> },
+                              { key:'watch', label:<><DashboardOutlined />{t('report:layout.menu.watch')}</> },
+                              { key:'dashboard', label:<><PieChartOutlined />{t('report:layout.menu.dashboard')}</> },
                             ]}
                         />
                     </div>
@@ -147,4 +150,5 @@ class Report extends React.Component{
     }
 }
 
-export default withLocation(Report);
+// HOC 顺序（全站范式，T2 照抄）：withTranslation 包最内层，业务 HOC（withLocation 等）在外
+export default withLocation(withTranslation()(Report));

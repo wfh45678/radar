@@ -1,6 +1,7 @@
 import React from 'react';
 import {Button, Form, Modal, Input, Upload, message} from 'antd';
 import {UploadOutlined} from '@ant-design/icons';
+import {withTranslation} from 'react-i18next';
 
 import ImportResultContent from './ImportResultContent';
 
@@ -9,7 +10,7 @@ const FormItem = Form.Item;
 /**
  * 场景策略包导入（v3.2）：上传 json 策略包 → 校验报告 → 导入为新场景（INIT，构建后生效）。
  */
-export default class ImportScenario extends React.Component {
+class ImportScenario extends React.Component {
 
 	constructor(props){
 		super(props);
@@ -43,8 +44,9 @@ export default class ImportScenario extends React.Component {
 
 	// beforeUpload 返回 false 阻止 antd 默认上传，文件暂存 state 提交时打包
 	handleFile=(file)=>{
+		const { t } = this.props;
 		if(!file.name.toLowerCase().endsWith('.json')){
-			message.error('请选择 .json 策略包文件');
+			message.error(t('scenario:import.msg.invalidFile'));
 			return false;
 		}
 		this.setState({file:file});
@@ -59,13 +61,14 @@ export default class ImportScenario extends React.Component {
 	}
 
 	handleSubmit=()=>{
+		const { t } = this.props;
 		const {file, label} = this.state;
 		if(!file){
-			message.error('请选择策略包文件');
+			message.error(t('scenario:import.msg.noFile'));
 			return;
 		}
 		if(!label || !label.trim()){
-			message.error('请填写场景显示名称');
+			message.error(t('scenario:import.msg.noLabel'));
 			return;
 		}
 		this.setState({submitting:true});
@@ -87,50 +90,51 @@ export default class ImportScenario extends React.Component {
 				this.setState({open:false});
 				if(warnings.length > 0){
 					Modal.warning({
-						title: '导入成功，存在 ' + warnings.length + ' 条告警',
+						title: t('scenario:import.msg.successWithWarnings', {n: warnings.length}),
 						content: <ImportResultContent id={data.data.id} warnings={warnings}/>,
 						width: 560
 					});
 				}else{
-					message.success('导入成功（新场景 id：' + data.data.id + '），请构建场景后生效');
+					message.success(t('scenario:import.msg.success', {id: data.data.id}));
 				}
 				this.props.reload();
 			}else{
-				message.error(data.msg || '导入失败');
+				message.error(data.msg || t('scenario:import.msg.failed'));
 			}
 		}).catch((e) => {
 			this.setState({submitting:false});
-			message.error('导入失败：' + e.message);
+			message.error(t('scenario:import.msg.failedWithReason', {msg: e.message}));
 		});
 	}
 
 	render(){
-		const fileRow = this.state.file ? this.state.file.name : '未选择文件';
+		const { t } = this.props;
+		const fileRow = this.state.file ? this.state.file.name : t('scenario:import.form.noFile');
 		return (
 			<span>
-				<Button onClick={this.showModal}>导入场景</Button>
-				<Modal title="导入场景策略包" open={this.state.open} onOk={this.handleSubmit}
+				<Button onClick={this.showModal}>{t('scenario:import.action.open')}</Button>
+				<Modal title={t('scenario:import.title')} open={this.state.open} onOk={this.handleSubmit}
 					onCancel={this.handleCancel} confirmLoading={this.state.submitting}
-					okText="导入">
+					okText={t('scenario:import.okText')}>
 					<Form>
-						<FormItem required {...{labelCol:{span:6},wrapperCol:{span:16}}} label="策略包：">
+						<FormItem required {...{labelCol:{span:6},wrapperCol:{span:16}}} label={t('scenario:import.form.file')}>
 							<Upload beforeUpload={this.handleFile} accept=".json" showUploadList={false}
 								disabled={this.state.submitting}>
-								<Button icon={<UploadOutlined/>}>选择 .json 文件</Button>
+								<Button icon={<UploadOutlined/>}>{t('scenario:import.form.chooseFile')}</Button>
 							</Upload>
 							<span style={{marginLeft:8, color:'#888'}}>{fileRow}</span>
 						</FormItem>
-						<FormItem required {...{labelCol:{span:6},wrapperCol:{span:16}}} label="显示名称：">
+						<FormItem required {...{labelCol:{span:6},wrapperCol:{span:16}}} label={t('scenario:import.form.label')}>
 							<Input name="label" value={this.state.label} onChange={this.handleChange} maxLength={32}
-								placeholder="导入后的场景显示名（同商户码下唯一，<=32 字符）"/>
+								placeholder={t('scenario:import.form.labelPlaceholder')}/>
 						</FormItem>
-						<FormItem {...{labelCol:{span:6},wrapperCol:{span:16}}} label="商户码：">
+						<FormItem {...{labelCol:{span:6},wrapperCol:{span:16}}} label={t('scenario:import.form.merchantCode')}>
 							<Input name="merchantCode" value={this.state.merchantCode} onChange={this.handleChange}
-								placeholder="留空使用当前商户"/>
+								placeholder={t('scenario:import.form.merchantCodePlaceholder')}/>
 						</FormItem>
-						<FormItem {...{labelCol:{span:6},wrapperCol:{span:16}}} label="场景名：">
+						<FormItem {...{labelCol:{span:6},wrapperCol:{span:16}}} label={t('scenario:import.form.scenarioName')}>
 							<Input name="scenarioName" value={this.state.scenarioName} onChange={this.handleChange}
-								placeholder="留空自动生成 model_id"/>
+								placeholder={t('scenario:import.form.scenarioNamePlaceholder')}/>
 						</FormItem>
 					</Form>
 				</Modal>
@@ -138,3 +142,5 @@ export default class ImportScenario extends React.Component {
 		);
 	}
 }
+
+export default withTranslation()(ImportScenario);

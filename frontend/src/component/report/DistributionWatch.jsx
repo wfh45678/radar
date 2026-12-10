@@ -1,6 +1,7 @@
 import React,{Component} from 'react';
 import {Row,Col,Input,Button,Card,InputNumber,Table,Empty,Tag,Alert,message,Tooltip,Checkbox} from 'antd';
 import {DashboardOutlined,RobotOutlined,QuestionCircleOutlined} from '@ant-design/icons';
+import {withTranslation,Trans} from 'react-i18next';
 import {FetchUtil} from '../utils/fetchUtil';
 import {withParams,withOutletCtx} from '../utils/routerUtil';
 import AiExplainModal from '../ai/AiExplainModal';
@@ -38,9 +39,10 @@ class DistributionWatch extends Component{
         // 特征（含类型）合并为监控候选清单
         FetchUtil('/feature/list/'+this.props.scenarioId,'GET','',
             (data)=>{
+                const { t } = this.props;
                 const watchList=(data.data.list||[]).map(f=>({
                     kind:'FEATURE',name:f.featureName,type:'FEATURE',
-                    label:f.featureName+'（'+(f.label||'特征')+'）'
+                    label:f.featureName+'（'+(f.label||t('report:watch.featureTag'))+'）'
                 }));
                 this.setState({watchList:this.mergeSelected(watchList)});
             });
@@ -96,10 +98,11 @@ class DistributionWatch extends Component{
 
     runWatch=()=>{
         const s=this.state;
-        if(!this.props.scenarioId){ message.warning('请先在报表页选择场景'); return; }
+        const { t } = this.props;
+        if(!this.props.scenarioId){ message.warning(t('report:watch.selectScenario')); return; }
         const items=s.watchList.filter(x=>x.selected)
             .map(x=>({kind:x.kind,name:x.name}));
-        if(items.length===0){ message.warning('请至少勾选一个监控项（字段或特征）'); return; }
+        if(items.length===0){ message.warning(t('report:watch.noItems')); return; }
         this.setState({loading:true,report:null});
         const body={
             items:items,
@@ -132,45 +135,48 @@ class DistributionWatch extends Component{
 
     render(){
         const s=this.state;
+        const { t } = this.props;
         const columns=[
-            {title:'类型',dataIndex:'kind',width:80,
-                render:(t)=>t==='FIELD'?<Tag>字段</Tag>:<Tag color="purple">特征</Tag>},
-            {title:'名称',dataIndex:'name'},
-            {title:'信号',dataIndex:'signal',width:110,
-                render:(t)=>{ const color=t==='占比突变'?'orange':(t==='新增高频值'?'purple'
-                    :(t==='均值漂移'?'red':'volcano')); return <Tag color={color}>{t}</Tag>; }},
-            {title:'值',dataIndex:'value',render:(v)=>v==null?'-':String(v)},
-            {title:'近端',dataIndex:'recent',width:90,
+            {title:t('report:watch.col.type'),dataIndex:'kind',width:80,
+                render:(v)=>v==='FIELD'?<Tag>{t('report:watch.fieldTag')}</Tag>:<Tag color="purple">{t('report:watch.featureTag')}</Tag>},
+            {title:t('report:watch.col.name'),dataIndex:'name'},
+            {title:t('report:watch.col.signal'),dataIndex:'signal',width:110,
+                // signal 为后端返回的中文枚举值（协议兼容）：显示经映射表 i18n，未知值兜底原文
+                render:(v)=>{ const key={'占比突变':'watch.signal.topShift','新增高频值':'watch.signal.newHighFreq','均值漂移':'watch.signal.meanDrift'}[v];
+                    const color=v==='占比突变'?'orange':(v==='新增高频值'?'purple':(v==='均值漂移'?'red':'volcano'));
+                    return <Tag color={color}>{key?t('report:'+key):v}</Tag>; }},
+            {title:t('report:watch.col.value'),dataIndex:'value',render:(v)=>v==null?'-':String(v)},
+            {title:t('report:watch.col.recent'),dataIndex:'recent',width:90,
                 render:(v,r)=>r.recentRate!=null&&r.signal==='占比突变'?String(v):String(v)},
-            {title:'基线',dataIndex:'baseline',width:90,render:(v)=>String(v)},
-            {title:'建议',dataIndex:'suggestion'}
+            {title:t('report:watch.col.baseline'),dataIndex:'baseline',width:90,render:(v)=>String(v)},
+            {title:t('report:watch.col.suggestion'),dataIndex:'suggestion'}
         ];
         const enumList=s.watchList.filter(x=>x.type==='FIELD');
         const featureList=s.watchList.filter(x=>x.kind==='FEATURE');
         const selectedCount=s.watchList.filter(x=>x.selected).length;
         return (
             <div>
-                <Card size="small" title={<span><DashboardOutlined/> 特征分布监控</span>}
+                <Card size="small" title={<span><DashboardOutlined/> {t('report:watch.title')}</span>}
                     extra={
                         <span>
-                            <span>观察窗(天)：</span>
+                            <span>{t('report:watch.params.windowDays')}</span>
                             <InputNumber min={1} max={180} size="small" value={s.windowDays} onChange={(v)=>this.handleState('windowDays',v)}/>
-                            {' '}<span>近端窗(天)：</span>
+                            {' '}<span>{t('report:watch.params.recentWindow')}</span>
                             <InputNumber min={1} max={90} size="small" value={s.recentWindow} onChange={(v)=>this.handleState('recentWindow',v)}/>
-                            {' '}<span>漂移阈值：</span>
+                            {' '}<span>{t('report:watch.params.threshold')}</span>
                             <InputNumber min={0.05} max={1} step={0.05} size="small" value={s.shiftThreshold} onChange={(v)=>this.handleState('shiftThreshold',v)}/>
-                            <Tooltip title="占比/相对变化率漂移判定阈值"><QuestionCircleOutlined style={{marginLeft:2}}/></Tooltip>
-                            {' '}<span>最小计数：</span>
+                            <Tooltip title={t('report:watch.params.thresholdTip')}><QuestionCircleOutlined style={{marginLeft:2}}/></Tooltip>
+                            {' '}<span>{t('report:watch.params.minCount')}</span>
                             <InputNumber min={0} size="small" value={s.minCount} onChange={(v)=>this.handleState('minCount',v)}/>
-                            <Tooltip title="占比突变基线频次与新增值近端频次下限（防小基数误报）"><QuestionCircleOutlined style={{marginLeft:2}}/></Tooltip>
-                            {' '}<Button type="primary" size="small" loading={s.loading} onClick={this.runWatch}>运行监控</Button>
+                            <Tooltip title={t('report:watch.params.minCountTip')}><QuestionCircleOutlined style={{marginLeft:2}}/></Tooltip>
+                            {' '}<Button type="primary" size="small" loading={s.loading} onClick={this.runWatch}>{t('report:watch.params.run')}</Button>
                         </span>
                     }>
                     <Alert type="info" showIcon style={{marginBottom:12}}
-                        message="四类信号零 Token 引擎侧现算：枚举型 Top 占比突变 / 新增高频值（高基数主形态，批量新设备号/IP 出现即报）；数值型均值漂移 / P95 漂移。监控清单不落库，勾选按场景记忆在本机。"/>
+                        message={t('report:watch.alert')}/>
                     <Card type="inner" size="small" title={
-                        <span>监控项（已选 {selectedCount}/{s.watchList.length}）
-                            <Tooltip title="高基数字段（如 userId/deviceId）建议仅依赖「新增高频值」信号；Top 占比信号更适合低基数字段（如 os/channel）">
+                        <span>{t('report:watch.selectedCount', {selected:selectedCount, total:s.watchList.length})}
+                            <Tooltip title={t('report:watch.itemsTip')}>
                                 <QuestionCircleOutlined style={{marginLeft:8}}/>
                             </Tooltip>
                         </span>}
@@ -178,7 +184,7 @@ class DistributionWatch extends Component{
                         <div style={{maxHeight:200,overflow:'auto'}}>
                             {enumList.length>0
                                 ? <div style={{marginBottom:8}}>
-                                    <b>字段：</b>
+                                    <Trans i18nKey="report:watch.fieldLabel"><b>字段：</b></Trans>
                                     {enumList.map(x=>(
                                         <Checkbox key={x.kind+':'+x.name} checked={x.selected}
                                             onChange={()=>this.toggleItem(x)}
@@ -187,7 +193,7 @@ class DistributionWatch extends Component{
                                   </div>
                                 : null}
                             {featureList.length>0
-                                ? <div><b>特征：</b>
+                                ? <div><Trans i18nKey="report:watch.featureLabel"><b>特征：</b></Trans>
                                     {featureList.map(x=>(
                                         <Checkbox key={x.kind+':'+x.name} checked={x.selected}
                                             onChange={()=>this.toggleItem(x)}
@@ -195,7 +201,7 @@ class DistributionWatch extends Component{
                                     ))}
                                   </div>
                                 : null}
-                            {s.watchList.length===0?<span style={{color:'#999'}}>暂无候选（等待字段/特征清单加载）</span>:null}
+                            {s.watchList.length===0?<span style={{color:'#999'}}>{t('report:watch.emptyCandidates')}</span>:null}
                         </div>
                     </Card>
                     {s.report
@@ -203,24 +209,24 @@ class DistributionWatch extends Component{
                             <Table rowKey={(r)=>r.kind+'_'+r.name+'_'+r.signal} size="middle" bordered
                                 dataSource={s.report.items||[]}
                                 columns={columns} pagination={false}
-                                locale={{emptyText:<Empty description={'检查 '+s.report.checked+' 项：未发现分布漂移信号'}/>}}/>
+                                locale={{emptyText:<Empty description={t('report:watch.noDrift', {checked:s.report.checked})}/>}}/>
                             {s.report.unavailable&&s.report.unavailable.length>0
                                 ? <Alert type="warning" showIcon style={{marginTop:8}}
-                                    message={'不可聚合 '+s.report.unavailable.length+' 项：'+s.report.unavailable.join('；')}/>
+                                    message={t('report:watch.unavailable', {count:s.report.unavailable.length, list:s.report.unavailable.join('；')})}/>
                                 : null}
                             {s.report.items&&s.report.items.length>0
                                 ? <div style={{marginTop:12}}>
                                     {s.aiEnabled
-                                        ? <Button type="primary" ghost icon={<RobotOutlined/>} onClick={this.openAiExplain}>AI 解读</Button>
+                                        ? <Button type="primary" ghost icon={<RobotOutlined/>} onClick={this.openAiExplain}>{t('report:watch.aiBtn')}</Button>
                                         : null}
                                   </div>
                                 : null}
                           </div>
-                        : <Empty description="勾选监控项后点击「运行监控」"/>}
+                        : <Empty description={t('report:watch.emptyTip')}/>}
                 </Card>
                 {s.aiExplain
                     ? <AiExplainModal open={s.aiExplain.open} url={s.aiExplain.url} body={s.aiExplain.body}
-                        title="AI 分布解读"
+                        title={t('report:watch.aiTitle')}
                         onClose={()=>this.setState({aiExplain:null})}/>
                     : null}
             </div>
@@ -228,4 +234,5 @@ class DistributionWatch extends Component{
     }
 }
 
-export default withParams(withOutletCtx(DistributionWatch));
+// HOC 顺序（全站范式，T2 照抄）：withTranslation 包最内层，业务 HOC（withParams/withOutletCtx 等）在外
+export default withParams(withOutletCtx(withTranslation()(DistributionWatch)));

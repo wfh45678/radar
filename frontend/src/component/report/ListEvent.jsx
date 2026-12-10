@@ -1,6 +1,7 @@
 import React from 'react';
 import {Form,Button,Table,Pagination,Input,Select,Modal,DatePicker,Cascader,message} from 'antd';
 import {RobotOutlined} from '@ant-design/icons';
+import {withTranslation,Trans} from 'react-i18next';
 import {withParams, withOutletCtx} from '../utils/routerUtil';
 import dayjs from 'dayjs';
 
@@ -76,18 +77,19 @@ class ListEvent extends React.Component{
 
     // 校验查询条件(查询/导出前共用)
     validateTermParam=()=>{
+        const { t } = this.props;
         switch(this.state.searchType){
             case 'field':
-                if(!this.state.fieldName){ return '请选择字段！'; }
-                if(!this.state.fieldValue){ return '请输入字段值！'; }
+                if(!this.state.fieldName){ return t('report:event.validate.field'); }
+                if(!this.state.fieldValue){ return t('report:event.validate.fieldValue'); }
                 break;
             case 'rule':
-                if(!this.state.strategyName){ return '请选择策略！'; }
-                if(!this.state.ruleId){ return '请选择规则！'; }
+                if(!this.state.strategyName){ return t('report:event.validate.strategy'); }
+                if(!this.state.ruleId){ return t('report:event.validate.rule'); }
                 break;
             case 'risk':
-                if(!this.state.strategyName){ return '请选择策略！'; }
-                if(!this.state.risk){ return '请选择评估结果！'; }
+                if(!this.state.strategyName){ return t('report:event.validate.strategy'); }
+                if(!this.state.risk){ return t('report:event.validate.risk'); }
                 break;
         }
         return null;
@@ -252,10 +254,11 @@ class ListEvent extends React.Component{
 	})
 
 	showModal=(record)=>{
+		const { t } = this.props;
 		const hitsDetail=record.hitsDetail;
 		const strategies=record.strategies;
 		const columns=[{
-            title: '序号',
+            title: t('report:event.detail.index'),
             dataIndex: 'id',
             key:'id',
             width:50,
@@ -263,11 +266,11 @@ class ListEvent extends React.Component{
                 return i+1;
             }
         },{
-        	title: '命中规则',
+        	title: t('report:event.detail.hitRule'),
         	dataIndex: 'desc',
         	key: 'rule'
         },{
-        	title: '得分',
+        	title: t('report:event.detail.score'),
         	dataIndex:'value'
         }];
 		let data=[];
@@ -277,7 +280,7 @@ class ListEvent extends React.Component{
 			}
 		}
 		const columnsStrategy=[{
-			title: '序号',
+			title: t('report:event.detail.index'),
 			dataIndex: 'id',
 			key:'id',
 			width:50,
@@ -285,34 +288,34 @@ class ListEvent extends React.Component{
 				return i+1;
 			}
 		},{
-			title: '策略名称',
+			title: t('report:event.detail.strategyName'),
 			dataIndex: 'name',
 		},{
-			title: '得分',
+			title: t('report:event.detail.score'),
 			dataIndex:'score'
 		},{
-			title: '处理结果',
+			title: t('report:event.detail.decision'),
 			dataIndex:'risk'
 		}];
 		let dataStrategy=[];
 		for(var Keys in strategies){
 			strategies[Keys].name = Keys;
 			if(strategies[Keys].risk === 'pass'){
-				strategies[Keys].risk = '通过';
+				strategies[Keys].risk = t('report:event.risk.pass');
 			}else if(strategies[Keys].risk === 'review'){
-				strategies[Keys].risk = '人工审核';
+				strategies[Keys].risk = t('report:event.risk.review');
 			}else if(strategies[Keys].risk === 'reject'){
-				strategies[Keys].risk = '拒绝';
+				strategies[Keys].risk = t('report:event.risk.reject');
 			}
 			dataStrategy.push(strategies[Keys]);
 		}
 
 		Modal.info({
-		    title: '风险详情',
+		    title: t('report:event.detail.title'),
 		    width:600,
 		    content: (
 				<div style={{paddingTop:20}}>
-					<h3>命中明细</h3>
+					<h3>{t('report:event.detail.hitsTitle')}</h3>
 					<Table
 						dataSource={data}
 						columns={columns}
@@ -321,7 +324,7 @@ class ListEvent extends React.Component{
 						pagination={false}
 						loading={this.state.loading}
 					/>
-					<h3 style={{paddingTop:20}}>策略明细</h3>
+					<h3 style={{paddingTop:20}}>{t('report:event.detail.strategyTitle')}</h3>
 					<Table
 						dataSource={dataStrategy}
 						columns={columnsStrategy}
@@ -332,7 +335,7 @@ class ListEvent extends React.Component{
 					/>
 					{this.state.aiEnabled
 						? <Button type="primary" ghost icon={<RobotOutlined/>} style={{marginTop:16}}
-							onClick={()=>this.openAiExplain(record)}>AI 解释</Button>
+							onClick={()=>this.openAiExplain(record)}>{t('report:event.detail.aiBtn')}</Button>
 						: null}
 				</div>
 		    )
@@ -341,21 +344,23 @@ class ListEvent extends React.Component{
 
 	/** v6.0：AI 决策解释（流式弹窗）。未配置 AI 时按钮不渲染（降级约定）。 */
 	openAiExplain=(record)=>{
+		const { t } = this.props;
 		const raw=record&&record['__raw'];
 		const entryName=(this.props.model&&this.props.model.entryName)
 			||this.state.modelEntryName||'eventId';
 		const reqId=raw&&raw.fields?raw.fields[entryName]:null;
 		if(!reqId){
-			message.warning('无法定位事件唯一键（entryName='+entryName+'），请检查场景入参配置');
+			message.warning(t('report:event.ai.noEntry', {entryName:entryName}));
 			return;
 		}
 		this.setState({aiExplain:{open:true,url:'/ai/explain/decision/'+this.props.scenarioId,body:{reqId:reqId}}});
 	}
 
 	render(){
+		const { t } = this.props;
 		let columns = [
         {
-            title: '序号',
+            title: t('report:event.list.index'),
             dataIndex: 'id',
             key:'id',
             width:50,
@@ -434,30 +439,30 @@ class ListEvent extends React.Component{
 			<div className="ant-layout-content">
                     <div id="header">
                         <Form layout="inline">
-                            <FormItem label="起始时间">
-								<Select dropdownMatchSelectWidth={false} showSearch placeholder="选择时间段" value={this.state.rangeSelect} onChange={this.handleChangeDate} style={{width:100,marginRight:10}}
-									options={[{label:'三天内', value:'-3'},{label:'七天内', value:'-7'},{label:'一月内', value:'-1'}]}
+                            <FormItem label={t('report:event.filter.timeLabel')}>
+								<Select dropdownMatchSelectWidth={false} showSearch placeholder={t('report:event.filter.rangePlaceholder')} value={this.state.rangeSelect} onChange={this.handleChangeDate} style={{width:100,marginRight:10}}
+									options={[{label:t('report:event.filter.range3d'), value:'-3'},{label:t('report:event.filter.range7d'), value:'-7'},{label:t('report:event.filter.range1m'), value:'-1'}]}
 								/>
                             	<RangePicker value={[this.state.beginTime,this.state.endTime]} showTime format="YYYY/MM/DD HH:mm:ss" onChange={this.handleCalendar} />
                             </FormItem>
-                                                            
-                            <Button type="primary" onClick={this.handleSearch}>查询</Button>
+
+                            <Button type="primary" onClick={this.handleSearch}>{t('report:event.filter.search')}</Button>
                             {' '}
                             <ExportField eventFieldList={this.props.eventFieldList} getTerm={this.buildTermParam} disabled={this.state.exportDisabled}/>
                             &nbsp;&nbsp;&nbsp;&nbsp;
-                            <a onClick={this.toggleAdvance}>高级搜索&gt;&gt;</a>
+                            <a onClick={this.toggleAdvance}>{t('report:event.filter.advanced')}</a>
                         </Form>
                         {this.state.showAdvance?
                         <Form layout="inline" style={{marginTop:5}}>
-                            <FormItem label="搜索种类">
-                                <Select dropdownMatchSelectWidth={false} placeholder="选择时间段" value={this.state.searchType} onChange={this.handleSelect.bind(this,'searchType')} style={{marginRight:10}}
-                                    options={[{label:'请选择搜索种类', value:''},{label:'按字段搜索', value:'field'},{label:'按规则搜索', value:'rule'},{label:'按评估结果搜索', value:'risk'}]}
+                            <FormItem label={t('report:event.filter.typeLabel')}>
+                                <Select dropdownMatchSelectWidth={false} placeholder={t('report:event.filter.rangePlaceholder')} value={this.state.searchType} onChange={this.handleSelect.bind(this,'searchType')} style={{marginRight:10}}
+                                    options={[{label:t('report:event.filter.typeAll'), value:''},{label:t('report:event.filter.typeField'), value:'field'},{label:t('report:event.filter.typeRule'), value:'rule'},{label:t('report:event.filter.typeRisk'), value:'risk'}]}
                                 />
                             </FormItem>
                             {this.state.searchType==''?''
                             :this.state.searchType=='field'?
                             <span>
-                                <FormItem label="选择字段：">
+                                <FormItem label={t('report:event.filter.fieldLabel')}>
                                     <Cascader
                                         options={this.props.fieldList}
                                         value={this.state.fieldName.split('.')}
@@ -466,18 +471,18 @@ class ListEvent extends React.Component{
                                         allowClear
                                       />
                                 </FormItem>
-                                <FormItem label="字段值：">
+                                <FormItem label={t('report:event.filter.fieldValueLabel')}>
                                     <Input value={this.state.fieldValue} name="fieldValue" id="blue" onChange={this.handleChange}/>
                                 </FormItem>
                             </span>
                             :this.state.searchType=='rule'?
                             <span>
-                                <FormItem label="选择策略：">
+                                <FormItem label={t('report:event.filter.strategyLabel')}>
                                     <Select dropdownMatchSelectWidth={false} value={this.state.strategyName} onChange={this.handleSelect.bind(this,'strategyName')} style={{width:100}}
                                         options={this.props.strategyList.map((info)=>({label:info.label, value:info.value}))}
                                     />
                                 </FormItem>
-                                <FormItem label="选择规则：">
+                                <FormItem label={t('report:event.filter.ruleLabel')}>
                                     <Select dropdownMatchSelectWidth={false} value={this.state.ruleId} onChange={this.handleSelect.bind(this,'ruleId')} style={{width:100}}
                                         options={ruleList==undefined?[]:ruleList.map((info)=>({label:info.label, value:info.type}))}
                                     />
@@ -485,14 +490,14 @@ class ListEvent extends React.Component{
                             </span>
                             :this.state.searchType=='risk'?
                             <span>
-                                <FormItem label="选择策略：">
+                                <FormItem label={t('report:event.filter.strategyLabel')}>
                                     <Select dropdownMatchSelectWidth={false} value={this.state.strategyName} onChange={this.handleSelect.bind(this,'strategyName')} style={{width:100}}
                                         options={this.props.strategyList.map((info)=>({label:info.label, value:info.value}))}
                                     />
                                 </FormItem>
-                                <FormItem label="处理结果：">
+                                <FormItem label={t('report:event.filter.decisionLabel')}>
                                     <Select dropdownMatchSelectWidth={false} value={this.state.risk} onChange={this.handleSelect.bind(this,'risk')} style={{width:100}}
-                                        options={[{label:'通过', value:'pass'},{label:'人工审核', value:'review'},{label:'拒绝', value:'reject'}]}
+                                        options={[{label:t('report:event.risk.pass'), value:'pass'},{label:t('report:event.risk.review'), value:'review'},{label:t('report:event.risk.reject'), value:'reject'}]}
                                     />
                                 </FormItem>
                             </span>
@@ -522,11 +527,12 @@ class ListEvent extends React.Component{
                     </div>
                     {this.state.aiExplain
                         ? <AiExplainModal open={this.state.aiExplain.open} url={this.state.aiExplain.url}
-                            body={this.state.aiExplain.body} title="AI 决策解释"
+                            body={this.state.aiExplain.body} title={t('report:event.ai.title')}
                             onClose={()=>this.setState({aiExplain:null})}/>
                         : null}
                 </div>);
 	}
 }
 
-export default withParams(withOutletCtx(ListEvent));
+// HOC 顺序（全站范式，T2 照抄）：withTranslation 包最内层，业务 HOC（withParams/withOutletCtx 等）在外
+export default withParams(withOutletCtx(withTranslation()(ListEvent)));

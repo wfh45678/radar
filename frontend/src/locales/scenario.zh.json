@@ -1,2 +1,282 @@
 {
+  "list": {
+    "msg": {
+      "copied": "复制成功!",
+      "deleted": "删除成功!",
+      "exportFailedNoService": "导出失败：场景不存在或服务异常",
+      "exportSuccess": "导出成功",
+      "exportFailed": "导出失败：{{msg}}"
+    },
+    "guid": {
+      "title": "通过接口上传请携带此参数"
+    },
+    "column": {
+      "index": "序号",
+      "scenarioName": "场景名",
+      "entityName": "实体名",
+      "eventId": "事件ID",
+      "uniqueKey": "唯一标识",
+      "view": "查看",
+      "eventTime": "事件时间",
+      "actions": "操作"
+    },
+    "action": {
+      "enter": "进入场景",
+      "exportTip": "导出策略包 json（v3.2）",
+      "export": "导出",
+      "delete": "删除"
+    },
+    "delete": {
+      "confirm": "确认删除该场景吗？"
+    },
+    "breadcrumb": {
+      "home": "首页",
+      "title": "场景列表"
+    },
+    "form": {
+      "scenarioName": "场景名："
+    }
+  },
+  "detail": {
+    "build": {
+      "confirmTitle": "是否重新构建场景？",
+      "confirmContent": "确认重新构建场景将清空历史数据！",
+      "statusTitle": "构建状态",
+      "success": "构建成功！",
+      "button": "构建场景"
+    },
+    "breadcrumb": {
+      "home": "首页",
+      "scenario": "场景\"{{label}}\""
+    },
+    "header": {
+      "scenario": "场景：\"{{label}}\"",
+      "createTime": "场景创建时间："
+    },
+    "switch": {
+      "on": "开",
+      "off": "关"
+    },
+    "menu": {
+      "field": "字段管理",
+      "feature": "特征工程",
+      "datalist": "名单管理",
+      "strategy": "策略管理"
+    }
+  },
+  "staticField": {
+    "title": "创建必备字段",
+    "action": {
+      "create": "创建必备字段"
+    },
+    "msg": {
+      "submitFailedTitle": "提交失败",
+      "submitFailedContent": "请确认表单内容输入正确"
+    },
+    "validate": {
+      "entityName": {
+        "required": "请输入实体名",
+        "pattern": "按照提示输入正确的实体名"
+      },
+      "entityLabel": {
+        "required": "请输入实体显示名",
+        "pattern": "按照提示输入正确的实体显示名"
+      },
+      "entityType": {
+        "required": "请选择实体类型"
+      },
+      "entryName": {
+        "required": "请输入事件ID",
+        "pattern": "按照提示输入正确的事件ID",
+        "duplicateEntity": "事件ID不能与实体名相同!"
+      },
+      "entryLabel": {
+        "required": "请输入事件ID显示名",
+        "pattern": "按照提示输入正确的事件ID显示名"
+      },
+      "entryType": {
+        "required": "请选择事件ID类型"
+      },
+      "referenceDate": {
+        "required": "请输入事件时间",
+        "pattern": "按照提示输入正确的事件时间",
+        "duplicateEntity": "事件时间不能与实体名相同!",
+        "duplicateEntry": "事件时间不能与事件ID相同!"
+      },
+      "referenceDateLabel": {
+        "required": "请输入事件时间显示名",
+        "pattern": "按照提示输入正确的事件时间显示名"
+      }
+    },
+    "form": {
+      "entityName": "实体名：",
+      "entityLabel": "实体显示名：",
+      "entityType": "实体类型：",
+      "entryName": "事件ID：",
+      "entryLabel": "事件ID显示：",
+      "entryType": "事件ID类型：",
+      "referenceDate": "事件时间：",
+      "referenceDateLabel": "事件时间显示：",
+      "referenceDateType": "事件时间类型："
+    },
+    "tip": {
+      "entityName": "场景目标实体字段，如\"deviceId\"(2-30位英文字母、数字、下划线的组合，以英文字母开头)",
+      "entityLabel": "场景目标实体显示名称，可以输入中文",
+      "entityType": "场景目标实体类型，请选择类型",
+      "entryName": "场景时间ID字段，一般为场景主键，如\"id\"(2-30位英文字母、数字、下划线的组合，以英文字母开头)",
+      "referenceDate": "场景事件时间字段，如\"accessTime\"(2-30位英文字母、数字、下划线的组合，以英文字母开头)",
+      "referenceDateLabel": "场景事件时间显示名称，可以输入中文",
+      "referenceDateType": "事件时间类型，固定为长整数"
+    },
+    "option": {
+      "pleaseSelect": "请选择",
+      "long": "长整数"
+    }
+  },
+  "import": {
+    "title": "导入场景策略包",
+    "action": {
+      "open": "导入场景"
+    },
+    "okText": "导入",
+    "msg": {
+      "invalidFile": "请选择 .json 策略包文件",
+      "noFile": "请选择策略包文件",
+      "noLabel": "请填写场景显示名称",
+      "successWithWarnings": "导入成功，存在 {{n}} 条告警",
+      "success": "导入成功（新场景 id：{{id}}），请构建场景后生效",
+      "failed": "导入失败",
+      "failedWithReason": "导入失败：{{msg}}"
+    },
+    "form": {
+      "file": "策略包：",
+      "chooseFile": "选择 .json 文件",
+      "noFile": "未选择文件",
+      "label": "显示名称：",
+      "labelPlaceholder": "导入后的场景显示名（同商户码下唯一，<=32 字符）",
+      "merchantCode": "商户码：",
+      "merchantCodePlaceholder": "留空使用当前商户",
+      "scenarioName": "场景名：",
+      "scenarioNamePlaceholder": "留空自动生成 model_id"
+    }
+  },
+  "library": {
+    "title": "官方模板库",
+    "action": {
+      "open": "模板库"
+    },
+    "intro": "选择场景模板一键创建为可编辑副本，构建后即生效。",
+    "badge": {
+      "connected": "在线源已连接",
+      "unavailable": "在线源不可用·仅内置",
+      "disabled": "在线源未配置·仅内置"
+    },
+    "tag": {
+      "remote": "在线",
+      "builtin": "内置"
+    },
+    "msg": {
+      "noLabel": "请填写场景显示名称"
+    },
+    "created": {
+      "title": "创建成功：{{label}}",
+      "ok": "知道了"
+    },
+    "tip": {
+      "key": "模板 key: {{key}} · 最低引擎版本: {{version}}"
+    },
+    "stats": "规则 {{rules}} · 特征 {{abstractions}} · 字段 {{fields}}",
+    "card": {
+      "label": "显示名:",
+      "create": "一键创建"
+    },
+    "empty": "暂无可用模板"
+  },
+  "add": {
+    "title": "编辑场景",
+    "action": {
+      "open": "新建场景"
+    },
+    "msg": {
+      "duplicateTitle": "信息提示",
+      "duplicate": "场景名重复",
+      "submitFailedTitle": "提交失败",
+      "submitFailedContent": "请确认表单内容输入正确",
+      "success": "添加成功"
+    },
+    "validate": {
+      "label": {
+        "required": "请输入场景名",
+        "pattern": "按照提示输入正确的场景名"
+      }
+    },
+    "form": {
+      "scenarioName": "场景名：",
+      "template": "模板："
+    },
+    "tip": {
+      "scenarioName": "场景显示名称，一般为中文，如\"注册场景\"",
+      "template": "建议使用模板一键创建场景，熟悉后可自行创建场景"
+    },
+    "option": {
+      "systemTemplate": "[系统]{{label}}",
+      "newScenario": "新建场景"
+    }
+  },
+  "edit": {
+    "title": "编辑场景",
+    "action": {
+      "open": "编辑"
+    },
+    "msg": {
+      "duplicateTitle": "信息提示",
+      "duplicate": "场景名重复",
+      "submitFailedTitle": "提交失败",
+      "submitFailedContent": "请确认表单内容输入正确",
+      "success": "修改成功"
+    },
+    "validate": {
+      "label": {
+        "required": "请输入场景名",
+        "pattern": "按照提示输入正确的场景名"
+      }
+    },
+    "form": {
+      "scenarioName": "场景名："
+    },
+    "tip": {
+      "scenarioName": "场景显示名称，一般为中文，如\"注册场景\""
+    }
+  },
+  "copy": {
+    "title": "复制场景",
+    "action": {
+      "tip": "复制场景",
+      "open": "复制"
+    },
+    "msg": {
+      "duplicateTitle": "信息提示",
+      "duplicate": "场景名重复",
+      "submitFailedTitle": "提交失败",
+      "submitFailedContent": "请确认表单内容输入正确",
+      "success": "复制成功"
+    },
+    "validate": {
+      "label": {
+        "required": "请输入场景名",
+        "pattern": "按照提示输入正确的场景名"
+      }
+    },
+    "form": {
+      "origin": "复制场景：",
+      "newName": "新场景名："
+    },
+    "tip": {
+      "newName": "场景显示名称，一般为中文，如\"注册场景\""
+    }
+  },
+  "result": {
+    "intro": "新场景 id：{{id}}，请构建场景后生效。",
+    "warnings": "存在 {{n}} 条告警："
+  }
 }

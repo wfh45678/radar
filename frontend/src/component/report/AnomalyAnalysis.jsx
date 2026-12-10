@@ -1,6 +1,7 @@
 import React,{Component} from 'react';
 import {Row,Col,Input,Button,Card,InputNumber,Table,Empty,Tag,Alert,message,Tooltip} from 'antd';
 import {FundViewOutlined,RobotOutlined,QuestionCircleOutlined} from '@ant-design/icons';
+import {withTranslation,Trans} from 'react-i18next';
 import {FetchUtil} from '../utils/fetchUtil';
 import {withParams,withOutletCtx} from '../utils/routerUtil';
 import AiExplainModal from '../ai/AiExplainModal';
@@ -33,12 +34,14 @@ class AnomalyAnalysis extends Component{
     handleState=(name,value)=>{ this.setState({[name]:value}); }
 
     pct=(v)=>{
-        return v==null ? '无数据' : (v*100).toFixed(1)+'%';
+        const { t } = this.props;
+        return v==null ? t('report:anomaly.noData') : (v*100).toFixed(1)+'%';
     }
 
     runCheck=()=>{
         const s=this.state;
-        if(!this.props.scenarioId){ message.warning('请先在报表页选择场景'); return; }
+        const { t } = this.props;
+        if(!this.props.scenarioId){ message.warning(t('report:anomaly.selectScenario')); return; }
         this.setState({loading:true,report:null});
         FetchUtil('/ai/anomaly/'+this.props.scenarioId
             +'?windowDays='+s.windowDays+'&recentWindow='+s.recentWindow,'POST','',
@@ -64,67 +67,68 @@ class AnomalyAnalysis extends Component{
 
     render(){
         const s=this.state;
+        const { t } = this.props;
         const strategyColumns=[
-            {title:'策略',dataIndex:'strategy',key:'strategy'},
-            {title:'近端通过/审核/拒绝',key:'recent',width:180,
+            {title:t('report:anomaly.col.strategy'),dataIndex:'strategy',key:'strategy'},
+            {title:t('report:anomaly.col.recentDecisions'),key:'recent',width:180,
                 render:(t,r)=>r.recentPass+' / '+r.recentReview+' / '+r.recentReject},
-            {title:'基线通过/审核/拒绝',key:'baseline',width:180,
+            {title:t('report:anomaly.col.baselineDecisions'),key:'baseline',width:180,
                 render:(t,r)=>r.baselinePass+' / '+r.baselineReview+' / '+r.baselineReject},
-            {title:'近端通过率',dataIndex:'recentPassRate',width:110,render:(v)=>this.pct(v)},
-            {title:'基线通过率',dataIndex:'baselinePassRate',width:110,render:(v)=>this.pct(v)},
-            {title:'Δ通过率',dataIndex:'deltaPassRate',width:110,
+            {title:t('report:anomaly.col.recentPassRate'),dataIndex:'recentPassRate',width:110,render:(v)=>this.pct(v)},
+            {title:t('report:anomaly.col.baselinePassRate'),dataIndex:'baselinePassRate',width:110,render:(v)=>this.pct(v)},
+            {title:t('report:anomaly.col.deltaPassRate'),dataIndex:'deltaPassRate',width:110,
                 render:(v)=>{
-                    if(v==null){ return '无数据'; }
+                    if(v==null){ return t('report:anomaly.noData'); }
                     const pctStr=(v*100).toFixed(1)+'pp';
                     return <Tag color={v<0?'red':(v>0?'green':'default')}>{pctStr}</Tag>;
                 }}
         ];
         const ruleColumns=[
-            {title:'规则',dataIndex:'ruleLabel',key:'rule'},
-            {title:'策略',dataIndex:'strategyName',width:140},
-            {title:'近端命中',dataIndex:'recentHits',width:90},
-            {title:'基线命中',dataIndex:'baselineHits',width:90},
-            {title:'降幅（基线−近端）',dataIndex:'delta',width:130}
+            {title:t('report:anomaly.col.rule'),dataIndex:'ruleLabel',key:'rule'},
+            {title:t('report:anomaly.col.strategy'),dataIndex:'strategyName',width:140},
+            {title:t('report:anomaly.col.recentHits'),dataIndex:'recentHits',width:90},
+            {title:t('report:anomaly.col.baselineHits'),dataIndex:'baselineHits',width:90},
+            {title:t('report:anomaly.col.drop'),dataIndex:'delta',width:130}
         ];
         return (
             <div>
-                <Card size="small" title={<span><FundViewOutlined/> 异因分析</span>}
+                <Card size="small" title={<span><FundViewOutlined/> {t('report:anomaly.title')}</span>}
                     extra={
                         <span>
-                            <span>观察窗(天)：</span>
+                            <span>{t('report:anomaly.params.windowDays')}</span>
                             <InputNumber min={1} max={180} size="small" value={s.windowDays} onChange={(v)=>this.handleState('windowDays',v)}/>
-                            {' '}<span>近端窗(天)：</span>
+                            {' '}<span>{t('report:anomaly.params.recentWindow')}</span>
                             <InputNumber min={1} max={90} size="small" value={s.recentWindow} onChange={(v)=>this.handleState('recentWindow',v)}/>
-                            <Tooltip title="基线窗 = 观察窗 − 近端窗"><QuestionCircleOutlined style={{marginLeft:2}}/></Tooltip>
-                            {' '}<Button type="primary" size="small" loading={s.loading} onClick={this.runCheck}>运行分析</Button>
+                            <Tooltip title={t('report:anomaly.params.windowTip')}><QuestionCircleOutlined style={{marginLeft:2}}/></Tooltip>
+                            {' '}<Button type="primary" size="small" loading={s.loading} onClick={this.runCheck}>{t('report:anomaly.params.run')}</Button>
                         </span>
                     }>
                     <Alert type="info" showIcon style={{marginBottom:12}}
-                        message="双时间窗对比全部引擎侧现算（零 Token）：逐策略决策分布（terms 聚合）与规则命中量（filter 聚合，基线 ≥50 才计入降幅，防小基数误报）。"/>
+                        message={t('report:anomaly.alert')}/>
                     {s.report
                         ? <div>
-                            <h4 style={{marginTop:4}}>逐策略决策分布对比</h4>
+                            <h4 style={{marginTop:4}}>{t('report:anomaly.strategyTitle')}</h4>
                             <Table rowKey="strategy" size="middle" bordered
                                 dataSource={s.report.strategies||[]}
                                 columns={strategyColumns} pagination={false}/>
-                            <h4 style={{paddingTop:12}}>Top 变化规则（降幅降序）</h4>
+                            <h4 style={{paddingTop:12}}>{t('report:anomaly.ruleTitle')}</h4>
                             <Table rowKey={(r)=>'rule_'+r.ruleId} size="middle" bordered
                                 dataSource={s.report.topRuleChanges||[]}
                                 columns={ruleColumns} pagination={false}
-                                locale={{emptyText:'观察窗内未发现显著的规则命中量下降'}}/>
+                                locale={{emptyText:t('report:anomaly.ruleEmpty')}}/>
                             {s.report.topRuleChanges&&s.report.topRuleChanges.length>0
                                 ? <div style={{marginTop:12}}>
                                     {s.aiEnabled
-                                        ? <Button type="primary" ghost icon={<RobotOutlined/>} onClick={this.openAiExplain}>AI 归因解读</Button>
+                                        ? <Button type="primary" ghost icon={<RobotOutlined/>} onClick={this.openAiExplain}>{t('report:anomaly.aiBtn')}</Button>
                                         : null}
                                   </div>
                                 : null}
                           </div>
-                        : <Empty description="设置时间窗后点击「运行分析」"/>}
+                        : <Empty description={t('report:anomaly.emptyTip')}/>}
                 </Card>
                 {s.aiExplain
                     ? <AiExplainModal open={s.aiExplain.open} url={s.aiExplain.url} body={s.aiExplain.body}
-                        title="AI 归因解读"
+                        title={t('report:anomaly.aiTitle')}
                         onClose={()=>this.setState({aiExplain:null})}/>
                     : null}
             </div>
@@ -132,4 +136,5 @@ class AnomalyAnalysis extends Component{
     }
 }
 
-export default withParams(withOutletCtx(AnomalyAnalysis));
+// HOC 顺序（全站范式，T2 照抄）：withTranslation 包最内层，业务 HOC（withParams/withOutletCtx 等）在外
+export default withParams(withOutletCtx(withTranslation()(AnomalyAnalysis)));

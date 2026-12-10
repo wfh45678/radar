@@ -1,12 +1,14 @@
 import React,{Component} from 'react';
+import {withTranslation} from 'react-i18next';
 
 const NODE_W=168, NODE_H=56, X_GAP=40, Y_GAP=48;
 const ZOOM_MIN=0.2, ZOOM_MAX=2;
 
+// 显示名经 i18n：渲染点用 t('strategy:treeCanvas.decision.' + key)（label 静态常量无法响应 languageChanged）
 const DECISIONS={
-    pass:{label:'通过',color:'#52c41a'},
-    review:{label:'审核',color:'#fa8c16'},
-    reject:{label:'拒绝',color:'#ff4d4f'}
+    pass:{color:'#52c41a'},
+    review:{color:'#fa8c16'},
+    reject:{color:'#ff4d4f'}
 };
 
 const truncate=(s,n)=>{
@@ -156,8 +158,10 @@ class TreeCanvas extends Component{
     }
 
     renderNode=(n,pos,selected,orphan)=>{
+        const { t } = this.props;
         const isLeaf=n.type==='LEAF';
-        const decision=isLeaf?(DECISIONS[n.decision]||DECISIONS.pass):null;
+        const decisionKey=(isLeaf&&DECISIONS[n.decision])?n.decision:'pass';
+        const decision=isLeaf?{key:decisionKey,color:DECISIONS[decisionKey].color}:null;
         const border=isLeaf?decision.color:'#1890ff';
         const isRoot=n.id===this.props.rootId;
         return (
@@ -169,31 +173,34 @@ class TreeCanvas extends Component{
                     strokeWidth={selected?2.5:1.5}
                     strokeDasharray={orphan&&!selected?'5,3':undefined}/>
                 <text x={10} y={22} fontSize={13} fontWeight={600} fill="#262626">
-                    {truncate(n.label||(isLeaf?'（未命名叶）':'（未命名）'),14)}
+                    {truncate(n.label||(isLeaf?t('strategy:treeCanvas.unnamedLeaf'):t('strategy:treeCanvas.unnamed')),14)}
                 </text>
-                {isRoot?this.renderPill(NODE_W-44,8,'#722ed1','根'):null}
+                {isRoot?this.renderPill(NODE_W-44,8,'#722ed1',t('strategy:treeCanvas.root')):null}
                 {isLeaf?(
                     <g>
-                        {this.renderPill(10,32,decision.color,decision.label)}
-                        <text x={68} y={46} fontSize={12} fill="#8c8c8c">分 {n.score==null?0:n.score}</text>
+                        {this.renderPill(10,32,decision.color,t('strategy:treeCanvas.decision.'+decision.key))}
+                        <text x={68} y={46} fontSize={12} fill="#8c8c8c">{t('strategy:treeCanvas.score', {n: n.score==null?0:n.score})}</text>
                     </g>
                 ):(
-                    <text x={10} y={46} fontSize={12} fill="#8c8c8c">条件{orphan?'（游离）':''}</text>
+                    <text x={10} y={46} fontSize={12} fill="#8c8c8c">{t('strategy:treeCanvas.condition')}{orphan?t('strategy:treeCanvas.orphan'):''}</text>
                 )}
             </g>
         );
     }
 
     render(){
+        const { t } = this.props;
         const {nodes,rootId,selectedId}=this.props;
         const {tx,ty,scale,panning}=this.state;
         const {positions,orphans}=this.computeLayout();
         const byId=new Map(nodes.map(n=>[n.id,n]));
         const orphanSet=new Set(orphans);
+        const yesLabel=t('strategy:treeCanvas.yes');
+        const noLabel=t('strategy:treeCanvas.no');
         const edges=[];
         nodes.forEach(n=>{
             if(n.type!=='CONDITION'){ return; }
-            [['trueChild','是'],['falseChild','否']].forEach(([key,label])=>{
+            [['trueChild',yesLabel],['falseChild',noLabel]].forEach(([key,label])=>{
                 const from=positions.get(n.id);
                 const to=positions.get(n[key]);
                 if(!from||!to){ return; }
@@ -213,7 +220,7 @@ class TreeCanvas extends Component{
                 <div style={{position:'absolute',right:8,top:8,zIndex:2}}>
                     <button onClick={this.fitView}
                         style={{padding:'2px 10px',fontSize:12,border:'1px solid #d9d9d9',
-                            borderRadius:4,background:'#fff',cursor:'pointer'}}>适配视图</button>
+                            borderRadius:4,background:'#fff',cursor:'pointer'}}>{t('strategy:treeCanvas.fitView')}</button>
                 </div>
                 <svg width="100%" height="100%" style={{display:'block'}}>
                     <rect data-bg="1" x={-100000} y={-100000} width={200000} height={200000}
@@ -223,7 +230,7 @@ class TreeCanvas extends Component{
                             <g key={e.key}>
                                 <path d={e.d} fill="none" stroke="#bfbfbf" strokeWidth={1.5}/>
                                 <rect x={e.lx-11} y={e.ly-10} width={22} height={17} rx={3}
-                                    fill="#fff" stroke={e.label==='是'?'#52c41a':'#ff7a45'} strokeWidth={1}/>
+                                    fill="#fff" stroke={e.label===yesLabel?'#52c41a':'#ff7a45'} strokeWidth={1}/>
                                 <text x={e.lx} y={e.ly+2} textAnchor="middle" fontSize={11} fill="#595959">
                                     {e.label}
                                 </text>
@@ -241,4 +248,5 @@ class TreeCanvas extends Component{
     }
 }
 
-export default TreeCanvas;
+// 范式：withTranslation 包最内层
+export default withTranslation()(TreeCanvas);

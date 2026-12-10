@@ -1,5 +1,6 @@
 import React from 'react';
 import {Button, Checkbox, Select, Radio, Switch, Form, Row, Col, Modal, Input, InputNumber, Cascader, Tooltip} from 'antd';
+import {withTranslation} from 'react-i18next';
 import {PlusOutlined, QuestionCircleOutlined} from '@ant-design/icons';
 
 const FormItem = Form.Item;
@@ -10,7 +11,7 @@ const InputGroup = Input.Group;
 import {FetchUtil} from '../../utils/fetchUtil';
 import {trim} from '../../utils/validateUtil';
 
-export default class EditDataListMeta extends React.Component{
+class EditDataListMeta extends React.Component{
 
 	constructor(props){
 		super(props);
@@ -77,6 +78,7 @@ export default class EditDataListMeta extends React.Component{
 	}
 
 	handleSubmit=()=>{
+		const { t } = this.props;
 		let labelIsNull = this.state.metaList.some((item)=>{
 			if(!item.label){
 				return true;
@@ -97,20 +99,20 @@ export default class EditDataListMeta extends React.Component{
 
 		if(this.state.metaList.length==0){
 			Modal.error({
-		    	title: '提交失败',
-		    	content: '请添加至少一个字段'
+		    	title: t('datalist:editMeta.msg.submitFailed'),
+		    	content: t('datalist:editMeta.msg.fieldRequired')
 		  	});
 		  	return false;
 		}else if(labelIsNull){
 			Modal.error({
-				title: '提交失败',
-				content: '字段名不能为空！'
+				title: t('datalist:editMeta.msg.submitFailed'),
+				content: t('datalist:editMeta.msg.fieldEmpty')
 			});
 			return false;
 		}else if(!labelReg){
 			Modal.error({
-				title: '提交失败',
-				content: '字段名含有特殊字符，或者字符长度不符合！'
+				title: t('datalist:editMeta.msg.submitFailed'),
+				content: t('datalist:editMeta.msg.fieldInvalid')
 			});
 			return false;
 		}else if(labelIsChange){
@@ -134,17 +136,18 @@ export default class EditDataListMeta extends React.Component{
 	}
 
 	render(){
+		const { t } = this.props;
 		return (
 			<span>
-				<Tooltip title="管理名单字段" onClick={this.showModal}><a>管理字段</a></Tooltip>
-				<Modal title="编辑字段" open={this.state.open} onOk={this.handleSubmit} onCancel={this.handleCancel}>
+				<Tooltip title={t('datalist:editMeta.trigger.tip')} onClick={this.showModal}><a>{t('datalist:editMeta.trigger.text')}</a></Tooltip>
+				<Modal title={t('datalist:editMeta.modal.title')} open={this.state.open} onOk={this.handleSubmit} onCancel={this.handleCancel}>
 					<Row>
 						{this.state.initialList.length ?'':<Col span={6} offset={10}>
-							<span className="addRule" style={{display:"block",marginBottom:10}} onClick={this.addField}><PlusOutlined />&nbsp;添加字段</span>
+							<span className="addRule" style={{display:"block",marginBottom:10}} onClick={this.addField}><PlusOutlined />&nbsp;{t('datalist:editMeta.modal.addField')}</span>
 						</Col>
 						}
-						{this.state.initialList.length ?<Col span={25} offset={2} style={{fontSize:14,marginBottom:10,color:'#f00'}}><span >现有字段不能删除，若需要删除字段，则建议直接删除列表！</span></Col>:<Col span={1} offset={1}>
-							<Tooltip placement="right" title={'现有字段不能删除，若需要删除字段，则建议直接删除列表！'}>
+						{this.state.initialList.length ?<Col span={25} offset={2} style={{fontSize:14,marginBottom:10,color:'#f00'}}><span >{t('datalist:editMeta.modal.limitTip')}</span></Col>:<Col span={1} offset={1}>
+							<Tooltip placement="right" title={t('datalist:editMeta.modal.limitTip')}>
 								<QuestionCircleOutlined style={{fontSize:16,marginBottom:10}}/>
 							</Tooltip>
 						</Col>}
@@ -152,12 +155,12 @@ export default class EditDataListMeta extends React.Component{
                     <Form>
 	                    {this.state.metaList.map(function(info,i){
 	                    	return (
-	                    		<FormItem key={i+'meta'} label='字段名' labelCol={{span:10}}>
+	                    		<FormItem key={i+'meta'} label={t('datalist:editMeta.form.fieldLabel')} labelCol={{span:10}}>
 									<Col span={4} offset={1}>
-										<Input name="label" value={info.label} placeholder={'字段名'} onChange={this.handleChange.bind(this,i)}/>
+										<Input name="label" value={info.label} placeholder={t('datalist:editMeta.form.fieldPlaceholder')} onChange={this.handleChange.bind(this,i)}/>
 									</Col>
 									<Col span={2} offset={1}>
-										<Tooltip placement="right" title={'字段名，一般为中文，如"手机号码"，2-10位可由中文、英文字母、数字、下划线的组合'}>
+										<Tooltip placement="right" title={t('datalist:editMeta.form.fieldTip')}>
 											<QuestionCircleOutlined style={{fontSize:16}}/>
 										</Tooltip>
 									</Col>
@@ -174,3 +177,5 @@ export default class EditDataListMeta extends React.Component{
 	}
 
 }
+
+export default withTranslation()(EditDataListMeta);

@@ -1,5 +1,6 @@
 import React from 'react';
 import {Breadcrumb,Form,Row,Col,Input,Button,Table,Tooltip,Pagination,Select,Popconfirm,message,Modal} from 'antd';
+import {withTranslation} from 'react-i18next';
 import {withParams} from '../utils/routerUtil';
 import { Link } from 'react-router';
 const FormItem = Form.Item;
@@ -12,6 +13,7 @@ import EditDataListRecord from './modal/EditDataListRecord';
 class DatalistRecord extends React.Component{
     constructor(props){
         super(props);
+        const { t } = this.props;
 
         this.state={
             tData:[],
@@ -29,8 +31,8 @@ class DatalistRecord extends React.Component{
             (data) => {
                 if(data.data.list.length==0){
                     Modal.warning({
-                        title: '警告',
-                        content: '名单字段未定义，请前往上级菜单点击管理字段按钮进行管理。点击按钮返回',
+                        title: t('datalist:recordList.modal.warningTitle'),
+                        content: t('datalist:recordList.modal.warningContent'),
                         maskClosable:false,
                         onOk:this.handleRedirect
                       });
@@ -82,9 +84,10 @@ class DatalistRecord extends React.Component{
     }
 
     deleteModel=(id)=>{
+        const { t } = this.props;
         FetchUtil('/datalistrecord/','DELETE','['+id+']',
             (data) => {
-                message.info('删除成功!');
+                message.info(t('datalist:recordList.msg.deleteSuccess'));
                 this.fetchTableData();
             });
     }
@@ -94,12 +97,13 @@ class DatalistRecord extends React.Component{
     }
 
     render(){
+        const { t } = this.props;
         /*定义表格列*/
         const columns = [
         {
             title: 'No.',
             dataIndex: 'id',
-            render:(t,r,i)=>{
+            render:(text,r,i)=>{
                 return i+1;
             }
         },
@@ -107,16 +111,16 @@ class DatalistRecord extends React.Component{
             title: 'Data Record',
             dataIndex: 'dataRecord'  
         },{
-            title: '操作',
+            title: t('datalist:recordList.column.action'),
             dataIndex: 'handle',
             render: 
-                (t,r,i) => {
+                (text,r,i) => {
                     return(
                     <span>
                         <EditDataListRecord metaList={this.state.metaList} dataListId={this.props.params.datalistId} row={r} reload={this.fetchTableData}/>
                         <span className="ant-divider"></span>
-                        <Popconfirm placement="bottomRight" title={'确认删除该场景吗？'} onConfirm={this.deleteModel.bind(this,r.id)}>
-                            <Tooltip title="删除"><a style={{color:'#FD5B5B'}}>删除</a></Tooltip>
+                        <Popconfirm placement="bottomRight" title={t('datalist:recordList.action.deleteConfirm')} onConfirm={this.deleteModel.bind(this,r.id)}>
+                            <Tooltip title={t('datalist:recordList.action.deleteTip')}><a style={{color:'#FD5B5B'}}>{t('datalist:recordList.action.delete')}</a></Tooltip>
                         </Popconfirm>
                     </span>
                 );
@@ -151,4 +155,5 @@ class DatalistRecord extends React.Component{
     }
 }
 
-export default withParams(DatalistRecord);
+// HOC 顺序（全站范式，T2 照抄）：withTranslation 包最内层，业务 HOC（withParams 等）在外
+export default withParams(withTranslation()(DatalistRecord));

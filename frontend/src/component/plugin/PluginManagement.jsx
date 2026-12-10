@@ -1,6 +1,7 @@
 import React from 'react';
 import {Breadcrumb, Button, Table, Tag, Tooltip, Upload, Switch, Popconfirm, message} from 'antd';
 import {ReloadOutlined, UploadOutlined} from '@ant-design/icons';
+import {withTranslation} from 'react-i18next';
 
 import {FetchUtil} from '../utils/fetchUtil';
 
@@ -8,7 +9,7 @@ import {FetchUtil} from '../utils/fetchUtil';
  * 插件管理（v3.1）：上传外置插件 jar / 启停 / 删除 / 手动重载 / 执行统计快照。
  * 后端：/services/v1/plugins（生命周期）+ 引擎插件配置随列表返回。
  */
-export default class PluginManagement extends React.Component {
+class PluginManagement extends React.Component {
 
     constructor(props) {
         super(props);
@@ -35,6 +36,7 @@ export default class PluginManagement extends React.Component {
     };
 
     handleUpload = (file) => {
+        const {t} = this.props;
         this.setState({uploading: true});
         const formData = new FormData();
         formData.append('file', file);
@@ -48,107 +50,112 @@ export default class PluginManagement extends React.Component {
             this.setState({uploading: false});
             if (data.success) {
                 const keys = (data.data && data.data.upload && data.data.upload.keys) || [];
-                message.success(data.msg + (keys.length ? '：' + keys.join(', ') : ''));
+                message.success(keys.length ? t('plugin:upload.successWithKeys', {msg: data.msg, keys: keys.join(', ')}) : data.msg);
                 this.fetchList();
             } else {
-                message.error(data.msg || '上传失败');
+                message.error(data.msg || t('plugin:upload.failed'));
             }
         }).catch((e) => {
             this.setState({uploading: false});
-            message.error('上传失败：' + e.message);
+            message.error(t('plugin:upload.failedWithReason', {reason: e.message}));
         });
         return false; // 阻止 antd 默认上传行为
     };
 
     handleToggle = (record, enabled) => {
+        const {t} = this.props;
         FetchUtil('/plugins/' + encodeURIComponent(record.key) + '/enabled?enabled=' + enabled, 'PUT', '',
             () => {
-                message.success(enabled ? '已启用' : '已禁用');
+                message.success(enabled ? t('plugin:toggle.enabled') : t('plugin:toggle.disabled'));
                 this.fetchList();
             });
     };
 
     handleDelete = (record) => {
+        const {t} = this.props;
         FetchUtil('/plugins/' + encodeURIComponent(record.key), 'DELETE', '',
             (data) => {
-                message.success(data.msg || '已删除');
+                message.success(data.msg || t('plugin:delete.success'));
                 this.fetchList();
             });
     };
 
     handleReload = () => {
+        const {t} = this.props;
         FetchUtil('/plugins/reload', 'POST', '',
             (data) => {
                 const registered = (data.data && data.data.registered) || [];
-                message.success('重载完成，外置插件 ' + registered.length + ' 个生效');
+                message.success(t('plugin:reload.success', {n: registered.length}));
                 this.fetchList();
             });
     };
 
     renderSource = (source) => {
+        const {t} = this.props;
         if (source === 'EXTERNAL') {
-            return <Tag color="green">外置</Tag>;
+            return <Tag color="green">{t('plugin:source.external')}</Tag>;
         }
         if (source === 'BUILTIN_V2') {
-            return <Tag color="orange">内置 v2</Tag>;
+            return <Tag color="orange">{t('plugin:source.builtinV2')}</Tag>;
         }
-        return <Tag color="blue">内置</Tag>;
+        return <Tag color="blue">{t('plugin:source.builtin')}</Tag>;
     };
 
     render() {
+        const {t} = this.props;
         const hotReload = this.state.config.hotReload !== false;
         const columns = [
             {
-                title: '插件 key', dataIndex: 'key', key: 'key',
+                title: t('plugin:column.key'), dataIndex: 'key', key: 'key',
                 sorter: (a, b) => a.key.localeCompare(b.key)
             },
-            {title: '描述', dataIndex: 'desc', key: 'desc'},
+            {title: t('plugin:column.desc'), dataIndex: 'desc', key: 'desc'},
             {
-                title: '版本', dataIndex: 'version', key: 'version',
+                title: t('plugin:column.version'), dataIndex: 'version', key: 'version',
                 render: (v) => v ? <Tag>{v}</Tag> : <span style={{color: '#ccc'}}>-</span>
             },
             {
-                title: '提供方', dataIndex: 'provider', key: 'provider',
+                title: t('plugin:column.provider'), dataIndex: 'provider', key: 'provider',
                 render: (v) => v || <span style={{color: '#ccc'}}>-</span>
             },
             {
-                title: '来源', dataIndex: 'source', key: 'source', width: 90,
+                title: t('plugin:column.source'), dataIndex: 'source', key: 'source', width: 90,
                 render: (s) => this.renderSource(s)
             },
             {
-                title: 'jar 文件', dataIndex: 'jarFile', key: 'jarFile',
+                title: t('plugin:column.jarFile'), dataIndex: 'jarFile', key: 'jarFile',
                 render: (v) => v || <span style={{color: '#ccc'}}>-</span>
             },
             {
-                title: '启用', dataIndex: 'enabled', key: 'enabled', width: 80,
+                title: t('plugin:column.enabled'), dataIndex: 'enabled', key: 'enabled', width: 80,
                 render: (enabled, record) => (
                     <Switch checked={!!enabled} size="small"
                         onChange={(v) => this.handleToggle(record, v)} />
                 )
             },
             {
-                title: '执行统计', dataIndex: 'metrics', key: 'metrics',
+                title: t('plugin:column.metrics'), dataIndex: 'metrics', key: 'metrics',
                 render: (m) => {
                     if (!m) {
                         return '-';
                     }
                     return (
                         <span>
-                            成功 {m.success || 0} / 失败 {m.fail || 0}
-                            {m.notFound ? <Tooltip title="配置了不存在的插件"><Tag color="red">缺失 {m.notFound}</Tag></Tooltip> : null}
-                            {m.count ? <span style={{color: '#888'}}>　均 {Math.round(m.avgMillis)}ms</span> : null}
+                            {t('plugin:metrics.summary', {success: m.success || 0, fail: m.fail || 0})}
+                            {m.notFound ? <Tooltip title={t('plugin:metrics.notFoundTip')}><Tag color="red">{t('plugin:metrics.missing', {n: m.notFound})}</Tag></Tooltip> : null}
+                            {m.count ? <span style={{color: '#888'}}>{t('plugin:metrics.avg', {n: Math.round(m.avgMillis)})}</span> : null}
                         </span>
                     );
                 }
             },
             {
-                title: '操作', key: 'action', width: 90,
+                title: t('plugin:column.action'), key: 'action', width: 90,
                 render: (_, record) => (
                     record.source === 'EXTERNAL'
                         ? (
-                            <Popconfirm title={'确定删除插件 ' + record.key + ' 吗？'}
+                            <Popconfirm title={t('plugin:delete.confirm', {key: record.key})}
                                 onConfirm={() => this.handleDelete(record)}>
-                                <a style={{color: '#f5222d'}}>删除</a>
+                                <a style={{color: '#f5222d'}}>{t('plugin:action.delete')}</a>
                             </Popconfirm>
                         )
                         : <span style={{color: '#ccc'}}>-</span>
@@ -159,29 +166,29 @@ export default class PluginManagement extends React.Component {
         return (
             <div className="ant-layout-wrapper">
                 <div className="ant-layout-breadcrumb">
-                    <Breadcrumb items={['首页', '插件管理']}/>
+                    <Breadcrumb items={[t('plugin:breadcrumb.home'), t('plugin:breadcrumb.title')]}/>
                 </div>
                 <div className="ant-layout-container">
                     <div style={{marginBottom: 12}}>
                         <Upload beforeUpload={this.handleUpload} showUploadList={false}
                             accept=".jar" disabled={this.state.uploading}>
                             <Button type="primary" icon={<UploadOutlined/>} loading={this.state.uploading}>
-                                上传插件 jar
+                                {t('plugin:upload.button')}
                             </Button>
                         </Upload>
                         <Button icon={<ReloadOutlined/>} style={{marginLeft: 8}}
                             onClick={this.handleReload}>
-                            手动重载
+                            {t('plugin:reload.button')}
                         </Button>
                         <Tooltip title={hotReload
-                            ? '上传/删除后自动热重载（旧加载器宽限释放）'
-                            : '热重载已关闭（plugin.admin.hot-reload=false），上传/删除需重启引擎生效'}>
+                            ? t('plugin:reload.hotOnTip')
+                            : t('plugin:reload.hotOffTip')}>
                             <Tag color={hotReload ? 'green' : 'orange'} style={{marginLeft: 8, cursor: 'default'}}>
-                                {hotReload ? '热重载：即时生效' : '热重载关闭：重启生效'}
+                                {hotReload ? t('plugin:reload.hotOn') : t('plugin:reload.hotOff')}
                             </Tag>
                         </Tooltip>
                         <span style={{color: '#999', marginLeft: 8}}>
-                            插件目录：{this.state.config.pluginsDir || '-'}
+                            {t('plugin:dir.label', {dir: this.state.config.pluginsDir || '-'})}
                         </span>
                     </div>
                     <Table columns={columns} rowKey="key" size="middle"
@@ -193,3 +200,6 @@ export default class PluginManagement extends React.Component {
         );
     }
 }
+
+// HOC 顺序（全站范式，T2 照抄）：withTranslation 包最内层
+export default withTranslation()(PluginManagement);

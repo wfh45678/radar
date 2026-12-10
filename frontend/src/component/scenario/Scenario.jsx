@@ -4,6 +4,7 @@ import {withLocation} from '../utils/routerUtil';
 import {AppstoreOutlined, CopyOutlined, FileTextOutlined, PictureOutlined, SolutionOutlined} from '@ant-design/icons';
 import { Link, Outlet } from 'react-router';
 import dayjs from 'dayjs';
+import {withTranslation} from 'react-i18next';
 const FormItem = Form.Item;
 const confirm = Modal.confirm;
 
@@ -85,6 +86,7 @@ class Scenario extends React.Component{
     };
 
     handleBuild=()=>{
+        const { t } = this.props;
         this.setState({
             open: true
         });
@@ -92,22 +94,22 @@ class Scenario extends React.Component{
         let paramsId = this.props.location.pathname.split('/')[2];
         //var success = false;
         confirm({
-            title: '是否重新构建场景？',
-            content: '确认重新构建场景将清空历史数据！',
+            title: t('scenario:detail.build.confirmTitle'),
+            content: t('scenario:detail.build.confirmContent'),
             onOk() {
                 FetchUtil('/scenario/build/'+paramsId,'POST','',
                     (data)=>{
                         console.log(data);
                         if(!data.success){
                             Modal.error({
-                                title: '构建状态',
+                                title: t('scenario:detail.build.statusTitle'),
                                 content: data.msg,
                             });
                             //alert(data.msg);
                         }else {
                             Modal.success({
-                                title: '构建状态',
-                                content: '构建成功！',
+                                title: t('scenario:detail.build.statusTitle'),
+                                content: t('scenario:detail.build.success'),
                             });
                             _self.setState({
                                 checked:false,
@@ -152,17 +154,18 @@ class Scenario extends React.Component{
     };
 
     render(){
+        const { t } = this.props;
         return (
             <div className="ant-layout-wrapper"> 
                 <div className="ant-layout-breadcrumb">
-                    <Breadcrumb items={['首页', this.state.model==null?'':<Link to={"/scenario/"+this.state.model.id}>场景"{this.state.model.label}"</Link>]}/>
+                    <Breadcrumb items={[t('scenario:detail.breadcrumb.home'), this.state.model==null?'':<Link to={"/scenario/"+this.state.model.id}>{t('scenario:detail.breadcrumb.scenario', {label: this.state.model.label})}</Link>]}/>
                 </div>
                 <div className="ant-layout-container">
                     <div style={{lineHeight:"46px",padding:"0 20px 0",margin:"0 24px",borderBottom:"1px solid #e9e9e9"}}>
-                        {this.state.model==null?'':<span style={{marginRight:20}}>场景："{this.state.model.label}"</span>}
-                        {this.state.model==null?'':<span style={{marginRight:20}}>场景创建时间：{dayjs(this.state.model.createTime).format('YYYY-MM-DD HH:mm:ss')}</span>}
-                        {this.state.disable===false?'':<Switch checkedChildren={'开'} unCheckedChildren={'关'} defaultChecked={this.state.checked} checked={this.state.checked} disabled={this.state.disabled} onChange={this.onChange} />}
-                        <Button type="primary" onClick={this.handleBuild}  style={{float:"right",marginTop:9}}>构建场景</Button>
+                        {this.state.model==null?'':<span style={{marginRight:20}}>{t('scenario:detail.header.scenario', {label: this.state.model.label})}</span>}
+                        {this.state.model==null?'':<span style={{marginRight:20}}>{t('scenario:detail.header.createTime')}{dayjs(this.state.model.createTime).format('YYYY-MM-DD HH:mm:ss')}</span>}
+                        {this.state.disable===false?'':<Switch checkedChildren={t('scenario:detail.switch.on')} unCheckedChildren={t('scenario:detail.switch.off')} defaultChecked={this.state.checked} checked={this.state.checked} disabled={this.state.disabled} onChange={this.onChange} />}
+                        <Button type="primary" onClick={this.handleBuild}  style={{float:"right",marginTop:9}}>{t('scenario:detail.build.button')}</Button>
                     </div>
                     <div className="ant-layout-header" style={{padding:"0 24px 24px"}}>
 
@@ -170,10 +173,10 @@ class Scenario extends React.Component{
 					        selectedKeys={[this.state.current]}
 					        mode="horizontal"
 					        items={[
-					          { key:'field', label:<><FileTextOutlined />字段管理</> },
-					          { key:'feature', label:<><AppstoreOutlined />特征工程</> },
-					          { key:'datalist', label:<><AppstoreOutlined />名单管理</> },
-					          { key:'strategy', label:<><SolutionOutlined />策略管理</> },
+					          { key:'field', label:<><FileTextOutlined />{t('scenario:detail.menu.field')}</> },
+					          { key:'feature', label:<><AppstoreOutlined />{t('scenario:detail.menu.feature')}</> },
+					          { key:'datalist', label:<><AppstoreOutlined />{t('scenario:detail.menu.datalist')}</> },
+					          { key:'strategy', label:<><SolutionOutlined />{t('scenario:detail.menu.strategy')}</> },
 					        ]}
 					      />
                     </div>
@@ -184,4 +187,4 @@ class Scenario extends React.Component{
     }
 }
 
-export default withLocation(Scenario);
+export default withLocation(withTranslation()(Scenario));

@@ -1,2 +1,144 @@
 {
+  "list": {
+    "form": {
+      "name": "名单名称："
+    },
+    "column": {
+      "index": "序号",
+      "name": "名单名称",
+      "remark": "备注",
+      "type": "名单类型",
+      "action": "操作"
+    },
+    "action": {
+      "manageContentTip": "管理名单内容",
+      "manageContent": "管理内容",
+      "deleteConfirm": "确认删除该场景吗？",
+      "deleteTip": "删除",
+      "delete": "删除"
+    },
+    "msg": {
+      "deleteSuccess": "删除成功!"
+    }
+  },
+  "recordList": {
+    "modal": {
+      "warningTitle": "警告",
+      "warningContent": "名单字段未定义，请前往上级菜单点击管理字段按钮进行管理。点击按钮返回"
+    },
+    "column": {
+      "action": "操作"
+    },
+    "action": {
+      "deleteConfirm": "确认删除该场景吗？",
+      "deleteTip": "删除",
+      "delete": "删除"
+    },
+    "msg": {
+      "deleteSuccess": "删除成功!"
+    }
+  },
+  "add": {
+    "button": {
+      "add": "新增"
+    },
+    "modal": {
+      "title": "编辑字段"
+    },
+    "form": {
+      "name": "名单名称：",
+      "nameTip": "列表显示名称，一般为中文，如\"注册手机黑名单\"",
+      "remark": "备注：",
+      "type": "名单类型："
+    },
+    "option": {
+      "pleaseSelect": "请选择",
+      "blacklist": "黑名单",
+      "whitelist": "白名单"
+    },
+    "validate": {
+      "nameRequired": "请输入名单名称",
+      "nameInvalid": "按照提示输入正确的显示名称",
+      "typeRequired": "请选择名单类型"
+    },
+    "msg": {
+      "submitFailed": "提交失败",
+      "invalidForm": "请确认表单内容输入正确",
+      "addSuccess": "添加成功"
+    }
+  },
+  "edit": {
+    "trigger": {
+      "tip": "编辑",
+      "text": "编辑"
+    },
+    "modal": {
+      "title": "编辑字段"
+    },
+    "form": {
+      "name": "名单名称：",
+      "nameTip": "列表显示名称，一般为中文，如\"注册手机黑名单\"",
+      "remark": "备注：",
+      "type": "名单类型：",
+      "status": "状态："
+    },
+    "option": {
+      "pleaseSelect": "请选择",
+      "blacklist": "黑名单",
+      "whitelist": "白名单",
+      "normal": "正常"
+    },
+    "validate": {
+      "nameRequired": "请输入名单名称",
+      "nameInvalid": "按照提示输入正确的显示名称",
+      "typeRequired": "请选择名单类型"
+    },
+    "msg": {
+      "submitFailed": "提交失败",
+      "invalidForm": "请确认表单内容输入正确",
+      "updateSuccess": "修改成功"
+    }
+  },
+  "editMeta": {
+    "trigger": {
+      "tip": "管理名单字段",
+      "text": "管理字段"
+    },
+    "modal": {
+      "title": "编辑字段",
+      "addField": "添加字段",
+      "limitTip": "现有字段不能删除，若需要删除字段，则建议直接删除列表！"
+    },
+    "form": {
+      "fieldLabel": "字段名",
+      "fieldPlaceholder": "字段名",
+      "fieldTip": "字段名，一般为中文，如\"手机号码\"，2-10位可由中文、英文字母、数字、下划线的组合"
+    },
+    "msg": {
+      "submitFailed": "提交失败",
+      "fieldRequired": "请添加至少一个字段",
+      "fieldEmpty": "字段名不能为空！",
+      "fieldInvalid": "字段名含有特殊字符，或者字符长度不符合！"
+    }
+  },
+  "recordAdd": {
+    "button": {
+      "add": "新增",
+      "import": "导入数据",
+      "downloadTemplate": "下载数据模板"
+    },
+    "modal": {
+      "addTitle": "新增记录",
+      "importTitle": "导入数据"
+    }
+  },
+  "recordEdit": {
+    "trigger": {
+      "tip": "编辑",
+      "text": "编辑"
+    },
+    "modal": {
+      "title": "编辑记录"
+    }
+  }
 }

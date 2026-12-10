@@ -1,5 +1,6 @@
 import React from 'react';
 
+import {withTranslation} from 'react-i18next';
 import {Form, Input, InputNumber, Breadcrumb, Row, Col, Card, Select, Button, Cascader, Tooltip, message, Modal} from 'antd';
 import {PlusOutlined} from '@ant-design/icons';
 
@@ -7,7 +8,7 @@ const FormItem = Form.Item;
 
 import ComplexCondition from '../common/ComplexCondition';
 
-export default class HistoryRecord extends React.Component{
+class HistoryRecord extends React.Component{
 
     constructor(props){
         super(props);
@@ -66,6 +67,7 @@ export default class HistoryRecord extends React.Component{
     }
 
     render(){
+        const { t } = this.props;
         const formItemLayout = {
             labelCol: { span: 4 },
             wrapperCol: { span: 18 },
@@ -80,10 +82,10 @@ export default class HistoryRecord extends React.Component{
 
         return (
             <div ref="content" className="down" style={{border:'1px solid #d9d9d9',borderRadius:'5px',padding:'10px',height:this.state.height,overflow:'hidden'}}>
-                <div style={{padding:'0 0 20px 20px',cursor:'pointer'}} onClick={this.handleClick}>用户{ruleHistory.userCode}修改</div>
+                <div style={{padding:'0 0 20px 20px',cursor:'pointer'}} onClick={this.handleClick}>{t('strategy:historyRecord.modifiedBy', {user: ruleHistory.userCode})}</div>
                 <div ref="content1" style={{width:750}}>
                     <Form>
-                        <FormItem required={true} {...formItemLayout} label="显示名称：">
+                        <FormItem required={true} {...formItemLayout} label={t('strategy:historyRecord.form.label')}>
                             <Row>
                                 <Col span={20}>
                                     <Input type="text" name="label" value={ruleHistory.label} readOnly/>
@@ -91,7 +93,7 @@ export default class HistoryRecord extends React.Component{
                             </Row>
                         </FormItem>
 
-                        <FormItem required={true} {...formItemLayout} label="命中初始得分：">
+                        <FormItem required={true} {...formItemLayout} label={t('strategy:historyRecord.form.initScore')}>
                             <Row>
                                 <Col span={4}>
                                     <InputNumber name="initScore" value={ruleHistory.initScore} readOnly/>
@@ -99,7 +101,7 @@ export default class HistoryRecord extends React.Component{
                             </Row>
                         </FormItem>
 
-                        <FormItem required={true} {...formItemLayout} label="命中基数：">
+                        <FormItem required={true} {...formItemLayout} label={t('strategy:historyRecord.form.baseNum')}>
                             <Row>
                                 <Col span={4}>
                                     <InputNumber name="baseNum" value={ruleHistory.baseNum} readOnly/>
@@ -107,15 +109,15 @@ export default class HistoryRecord extends React.Component{
                             </Row>
                         </FormItem>
 
-                        <FormItem {...formItemLayout} label="操作符：">
-                            <Select value={ruleHistory.operator} readOnly options={[{label:'无', value:'NONE'}, {label:'加', value:'ADD'}, {label:'减', value:'DEC'}, {label:'乘', value:'MUL'}, {label:'除', value:'DIV'}]}/>
+                        <FormItem {...formItemLayout} label={t('strategy:historyRecord.form.operator')}>
+                            <Select value={ruleHistory.operator} readOnly options={[{label:t('strategy:historyRecord.operator.NONE'), value:'NONE'}, {label:t('strategy:historyRecord.operator.ADD'), value:'ADD'}, {label:t('strategy:historyRecord.operator.DEC'), value:'DEC'}, {label:t('strategy:historyRecord.operator.MUL'), value:'MUL'}, {label:t('strategy:historyRecord.operator.DIV'), value:'DIV'}]}/>
                         </FormItem>
 
-                        <FormItem {...formItemLayout} label="指标字段：">
+                        <FormItem {...formItemLayout} label={t('strategy:historyRecord.form.featureName')}>
                             <Select value={ruleHistory.featureName} readOnly options={[...abstractionList==undefined?null:abstractionList.map(x=>({label:x.label, value:x.value}))]}/>
                         </FormItem>
 
-                        <FormItem required={true} {...formItemLayout} label="比率：">
+                        <FormItem required={true} {...formItemLayout} label={t('strategy:historyRecord.form.rate')}>
                             <Row>
                                 <Col span={4}>
                                     <InputNumber name="rate" value={ruleHistory.rate} readOnly/>
@@ -126,7 +128,7 @@ export default class HistoryRecord extends React.Component{
                 </div>
                 <div ref="content2">
                     <div>
-                        <Tooltip title="添加过滤条件" onClick={this.handleAddCondition}><span className="addRule"><PlusOutlined />&nbsp;添加过滤条件</span></Tooltip>
+                        <Tooltip title={t('strategy:historyRecord.condition.add')} onClick={this.handleAddCondition}><span className="addRule"><PlusOutlined />&nbsp;{t('strategy:historyRecord.condition.add')}</span></Tooltip>
                     </div>
                     <ComplexCondition readOnly fieldList={this.props.fieldList} dataList={this.props.dataList} condition={ruleHistory.ruleDefinition==undefined?null:JSON.parse(ruleHistory.ruleDefinition)} changeParentCondition={()=>{}} index={0}/>
                 </div>
@@ -134,3 +136,6 @@ export default class HistoryRecord extends React.Component{
         );
     }
 }
+
+// 范式：withTranslation 包最内层
+export default withTranslation()(HistoryRecord);

@@ -1,6 +1,7 @@
 import React from 'react';
 import {Button, Modal, Tag, Tooltip, message, Spin} from 'antd';
 import {ApartmentOutlined} from '@ant-design/icons';
+import {withTranslation} from 'react-i18next';
 
 import {FetchUtil} from '../../utils/fetchUtil';
 import ImportResultContent from './ImportResultContent';
@@ -9,7 +10,7 @@ import ImportResultContent from './ImportResultContent';
  * 官方模板库（v3.4）：浏览内置+在线模板卡片，一键创建为可编辑副本。
  * 顶部细字标注在线源状态；卡片含来源徽标与规则/特征/字段统计。
  */
-export default class TemplateLibrary extends React.Component {
+class TemplateLibrary extends React.Component {
 
 	constructor(props){
 		super(props);
@@ -51,22 +52,25 @@ export default class TemplateLibrary extends React.Component {
 	}
 
 	sourceBadge=(status)=>{
+		const { t } = this.props;
 		if(status==='CONNECTED'){
-			return <Tag color="green">在线源已连接</Tag>;
+			return <Tag color="green">{t('scenario:library.badge.connected')}</Tag>;
 		}
 		if(status==='UNAVAILABLE'){
-			return <Tag color="orange">在线源不可用·仅内置</Tag>;
+			return <Tag color="orange">{t('scenario:library.badge.unavailable')}</Tag>;
 		}
-		return <Tag>在线源未配置·仅内置</Tag>;
+		return <Tag>{t('scenario:library.badge.disabled')}</Tag>;
 	}
 
 	sourceTagOf=(source)=>{
-		return source==='REMOTE' ? <Tag color="blue">在线</Tag> : <Tag color="default">内置</Tag>;
+		const { t } = this.props;
+		return source==='REMOTE' ? <Tag color="blue">{t('scenario:library.tag.remote')}</Tag> : <Tag color="default">{t('scenario:library.tag.builtin')}</Tag>;
 	}
 
 	handleCreate=(tpl, label)=>{
+		const { t } = this.props;
 		if(!label || !label.trim()){
-			message.error('请填写场景显示名称');
+			message.error(t('scenario:library.msg.noLabel'));
 			return;
 		}
 		const key = tpl.key;
@@ -88,19 +92,20 @@ export default class TemplateLibrary extends React.Component {
 	}
 
 	render(){
+		const { t } = this.props;
 		return (
 			<span>
-				<Button onClick={this.showModal} icon={<ApartmentOutlined />}>模板库</Button>
-				<Modal title="官方模板库" open={this.state.open} onCancel={this.handleCancel}
+				<Button onClick={this.showModal} icon={<ApartmentOutlined />}>{t('scenario:library.action.open')}</Button>
+				<Modal title={t('scenario:library.title')} open={this.state.open} onCancel={this.handleCancel}
 					footer={null} width={680}>
 					<div style={{marginBottom:10, color:'#999', fontSize:12}}>
 						{this.sourceBadge(this.state.sourceStatus)}
-						<span style={{marginLeft:8}}>选择场景模板一键创建为可编辑副本，构建后即生效。</span>
+						<span style={{marginLeft:8}}>{t('scenario:library.intro')}</span>
 					</div>
 					{this.state.createdId ? (
-						<Modal title={'创建成功：' + this.state.createdLabel} open={true}
-							onOk={()=>this.setState({createdId:null})} onCancel={()=>this.setState({createdId:null})}
-							okText="知道了">
+							<Modal title={t('scenario:library.created.title', {label: this.state.createdLabel})} open={true}
+								onOk={()=>this.setState({createdId:null})} onCancel={()=>this.setState({createdId:null})}
+								okText={t('scenario:library.created.ok')}>
 							<ImportResultContent id={this.state.createdId} warnings={this.state.createdWarnings}/>
 						</Modal>
 					) : null}
@@ -112,17 +117,17 @@ export default class TemplateLibrary extends React.Component {
 										<span style={{fontWeight:'bold', marginRight:8}}>{tpl.name}</span>
 										{this.sourceTagOf(tpl.source)}
 										{(tpl.tags||[]).map((t,i)=><Tag key={i} color="purple">{t}</Tag>)}
-										<Tooltip title={'模板 key: ' + tpl.key + ' · 最低引擎版本: ' + (tpl.minRadarVersion || '3.2.0')}>
+										<Tooltip title={t('scenario:library.tip.key', {key: tpl.key, version: (tpl.minRadarVersion || '3.2.0')})}>
 											<span style={{color:'#bbb', fontSize:12}}>{tpl.key}</span>
 										</Tooltip>
 									</div>
 									<div style={{color:'#666', margin:'6px 0', fontSize:12, lineHeight:'18px'}}>{tpl.description}</div>
 									<div style={{display:'flex', alignItems:'center'}}>
 										<span style={{color:'#888', fontSize:12, flex:1}}>
-											规则 {tpl.stats?.rules || 0} · 特征 {tpl.stats?.abstractions || 0} · 字段 {tpl.stats?.fields || 0}
+											{t('scenario:library.stats', {rules: tpl.stats?.rules || 0, abstractions: tpl.stats?.abstractions || 0, fields: tpl.stats?.fields || 0})}
 										</span>
 										<span style={{width:260, display:'inline-flex', alignItems:'center'}}>
-											<span style={{color:'#999', marginRight:4}}>显示名:</span>
+											<span style={{color:'#999', marginRight:4}}>{t('scenario:library.card.label')}</span>
 											<input id={'tpl-label-' + tpl.key} className="ant-input" style={{height:24, flex:1}} maxLength={32}
 												placeholder={tpl.name}/>
 											<Button size="small" type="primary" style={{marginLeft:6}}
@@ -130,14 +135,14 @@ export default class TemplateLibrary extends React.Component {
 												onClick={()=>{
 													const input=document.getElementById('tpl-label-'+tpl.key);
 													this.handleCreate(tpl, input?input.value:'');
-												}}>一键创建</Button>
+												}}>{t('scenario:library.card.create')}</Button>
 										</span>
 									</div>
 								</div>
 							);
 						})}
 						{!this.state.loading && this.state.templates.length===0 ? (
-							<div style={{color:'#999', textAlign:'center', padding:'30px 0'}}>暂无可用模板</div>
+							<div style={{color:'#999', textAlign:'center', padding:'30px 0'}}>{t('scenario:library.empty')}</div>
 						) : null}
 					</Spin>
 				</Modal>
@@ -145,3 +150,5 @@ export default class TemplateLibrary extends React.Component {
 		);
 	}
 }
+
+export default withTranslation()(TemplateLibrary);

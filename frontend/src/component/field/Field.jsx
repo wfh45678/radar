@@ -1,5 +1,6 @@
 import React from 'react';
 import {Breadcrumb, Form, Row, Col, Input, Button, Table, Tooltip, Pagination, Select, Popconfirm, message, Menu} from 'antd';
+import {withTranslation} from 'react-i18next';
 import {withParams} from '../utils/routerUtil';
 const FormItem = Form.Item;
 const SubMenu = Menu.SubMenu;
@@ -99,66 +100,68 @@ class Field extends React.Component{
     }
 
     deleteModel=(id)=>{
+        const { t } = this.props;
         FetchUtil('/field/','DELETE','['+id+']',
             (data) => {
-                message.info('删除成功!');
+                message.info(t('field:list.deleteOk'));
                 this.fetchTableData();
             });
     }
 
     render(){
+        const { t } = this.props;
         /*定义表格列*/
         const columns = [
         {
-            title: '序号',
+            title: t('field:list.col.index'),
             dataIndex: 'id',
-            render:(t,r,i)=>{
+            render:(v,r,i)=>{
                 return i+1;
             }
         },
         {
-            title: '字段名',
+            title: t('field:list.col.fieldName'),
             dataIndex: 'fieldName'
         },
         {
-            title: '显示名称',
+            title: t('field:list.col.displayName'),
             dataIndex: 'label'
         },
         {
-            title: '字段类型',
+            title: t('field:list.col.fieldType'),
             dataIndex: 'fieldType',
-            render:(t)=>{
-                switch(t){
-                    case 'STRING': return '字符串';
-                    case 'INTEGER': return '整型';
-                    case 'LONG': return '长整型';
-                    case 'DOUBLE': return '浮点型';
+            render:(v)=>{
+                switch(v){
+                    case 'STRING': return t('field:list.typeString');
+                    case 'INTEGER': return t('field:list.typeInteger');
+                    case 'LONG': return t('field:list.typeLong');
+                    case 'DOUBLE': return t('field:list.typeDouble');
                     default: return '';
-                }
-            }  
-        },
-        {
-            title: '是否索引',
-            dataIndex: 'indexed',
-            render:(t)=>{
-                if(t){
-                    return '是';
-                }else {
-                    return '否'
                 }
             }
         },
         {
-            title: '操作',
+            title: t('field:list.col.indexed'),
+            dataIndex: 'indexed',
+            render:(v)=>{
+                if(v){
+                    return t('field:list.yes');
+                }else {
+                    return t('field:list.no')
+                }
+            }
+        },
+        {
+            title: t('field:list.col.handle'),
             dataIndex: 'handle',
-            render: 
-                (t,r,i) => {
+            render:
+                (v,r,i) => {
                     return(
                     <span>
                     	<EditField scenarioId={this.props.params.id} indexedAll={this.state.indexedAll} row={r} reload={this.fetchTableData}/>
                         <span className="ant-divider"></span>
-                        <Popconfirm placement="bottomRight" title={'确认删除该字段吗？'} onConfirm={this.deleteModel.bind(this,r.id)}>
-                            <Tooltip title="删除"><a style={{color:'#FD5B5B'}}>删除</a></Tooltip>
+                        <Popconfirm placement="bottomRight" title={t('field:list.deleteConfirm')} onConfirm={this.deleteModel.bind(this,r.id)}>
+                            <Tooltip title={t('field:list.delete')}><a style={{color:'#FD5B5B'}}>{t('field:list.delete')}</a></Tooltip>
                         </Popconfirm>
                     </span>
                 );
@@ -169,7 +172,7 @@ class Field extends React.Component{
                     <div className="ant-layout-content">
                         <div id="header">
                             <Form  inline="true">
-                                <FormItem label="字段名：">
+                                <FormItem label={t('field:list.fieldNameLabel')}>
                                     <Input value={this.state.fieldName} name="fieldName" id="blue" onChange={this.handleChange}/>
                                 </FormItem>                                
                                 {' '}
@@ -204,4 +207,5 @@ class Field extends React.Component{
     }
 }
 
-export default withParams(Field);
+// HOC 顺序（全站范式，T2 照抄）：withTranslation 包最内层，业务 HOC（withParams）在外
+export default withParams(withTranslation()(Field));

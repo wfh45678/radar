@@ -18,5 +18,235 @@
       "saved": "报表链接已保存",
       "failed": "保存失败"
     }
+  },
+  "layout": {
+    "breadcrumb": {
+      "home": "首页",
+      "reports": "统计报表"
+    },
+    "scenarioLabel": "场景：",
+    "selectScenario": "请选择场景！",
+    "menu": {
+      "event": "事件查询",
+      "graph": "规则命中",
+      "health": "规则体检",
+      "anomaly": "异因分析",
+      "watch": "特征分布监控",
+      "dashboard": "数据看板"
+    }
+  },
+  "event": {
+    "validate": {
+      "field": "请选择字段！",
+      "fieldValue": "请输入字段值！",
+      "strategy": "请选择策略！",
+      "rule": "请选择规则！",
+      "risk": "请选择评估结果！"
+    },
+    "list": {
+      "index": "序号"
+    },
+    "filter": {
+      "timeLabel": "起始时间",
+      "rangePlaceholder": "选择时间段",
+      "range3d": "三天内",
+      "range7d": "七天内",
+      "range1m": "一月内",
+      "search": "查询",
+      "advanced": "高级搜索>>",
+      "typeLabel": "搜索种类",
+      "typeAll": "请选择搜索种类",
+      "typeField": "按字段搜索",
+      "typeRule": "按规则搜索",
+      "typeRisk": "按评估结果搜索",
+      "fieldLabel": "选择字段：",
+      "fieldValueLabel": "字段值：",
+      "strategyLabel": "选择策略：",
+      "ruleLabel": "选择规则：",
+      "decisionLabel": "处理结果："
+    },
+    "risk": {
+      "pass": "通过",
+      "review": "人工审核",
+      "reject": "拒绝"
+    },
+    "detail": {
+      "index": "序号",
+      "hitRule": "命中规则",
+      "score": "得分",
+      "strategyName": "策略名称",
+      "decision": "处理结果",
+      "title": "风险详情",
+      "hitsTitle": "命中明细",
+      "strategyTitle": "策略明细",
+      "aiBtn": "AI 解释"
+    },
+    "ai": {
+      "noEntry": "无法定位事件唯一键（entryName={{entryName}}），请检查场景入参配置",
+      "title": "AI 决策解释"
+    }
+  },
+  "ruleHits": {
+    "list": {
+      "index": "序号"
+    },
+    "filter": {
+      "strategyLabel": "选择策略：",
+      "ruleLabel": "选择规则：",
+      "decisionLabel": "处理结果：",
+      "timeLabel": "起始时间",
+      "range3d": "三天内",
+      "range7d": "七天内",
+      "range1m": "一月内",
+      "search": "查询"
+    },
+    "risk": {
+      "pass": "通过",
+      "review": "人工审核",
+      "reject": "拒绝"
+    },
+    "detail": {
+      "index": "序号",
+      "hitRule": "命中规则",
+      "score": "得分",
+      "strategyName": "策略名称",
+      "decision": "处理结果",
+      "title": "风险详情",
+      "hitsTitle": "命中明细",
+      "strategyTitle": "策略明细",
+      "aiBtn": "AI 解释"
+    },
+    "ai": {
+      "noEntry": "无法定位事件唯一键（entryName={{entryName}}），请检查场景入参配置",
+      "title": "AI 决策解释"
+    }
+  },
+  "graph": {
+    "col": {
+      "field": "字段名",
+      "hits": "命中数",
+      "action": "操作",
+      "view": "查看明细"
+    },
+    "filter": {
+      "timeLabel": "起始时间",
+      "rangePlaceholder": "选择时间段",
+      "range3d": "三天内",
+      "range7d": "七天内",
+      "range1m": "一月内",
+      "search": "查询"
+    },
+    "hits": "命中数"
+  },
+  "health": {
+    "title": "规则体检",
+    "selectScenario": "请先在报表页选择场景",
+    "params": {
+      "windowDays": "观察窗(天)：",
+      "recentWindow": "近端窗(天)：",
+      "dropThreshold": "骤降阈值：",
+      "dropTip": "近端命中相对基线降幅 ≥ 该值判定骤降",
+      "minBaseline": "基线下限：",
+      "minBaselineTip": "基线命中低于该值不判骤降（防小基数误报）",
+      "run": "运行巡检"
+    },
+    "alert": "三类体检项全部引擎侧现算（零 Token）：僵尸规则（观察窗零命中）/ 命中骤降（近端 vs 基线）/ 新规则未命中；范围为规则集策略（决策树/评分卡不在此列）。",
+    "col": {
+      "type": "类型",
+      "rule": "规则",
+      "strategy": "策略",
+      "recentHits": "近端命中",
+      "baselineHits": "基线命中",
+      "action": "建议动作"
+    },
+    "emptyNoRules": "该场景无启用规则（或规则集策略）",
+    "emptyPass": "体检通过：未发现异常规则",
+    "footer": "共检查 {{checked}} 条规则，发现 {{found}} 项异常",
+    "emptyTip": "设置参数后点击「运行巡检」",
+    "aiBtn": "AI 解读",
+    "aiTitle": "AI 体检解读",
+    "signal": {
+      "zombie": "僵尸规则",
+      "drop": "命中骤降"
+    }
+  },
+  "anomaly": {
+    "title": "异因分析",
+    "selectScenario": "请先在报表页选择场景",
+    "noData": "无数据",
+    "params": {
+      "windowDays": "观察窗(天)：",
+      "recentWindow": "近端窗(天)：",
+      "windowTip": "基线窗 = 观察窗 − 近端窗",
+      "run": "运行分析"
+    },
+    "alert": "双时间窗对比全部引擎侧现算（零 Token）：逐策略决策分布（terms 聚合）与规则命中量（filter 聚合，基线 ≥50 才计入降幅，防小基数误报）。",
+    "col": {
+      "strategy": "策略",
+      "recentDecisions": "近端通过/审核/拒绝",
+      "baselineDecisions": "基线通过/审核/拒绝",
+      "recentPassRate": "近端通过率",
+      "baselinePassRate": "基线通过率",
+      "deltaPassRate": "Δ通过率",
+      "rule": "规则",
+      "recentHits": "近端命中",
+      "baselineHits": "基线命中",
+      "drop": "降幅（基线−近端）"
+    },
+    "strategyTitle": "逐策略决策分布对比",
+    "ruleTitle": "Top 变化规则（降幅降序）",
+    "ruleEmpty": "观察窗内未发现显著的规则命中量下降",
+    "aiBtn": "AI 归因解读",
+    "emptyTip": "设置时间窗后点击「运行分析」",
+    "aiTitle": "AI 归因解读"
+  },
+  "watch": {
+    "title": "特征分布监控",
+    "selectScenario": "请先在报表页选择场景",
+    "noItems": "请至少勾选一个监控项（字段或特征）",
+    "params": {
+      "windowDays": "观察窗(天)：",
+      "recentWindow": "近端窗(天)：",
+      "threshold": "漂移阈值：",
+      "thresholdTip": "占比/相对变化率漂移判定阈值",
+      "minCount": "最小计数：",
+      "minCountTip": "占比突变基线频次与新增值近端频次下限（防小基数误报）",
+      "run": "运行监控"
+    },
+    "alert": "四类信号零 Token 引擎侧现算：枚举型 Top 占比突变 / 新增高频值（高基数主形态，批量新设备号/IP 出现即报）；数值型均值漂移 / P95 漂移。监控清单不落库，勾选按场景记忆在本机。",
+    "selectedCount": "监控项（已选 {{selected}}/{{total}}）",
+    "itemsTip": "高基数字段（如 userId/deviceId）建议仅依赖「新增高频值」信号；Top 占比信号更适合低基数字段（如 os/channel）",
+    "fieldTag": "字段",
+    "featureTag": "特征",
+    "fieldLabel": "<0>字段：</0>",
+    "featureLabel": "<0>特征：</0>",
+    "emptyCandidates": "暂无候选（等待字段/特征清单加载）",
+    "col": {
+      "type": "类型",
+      "name": "名称",
+      "signal": "信号",
+      "value": "值",
+      "recent": "近端",
+      "baseline": "基线",
+      "suggestion": "建议"
+    },
+    "noDrift": "检查 {{checked}} 项：未发现分布漂移信号",
+    "unavailable": "不可聚合 {{count}} 项：{{list}}",
+    "aiBtn": "AI 解读",
+    "emptyTip": "勾选监控项后点击「运行监控」",
+    "aiTitle": "AI 分布解读",
+    "signal": {
+      "topShift": "占比突变",
+      "newHighFreq": "新增高频值",
+      "meanDrift": "均值漂移"
+    }
+  },
+  "exportField": {
+    "title": "选择需要导出的字段",
+    "ok": "导出报表",
+    "noFields": "该场景无字段可选",
+    "noFieldSelected": "请选择需要导出的字段",
+    "failedTitle": "导出失败",
+    "failedContent": "请检查查询条件后重试"
   }
 }
