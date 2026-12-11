@@ -7,7 +7,7 @@
     "statusOff": "Not enabled",
     "endpoint": "Endpoint",
     "model": "Model",
-    "baseUrlPlaceholder": "e.g. https://api.deepseek.com/v1 (without /chat/completions)",
+    "baseUrlPlaceholder": "e.g. https://api.deepseek.com/v1 or http://localhost:11434/v1 (Ollama), without /chat/completions",
     "apiKeySaved": "Saved ({{mask}}); leave blank to keep it unchanged",
     "apiKeyHint": "The key is stored AES-GCM encrypted and the API only returns it masked; in production configure the encryption key via the RADAR_AI_SECRET environment variable",
     "genParams": "Generation Params",
@@ -30,7 +30,11 @@
     "validateApiKey": "API Key is required for first-time configuration",
     "saveSuccess": "AI configuration saved and effective immediately",
     "testSuccess": "Connected, latency {{latency}}ms",
-    "testFailed": "Connection failed"
+    "testFailed": "Connection failed",
+    "fetchModels": "Fetch models",
+    "modelsFetched": "{{count}} models fetched",
+    "modelsEmpty": "No models returned - enter the model name manually",
+    "modelsFailed": "Failed to fetch models"
   },
   "draft": {
     "title": "AI Draft Rule",

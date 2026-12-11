@@ -1,6 +1,6 @@
 import React,{Component} from 'react';
-import {Row,Col,Input,Button,Card,InputNumber,Switch,Tag,Alert,message,Spin,Tooltip} from 'antd';
-import {QuestionCircleOutlined,ApiOutlined,SaveOutlined} from '@ant-design/icons';
+import {Row,Col,Input,Button,Card,InputNumber,Switch,Tag,Alert,message,Spin,Tooltip,AutoComplete} from 'antd';
+import {QuestionCircleOutlined,ApiOutlined,SaveOutlined,DownOutlined} from '@ant-design/icons';
 import {withTranslation} from 'react-i18next';
 import {FetchUtil} from '../utils/fetchUtil';
 
@@ -9,6 +9,7 @@ const formItemLayout={labelCol:{span:6},wrapperCol:{span:14}};
 /**
  * AI 设置页（v6.0 基座）：OpenAI 兼容协议 BYOK 配置——baseUrl/apiKey/model +
  * 超时/温度/输出上限/脱敏开关/启停；连接测试（1-token 探活，返回延迟）。
+ * v7.0 本地化：「获取模型列表」从端点 /models 拉取下拉（Ollama/vLLM 同构），失败给可读原因。
  * 隐私说明：事件字段值（默认脱敏）将发送至你配置的 LLM 端点。
  */
 class AiSetting extends Component{
@@ -16,12 +17,13 @@ class AiSetting extends Component{
     constructor(props){
         super(props);
         this.state={
-            loading:true,saving:false,testing:false,
+            loading:true,saving:false,testing:false,fetchingModels:false,
             id:null,
             baseUrl:'',
             apiKeyMasked:'',   // 服务端掩码形态（只读展示）
             plainApiKey:'',    // 仅写入；为空保留原 key
             model:'',
+            modelOptions:[],   // 端点 /models 拉取的候选（可继续手输）
             timeoutMs:60000,
             temperature:0.2,
             maxTokens:1024,
@@ -118,6 +120,30 @@ class AiSetting extends Component{
             });
     }
 
+    // 拉取端点模型列表（v7.0 本地化）：成功填下拉候选，失败展示服务端可读原因
+    handleFetchModels=()=>{
+        const { t } = this.props;
+        if(!this.state.baseUrl.trim()){
+            message.warning(t('ai:setting.validateBaseUrl')); return;
+        }
+        this.setState({fetchingModels:true});
+        FetchUtil('/ai/config/models','POST',JSON.stringify(this.buildParam()),
+            (data)=>{
+                this.setState({fetchingModels:false});
+                if(data.success){
+                    const models=data.data.models||[];
+                    this.setState({modelOptions:models});
+                    if(models.length){
+                        message.success(t('ai:setting.modelsFetched',{count:models.length}));
+                    }else{
+                        message.warning(t('ai:setting.modelsEmpty'));
+                    }
+                }else{
+                    message.error(data.msg||t('ai:setting.modelsFailed'));
+                }
+            });
+    }
+
     render(){
         const { t } = this.props;
         const s=this.state;
@@ -138,9 +164,16 @@ class AiSetting extends Component{
                                         <Input addonBefore="BASE_URL" name="baseUrl" value={s.baseUrl}
                                             onChange={this.handleChange} style={{marginBottom:12}}
                                             placeholder={t('ai:setting.baseUrlPlaceholder')}/>
-                                        <Input addonBefore={t('ai:setting.model')} name="model" value={s.model}
-                                            onChange={this.handleChange} style={{marginBottom:12}}
-                                            placeholder="deepseek-chat / deepseek-ai/DeepSeek-R1 / qwen-plus …"/>
+                                        <div style={{marginBottom:12,display:'flex',gap:8,alignItems:'center'}}>
+                                            <span style={{flexShrink:0,fontSize:13,color:'#666'}}>{t('ai:setting.model')}</span>
+                                            <AutoComplete style={{flex:1}} value={s.model}
+                                                options={s.modelOptions.map(v=>({value:v}))}
+                                                filterOption={(input,option)=>(option?option.value||'':'').toLowerCase().includes(input.toLowerCase())}
+                                                onChange={(v)=>this.setState({model:v})}
+                                                placeholder="deepseek-chat / qwen2.5:14b / qwen-plus …"/>
+                                            <Button icon={<DownOutlined/>} loading={s.fetchingModels}
+                                                onClick={this.handleFetchModels}>{t('ai:setting.fetchModels')}</Button>
+                                        </div>
                                         <Input.Password addonBefore="API Key" name="plainApiKey"
                                             value={s.plainApiKey} onChange={this.handleChange}
                                             placeholder={s.apiKeyMasked?t('ai:setting.apiKeySaved',{mask:s.apiKeyMasked}):'sk-...'}/>

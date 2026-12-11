@@ -105,6 +105,19 @@ public class AiApiController {
         return result;
     }
 
+    /** 拉取端点模型列表（v7.0 本地化）：GET {baseUrl}/models，失败返回可读原因。 */
+    @PostMapping("/config/models")
+    public CommonResult listModels(@RequestBody AiConfigVO config) {
+        CommonResult result = new CommonResult();
+        try {
+            result.getData().put("models", aiConfigService.listModels(config));
+            result.setSuccess(true);
+        } catch (IllegalStateException e) {
+            result.setMsg(e.getMessage());
+        }
+        return result;
+    }
+
     /** 轻量启用状态（前端降级判定：false 时所有 AI 按钮不渲染）。 */
     @GetMapping("/config/status")
     public CommonResult status() {

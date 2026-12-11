@@ -77,7 +77,7 @@ class TemplateLibraryTest {
         Map<String, Object> library = catalogService.library();
         @SuppressWarnings("unchecked")
         List<TemplateInfo> templates = (List<TemplateInfo>) library.get("templates");
-        assertEquals(3, templates.size(), "三个官方内置模板");
+        assertEquals(9, templates.size(), "官方内置模板（v7.0 起 3 基线 + 6 行业扩展）");
         assertEquals("DISABLED", library.get("sourceStatus"), "未配置在线源=纯内置");
 
         TemplateInfo at = templates.stream()
@@ -131,7 +131,7 @@ class TemplateLibraryTest {
         assertEquals(countAfterFirst, requestCount.get(), "负缓存窗口内不应重试");
         @SuppressWarnings("unchecked")
         List<TemplateInfo> templates = (List<TemplateInfo>) second.get("templates");
-        assertEquals(3, templates.size(), "降级后仍展示内置模板");
+        assertEquals(9, templates.size(), "降级后仍展示内置模板");
     }
 
     @Test
@@ -142,7 +142,7 @@ class TemplateLibraryTest {
         assertEquals("DISABLED", library.get("sourceStatus"), "置空=禁用在线源");
         @SuppressWarnings("unchecked")
         List<TemplateInfo> templates = (List<TemplateInfo>) library.get("templates");
-        assertEquals(3, templates.size());
+        assertEquals(9, templates.size());
         assertTrue(templates.stream().allMatch(t -> t.getSource() == TemplateInfo.Source.BUILTIN));
     }
 

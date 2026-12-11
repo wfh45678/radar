@@ -7,6 +7,7 @@ import com.pgmmers.radar.mapper.AiConfigMapper;
 import com.pgmmers.radar.model.entity.AiConfigPO;
 import com.pgmmers.radar.model.vo.ai.AiConfigVO;
 import com.pgmmers.radar.service.ai.AiConfigService;
+import com.pgmmers.radar.service.ai.client.AiErrorTranslator;
 import com.pgmmers.radar.service.ai.client.OpenAiCompatClient;
 import com.pgmmers.radar.service.cache.CacheService;
 import jakarta.annotation.PostConstruct;
@@ -122,7 +123,39 @@ public class AiConfigServiceImpl implements AiConfigService {
 
     @Override
     public AiConfigVO testConnection(AiConfigVO config) {
-        // 表单未重输 key 时用已存的明文（掩码判定：含 * 且长度 ≤ 12 视为掩码占位）
+        prepareKey(config);
+        long latency;
+        try {
+            latency = client.probe(config);
+        } catch (Exception e) {
+            // 失败原因可读化（v7.0 本地化）：分类翻译，不让裸异常冒到界面
+            throw new IllegalStateException(readable(e), e);
+        }
+        config.setLatencyMs(latency);
+        config.setTestMessage(messageSource.getMessage("admin.ai.test.success",
+                new Object[]{config.getModel(), latency}, LocaleContextHolder.getLocale()));
+        return config;
+    }
+
+    @Override
+    public List<String> listModels(AiConfigVO config) {
+        prepareKey(config);
+        try {
+            List<String> models = client.listModels(config);
+            logger.info("ai models fetched, count={}", models.size());
+            return models;
+        } catch (Exception e) {
+            throw new IllegalStateException(readable(e), e);
+        }
+    }
+
+    // ===== 内部 =====
+
+    /**
+     * 表单未重输 key 时用已存的明文（掩码判定：含 * 且长度 ≤ 12 视为掩码占位）；
+     * 本地模型（Ollama 等）无鉴权场景允许 key 为空。
+     */
+    private void prepareKey(AiConfigVO config) {
         if (config.getPlainApiKey() == null || config.getPlainApiKey().isBlank()
                 || isMasked(config.getApiKey())) {
             AiConfigPO po = selectOne();
@@ -130,13 +163,22 @@ public class AiConfigServiceImpl implements AiConfigService {
                 config.setPlainApiKey(aiCryptoUtil.decrypt(po.getApiKey()));
             }
         }
-        long latency = client.probe(config);
-        config.setLatencyMs(latency);
-        config.setTestMessage("连接成功，模型 " + config.getModel() + "，延迟 " + latency + "ms");
-        return config;
     }
 
-    // ===== 内部 =====
+    /** 端点异常 → 本地化可读原因（AiErrorTranslator 分类 + messages 资源）。 */
+    private String readable(Exception e) {
+        String key = switch (AiErrorTranslator.classify(e)) {
+            case CONNECT -> "admin.ai.err.connect";
+            case TIMEOUT -> "admin.ai.err.timeout";
+            case AUTH -> "admin.ai.err.auth";
+            case NOT_FOUND -> "admin.ai.err.notFound";
+            case HTTP -> "admin.ai.err.http";
+            case OTHER -> "admin.ai.err.other";
+        };
+        // HTTP/OTHER 文案带 {0}=原始消息占位；其余 key 无占位符时 MessageSource 忽略多余参数
+        return messageSource.getMessage(key, new Object[]{e.getMessage()},
+                e.getMessage(), LocaleContextHolder.getLocale());
+    }
 
     /** 内存缓存（解密形态），未配置返回 null。 */
     private AiConfigVO cachedConfig() {

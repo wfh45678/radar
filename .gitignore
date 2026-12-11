@@ -23,3 +23,10 @@ radar-plugin-api/target/
 tc.log
 tt.log
 .zcode/
+
+# Python（radar-python-sdk，v7.0）
+__pycache__/
+.pytest_cache/
+*.egg-info/
+radar-python-sdk/dist/
+radar-python-sdk/build/

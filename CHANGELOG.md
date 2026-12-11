@@ -4,9 +4,15 @@
 
 ## [Unreleased]
 
+### Added（功能）
+
+- **AI 全面本地化（v7.0 旗舰）**：四大 AI 单点（决策解释/规则健康巡检/异因分析/NL 起草）全部可运行于纯内网——「获取模型列表」从端点 `GET /models` 拉取候选下拉（Ollama/vLLM/LM Studio 同构，新端点 `POST /ai/config/models`，apiKey 为空不带鉴权头适配本地无鉴权形态）；连接测试失败原因可读化（AiErrorTranslator 分类：连不上/超时/鉴权 401-403/端点或模型 404/其他，走 MessageSource 中英双语）；NL 起草 JSON 解析失败自动加强提示词重试 1 次、仍失败给「建议更换更大模型」引导（不再裸报错）；每次 LLM 出访打 `ai outbound ->` DEBUG 日志供网络隔离验证（docs/operations.md 6.1 节含断网验证步骤）；AI 设置页模型输入改 AutoComplete + 获取按钮（i18n 双语 key 同步）
+- **radar-python-sdk（PyPI 包名 radar-sdk-py，独立目录 radar-python-sdk/）**：官方 Python 决策调用客户端——`RadarClient.decide/get_score`（OpenAI 兼容无关；对接 `POST /services/v1/upload`，结果对象化含 hitsDetail 命中明细透出与 raw 原始响应）、异常四分类（RadarConnectionError/RadarAuthError/RadarApiError/RadarResponseError）、连接失败安全重试（读超时不重试防重复事件）、并发批量 decide_batch（顺序对齐+错误隔离）与 benchmark 压测助手；单测 17 例（stdlib http.server 桩零外部服务）；主仓 CI 新增 sdk-python job；只覆盖决策调用侧，不暴露任何管理端 API
+
 ### Changed（变更）
 
 - **许可证变更（随 v7.0.0 生效，v6.x 及更早版本不追溯）**：采用《Radar 开源许可证》（Radar-OSL-1.0）——以木兰宽松许可证（MulanPSL-2.0）为基础，源码开放、内部商用永久免费（含金融机构自建风控系统），新增两条附加限制：① 禁止竞争性用途（以 SaaS/托管/多租户向第三方提供风控决策能力、换牌或作为自有产品转售）；② 前端品牌保留（可付费解除）；并内嵌贡献者再许可条款（提交贡献即同意，无需单独签名）。插件接口（radar-plugin-api / radar-plugin-testkit / samples）保持 MulanPSL-2.0 原文（各目录新增独立 LICENSE）。版权主体：长沙组控信息技术有限责任公司；商业许可联系 wfh45678@163.com。详见 [LICENSE](LICENSE) 与 [许可证 FAQ](docs/license-faq.md)。
+- **官方模板库 3→9**：新增 6 个行业场景模板（消费贷反欺诈 loan-antifraud / 支付实时风控 payment-guard / 营销活动反作弊 campaign-abuse / 账户安全防护 account-protection / 电商交易风控 ecommerce-risk / 信用卡交易反欺诈 credit-card-fraud）——与存量模板差异化细分（营销=活动参与环节 vs 注册准入；账户=敏感操作 vs 登录；支付=单笔行为 vs 通用交易基线），全部内置插件/聚合特征零外部依赖开箱即用，每模板附设计解说（docs/templates/，含阈值依据、误杀权衡、demo 事件）与 docs 站侧边栏接线；TemplateLibraryTest 内置模板数断言 3→9
 
 ## [6.4.0] - 2026-12-10
 

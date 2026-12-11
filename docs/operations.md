@@ -86,9 +86,38 @@ CREATE TABLE IF NOT EXISTS `engine_ai_config` (
   `TEMPERATURE` decimal(3,2) NOT NULL DEFAULT 0.20,
   `MAX_TOKENS` int NOT NULL DEFAULT 1024,
   `MASK_SENSITIVE` int NOT NULL DEFAULT 1,
+  `REASONING` int NOT NULL DEFAULT 0 COMMENT '思考模式（enable_thinking）',
   `STATUS` int NOT NULL DEFAULT 0,
   `CREATE_TIME` datetime NOT NULL,
   `UPDATE_TIME` datetime NOT NULL,
   PRIMARY KEY (`ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci COMMENT='AI 助手配置（v6.0 基座）';
 ```
+
+### 6.1 AI 本地化（v7.0，纯内网可用）
+
+四大 AI 单点（决策解释 / 规则健康巡检解读 / 异因分析 / NL 起草规则，含特征分布监控解读）
+**全部可运行于纯内网环境**——AI 能力只依赖你在 AI 设置页配置的一个 OpenAI 兼容端点：
+
+- **本地模型接入**：AI 设置页 BASE_URL 指向内网服务即可，无需任何外网地址：
+  - Ollama：`http://<ollama-host>:11434/v1`，模型名如 `qwen2.5:14b`（API Key 留空即可）；
+  - vLLM：`http://<vllm-host>:8000/v1`；LM Studio / 内网网关：同理，`/v1` 结尾；
+  - 「获取模型列表」按钮从端点 `GET /models` 拉取候选下拉（Ollama/vLLM 同构），拉不到时手动填写；
+- **一键连接测试**：配置页「连接测试」做连通性 + 1-token 最小生成并显示延迟；
+  失败给出可读原因（连不上 / 超时 / 鉴权失败 / 端点或模型不存在 404 / 端点错误），
+  例如本地模型 404 时会提示「baseUrl 需以 /v1 结尾」；
+- **小模型降级**：NL 起草对模型 JSON 输出不稳有容错——解析失败自动加强提示词重试 1 次，
+  仍失败明确提示建议更换参数更大 / JSON 能力更强的模型，不裸报错；
+- **出访验证（证明零外泄）**：开启 DEBUG 日志后，每一次 LLM 出访都有一条
+  `ai outbound -> <METHOD> <完整URL>` 记录，除此之外 AI 链路无任何外呼：
+
+  ```yaml
+  logging:
+    level:
+      com.pgmmers.radar.service.ai: DEBUG   # 临时开启，验证后移除
+  ```
+
+  断网验证步骤：① 内网部署 Radar + Ollama，配好 AI 并启用；② 按上面开启 DEBUG；
+  ③ 依次执行决策解释 / 巡检解读 / 异因分析 / NL 起草各一次；④ grep 日志
+  `ai outbound ->`，确认所有出访 URL 均为内网地址；⑤（可选）在服务器出网口
+  （iptables/安全组）封禁公网后重复 ③，功能全部正常即证明零外网依赖。

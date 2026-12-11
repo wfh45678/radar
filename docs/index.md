@@ -16,7 +16,7 @@ Radar 是开源实时风控决策引擎：事件毫秒级打分，多策略类�
 
 | 方向 | 文档 |
 |------|------|
-| 先拿一套现成风控策略（模板） | 官方模板：[账户盗用防护](./templates/account-takeover.md) · [营销反作弊](./templates/promo-abuse.md) · [交易风控](./templates/transaction-risk.md) |
+| 先拿一套现成风控策略（模板） | 官方模板（9 个）：[账户盗用防护](./templates/account-takeover.md) · [营销反作弊](./templates/promo-abuse.md) · [交易风控](./templates/transaction-risk.md) · [消费贷反欺诈](./templates/loan-antifraud.md) · [支付实时风控](./templates/payment-guard.md) · [营销活动反作弊](./templates/campaign-abuse.md) · [账户安全防护](./templates/account-protection.md) · [电商交易风控](./templates/ecommerce-risk.md) · [信用卡交易反欺诈](./templates/credit-card-fraud.md) |
 | 接入外部数据（插件） | [插件开发指南](./plugin-dev-guide.md) · [插件注册表](./PLUGIN_REGISTRY.md) |
 | 迁移/分享风控策略（场景包） | [场景策略包：格式与操作](./scenario-package.md) |
 | 事件接入（应用侧） | samples/ 下 Java/Kafka 示例工程 |

@@ -149,4 +149,65 @@ public class OpenAiCompatClientTest {
                 OpenAiCompatClient.messages("s", "u"), d -> {});
         Assertions.assertTrue(lastBodies.get(0).contains("\"enable_thinking\":true"), lastBodies.get(0));
     }
+
+    // ===== v7.0 本地化：/models 拉取 =====
+
+    @Test
+    @DisplayName("模型列表：解析 data[].id（Ollama/vLLM 同构，空 id 跳过）")
+    public void listModelsParsesIds() {
+        final String[] lastAuth = {null};
+        server.createContext("/v1/models", (HttpExchange exchange) -> {
+            lastAuth[0] = exchange.getRequestHeaders().getFirst("Authorization");
+            byte[] body = ("{\"object\":\"list\",\"data\":[{\"id\":\"qwen2.5:14b\"},"
+                    + "{\"id\":\"llama3:8b\"},{\"id\":\"\"}]}").getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(body);
+            }
+            exchange.close();
+        });
+        List<String> models = new OpenAiCompatClient().listModels(config());
+        Assertions.assertEquals(List.of("qwen2.5:14b", "llama3:8b"), models);
+        Assertions.assertEquals("Bearer sk-test", lastAuth[0]);
+    }
+
+    @Test
+    @DisplayName("模型列表：404 抛 AiEndpointException（带状态码，供可读化翻译）")
+    public void listModelsErrorTyped() {
+        server.createContext("/v1/models", (HttpExchange exchange) -> {
+            byte[] body = "{\"error\":\"not found\"}".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.sendResponseHeaders(404, body.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(body);
+            }
+            exchange.close();
+        });
+        OpenAiCompatClient.AiEndpointException e = Assertions.assertThrows(
+                OpenAiCompatClient.AiEndpointException.class,
+                () -> new OpenAiCompatClient().listModels(config()));
+        Assertions.assertEquals(404, e.getStatus());
+    }
+
+    @Test
+    @DisplayName("模型列表：apiKey 为空不带鉴权头（本地模型无鉴权形态）")
+    public void listModelsOmitsAuthHeaderWhenKeyBlank() {
+        final boolean[] hasAuth = {false};
+        server.createContext("/v1/models", (HttpExchange exchange) -> {
+            hasAuth[0] = exchange.getRequestHeaders().getFirst("Authorization") != null;
+            byte[] body = "{\"data\":[]}".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(body);
+            }
+            exchange.close();
+        });
+        AiConfigVO cfg = config();
+        cfg.setPlainApiKey("");
+        List<String> models = new OpenAiCompatClient().listModels(cfg);
+        Assertions.assertTrue(models.isEmpty());
+        Assertions.assertFalse(hasAuth[0], "空 key 不应携带 Authorization 头");
+    }
 }

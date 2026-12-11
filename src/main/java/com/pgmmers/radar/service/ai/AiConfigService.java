@@ -3,6 +3,8 @@ package com.pgmmers.radar.service.ai;
 import com.pgmmers.radar.model.vo.ai.AiConfigVO;
 import com.pgmmers.radar.service.cache.SubscribeHandle;
 
+import java.util.List;
+
 /**
  * AI 助手配置服务（v6.0 基座，单行 BYOK 配置）。
  *
@@ -25,6 +27,12 @@ public interface AiConfigService extends SubscribeHandle {
      */
     AiConfigVO activeConfig();
 
-    /** 探活：1-token 请求返回延迟毫秒（写回 vo.latencyMs）；失败抛 IllegalStateException。 */
+    /** 探活：1-token 请求返回延迟毫秒（写回 vo.latencyMs）；失败抛 IllegalStateException（可读原因）。 */
     AiConfigVO testConnection(AiConfigVO config);
+
+    /**
+     * 拉取端点模型列表（v7.0 本地化）：GET `{baseUrl}/models`，
+     * 表单未重输 key 时回落已存明文；失败抛 IllegalStateException（可读原因）。
+     */
+    List<String> listModels(AiConfigVO config);
 }

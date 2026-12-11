@@ -27,7 +27,9 @@ import java.util.function.Consumer;
  *
  * <p>流式：逐行解析 `data:` 帧，聚合 delta.content，`[DONE]` 终止；
  * 开启 stream_options.include_usage 尽力采集 token 用量（无则 0）。
- * 探活：非流式 max_tokens=1，失败重试 1 次；流式不重试。</p>
+ * 探活：非流式 max_tokens=1，失败重试 1 次；流式不重试。
+ * v7.0 本地化：新增 `/models` 拉取模型列表；每次出访打 DEBUG 日志
+ * （`ai outbound ->`）供网络隔离验证——除 baseUrl 指向的端点外零外网调用。</p>
  *
  * @since 6.0.0
  */
@@ -37,6 +39,20 @@ public class OpenAiCompatClient {
     private static final Logger logger = LoggerFactory.getLogger(OpenAiCompatClient.class);
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    /** 端点 HTTP 错误（携带状态码，供上层翻译为可读原因）。 */
+    public static class AiEndpointException extends IllegalStateException {
+        private final int status;
+
+        public AiEndpointException(int status, String message) {
+            super(message);
+            this.status = status;
+        }
+
+        public int getStatus() {
+            return status;
+        }
+    }
 
     /** 单条对话消息（role: system/user）。 */
     public record ChatMessage(String role, String content) {
@@ -64,6 +80,7 @@ public class OpenAiCompatClient {
         payload.put("stream_options", Map.of("include_usage", true));
         StringBuilder text = new StringBuilder();
         long[] usage = new long[2];
+        logger.debug("ai outbound -> POST {}/chat/completions (stream)", cfg.getBaseUrl());
         client.post()
                 .uri("/chat/completions")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + cfg.getPlainApiKey())
@@ -91,6 +108,7 @@ public class OpenAiCompatClient {
     public long probe(AiConfigVO cfg) {
         long start = System.currentTimeMillis();
         RestClient client = buildClient(cfg);
+        logger.debug("ai outbound -> POST {}/chat/completions (probe)", cfg.getBaseUrl());
         Map<String, Object> payload = Map.of(
                 "model", cfg.getModel(),
                 "messages", List.of(ChatMessage.user("ping")),
@@ -134,7 +152,44 @@ public class OpenAiCompatClient {
     private IllegalStateException toError(String action, ClientHttpResponse response) throws IOException {
         byte[] body = response.getBody().readAllBytes();
         String snippet = new String(body, 0, Math.min(body.length, 300), StandardCharsets.UTF_8);
-        return new IllegalStateException(action + "失败: HTTP " + response.getStatusCode().value() + " " + snippet);
+        return new AiEndpointException(response.getStatusCode().value(),
+                action + "失败: HTTP " + response.getStatusCode().value() + " " + snippet);
+    }
+
+    /**
+     * 拉取端点模型列表（v7.0 本地化）：GET `{baseUrl}/models`，
+     * OpenAI 兼容响应 `{data:[{id}]}`（Ollama/vLLM 同构）。
+     * apiKey 为空时不带鉴权头（本地模型常见无鉴权形态）。
+     */
+    public List<String> listModels(AiConfigVO cfg) {
+        RestClient client = buildClient(cfg);
+        logger.debug("ai outbound -> GET {}/models", cfg.getBaseUrl());
+        List<String> models = new ArrayList<>();
+        String key = cfg.getPlainApiKey();
+        if (key != null && !key.isBlank()) {
+            client.get().uri("/models")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + key)
+                    .exchange((req, response) -> readModelsInto(models, response));
+        } else {
+            client.get().uri("/models")
+                    .exchange((req, response) -> readModelsInto(models, response));
+        }
+        return models;
+    }
+
+    /** 解析 /models 响应体到 models（OpenAI 兼容 {data:[{id}]}）。 */
+    private Void readModelsInto(List<String> models, ClientHttpResponse response) throws IOException {
+        if (response.getStatusCode().isError()) {
+            throw toError("模型列表", response);
+        }
+        JsonNode root = MAPPER.readTree(response.getBody().readAllBytes());
+        for (JsonNode item : root.path("data")) {
+            String id = item.path("id").asText(null);
+            if (id != null && !id.isEmpty()) {
+                models.add(id);
+            }
+        }
+        return null;
     }
 
     /**
@@ -183,6 +238,7 @@ public class OpenAiCompatClient {
     public ChatResult chat(AiConfigVO cfg, List<ChatMessage> messages) {
         RestClient client = buildClient(cfg);
         Map<String, Object> payload = basePayload(cfg, messages);
+        logger.debug("ai outbound -> POST {}/chat/completions", cfg.getBaseUrl());
         long[] usage = new long[2];
         StringBuilder text = new StringBuilder();
         client.post()

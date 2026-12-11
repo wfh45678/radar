@@ -7,7 +7,7 @@
     "statusOff": "未启用",
     "endpoint": "端点",
     "model": "模型",
-    "baseUrlPlaceholder": "如 https://api.deepseek.com/v1（不含 /chat/completions）",
+    "baseUrlPlaceholder": "如 https://api.deepseek.com/v1 或 http://localhost:11434/v1（Ollama），不含 /chat/completions",
     "apiKeySaved": "已保存（{{mask}}），留空则不修改",
     "apiKeyHint": "密钥 AES-GCM 加密落库，接口仅掩码返回；生产环境请通过环境变量 RADAR_AI_SECRET 配置加密密钥",
     "genParams": "生成参数",
@@ -30,7 +30,11 @@
     "validateApiKey": "首次配置必须填写 API Key",
     "saveSuccess": "AI 配置已保存，保存即生效",
     "testSuccess": "连接成功，延迟 {{latency}}ms",
-    "testFailed": "连接失败"
+    "testFailed": "连接失败",
+    "fetchModels": "获取模型列表",
+    "modelsFetched": "获取到 {{count}} 个模型",
+    "modelsEmpty": "端点未返回任何模型，请手动填写模型名",
+    "modelsFailed": "获取模型列表失败"
   },
   "draft": {
     "title": "AI 起草规则",
