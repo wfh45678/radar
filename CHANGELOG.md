@@ -2,7 +2,9 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
-## [Unreleased]
+## [7.0.0] - 2026-12-11
+
+> **License change**: Starting with this release, Radar adopts the **Radar Open Source License (Radar-OSL-1.0)** — MulanPSL-2.0 based, source-available, **free forever for internal business use**. Only two uses are restricted: operating a competing SaaS/hosted service, and reselling Radar (including modified versions) as your own product. Previous releases (v6.x and earlier) remain under MulanPSL-2.0. See [LICENSE](LICENSE) and the [FAQ](docs/license-faq.md). Commercial licenses: wfh45678@163.com
 
 ### Added（功能）
 
