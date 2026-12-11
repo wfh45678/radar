@@ -30,6 +30,6 @@ Radar v7 起采用 [Radar 开源许可证](../LICENSE)（Radar-OSL-1.0）。本�
 
 贡献按本仓库许可证向所有人授权；同时授权许可方（长沙组控信息技术有限责任公司）将其用于商业产品（如企业版）。您保留自己代码的全部权利，仍可自由使用自己的贡献，无需签署任何额外协议——提交贡献即视为同意许可证中的贡献条款。
 
-## 8. 我是插件开发者，接口层的许可证对我有什么影响？
+## 8. 我是插件开发者 / Python SDK 用户，接口层的许可证对我有什么影响？
 
-无影响。插件接口（radar-plugin-api / radar-plugin-testkit / samples）保持 MulanPSL-2.0 原文，不受附加条件约束，可放心开发、分发与商用（各目录内有独立 LICENSE）。
+无影响。插件与生态接口（radar-plugin-api / radar-plugin-testkit / samples / radar-python-sdk）保持 MulanPSL-2.0 原文，不受附加条件约束，可放心开发、集成、分发与商用（各目录内有独立 LICENSE）。

@@ -11,7 +11,7 @@
 
 ### Changed（变更）
 
-- **许可证变更（随 v7.0.0 生效，v6.x 及更早版本不追溯）**：采用《Radar 开源许可证》（Radar-OSL-1.0）——以木兰宽松许可证（MulanPSL-2.0）为基础，源码开放、内部商用永久免费（含金融机构自建风控系统），新增两条附加限制：① 禁止竞争性用途（以 SaaS/托管/多租户向第三方提供风控决策能力、换牌或作为自有产品转售）；② 前端品牌保留（可付费解除）；并内嵌贡献者再许可条款（提交贡献即同意，无需单独签名）。插件接口（radar-plugin-api / radar-plugin-testkit / samples）保持 MulanPSL-2.0 原文（各目录新增独立 LICENSE）。版权主体：长沙组控信息技术有限责任公司；商业许可联系 wfh45678@163.com。详见 [LICENSE](LICENSE) 与 [许可证 FAQ](docs/license-faq.md)。
+- **许可证变更（随 v7.0.0 生效，v6.x 及更早版本不追溯）**：采用《Radar 开源许可证》（Radar-OSL-1.0）——以木兰宽松许可证（MulanPSL-2.0）为基础，源码开放、内部商用永久免费（含金融机构自建风控系统），新增两条附加限制：① 禁止竞争性用途（以 SaaS/托管/多租户向第三方提供风控决策能力、换牌或作为自有产品转售）；② 前端品牌保留（可付费解除）；并内嵌贡献者再许可条款（提交贡献即同意，无需单独签名）。插件与生态接口（radar-plugin-api / radar-plugin-testkit / samples / radar-python-sdk）保持 MulanPSL-2.0 原文（各目录独立 LICENSE）。版权主体：长沙组控信息技术有限责任公司；商业许可联系 wfh45678@163.com。详见 [LICENSE](LICENSE) 与 [许可证 FAQ](docs/license-faq.md)。
 - **官方模板库 3→9**：新增 6 个行业场景模板（消费贷反欺诈 loan-antifraud / 支付实时风控 payment-guard / 营销活动反作弊 campaign-abuse / 账户安全防护 account-protection / 电商交易风控 ecommerce-risk / 信用卡交易反欺诈 credit-card-fraud）——与存量模板差异化细分（营销=活动参与环节 vs 注册准入；账户=敏感操作 vs 登录；支付=单笔行为 vs 通用交易基线），全部内置插件/聚合特征零外部依赖开箱即用，每模板附设计解说（docs/templates/，含阈值依据、误杀权衡、demo 事件）与 docs 站侧边栏接线；TemplateLibraryTest 内置模板数断言 3→9
 
 ## [6.4.0] - 2026-12-10

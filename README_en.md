@@ -78,7 +78,7 @@ building their own risk-control systems). Only two uses are restricted:
 
 For these scenarios and frontend brand removal, request a commercial license: wfh45678@163.com
 
-Plugin interfaces (radar-plugin-api / radar-plugin-testkit / samples) remain under MulanPSL-2.0.
+Plugin and ecosystem interfaces (radar-plugin-api / radar-plugin-testkit / samples / radar-python-sdk) remain under MulanPSL-2.0.
 Versions v6.x and earlier remain permanently under MulanPSL-2.0. See the [License FAQ](./docs/license-faq.md) (中文).
 
 ## Docs & Resources

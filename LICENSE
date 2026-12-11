@@ -42,7 +42,7 @@ Radar Open Source License
 
 - 本许可证不授予任何商标使用权，MulanPSL-2.0 第 3 条（无商标许可）继续适用。
 - 分发软件或其修改版时，您必须随附本许可证全文。
-- 例外模块：radar-plugin-api/、radar-plugin-testkit/、samples/ 目录下的代码适用《木兰宽松许可证，第 2 版》原文，不受本许可证附加条件约束（各目录内附有独立 LICENSE 文件）。
+- 例外模块：radar-plugin-api/、radar-plugin-testkit/、samples/、radar-python-sdk/ 目录下的代码适用《木兰宽松许可证，第 2 版》原文，不受本许可证附加条件约束（各目录内附有独立 LICENSE 文件）。
 - 本许可证中文文本为权威版本，英文译文仅供参考。
 
 ---
@@ -90,7 +90,7 @@ General Provisions
 
 - This License grants no trademark rights; Article 3 (No Trademark Grant) of MulanPSL-2.0 continues to apply.
 - You must include a copy of this License with any distribution of the Software or modified versions.
-- Exception Modules: code under radar-plugin-api/, radar-plugin-testkit/, and samples/ is governed by the original MulanPSL-2.0 and is not subject to the additional conditions of this License (each directory contains its own LICENSE file).
+- Exception Modules: code under radar-plugin-api/, radar-plugin-testkit/, samples/, and radar-python-sdk/ is governed by the original MulanPSL-2.0 and is not subject to the additional conditions of this License (each directory contains its own LICENSE file).
 - The Chinese text of this License is authoritative; this English translation is provided for reference.
 
 ---

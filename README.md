@@ -81,7 +81,7 @@ Radar v7+ 采用 [Radar 开源许可证](./LICENSE)：以木兰宽松许可证�
 
 以上场景及前端品牌移除，请获取商业许可：wfh45678@163.com
 
-插件接口（radar-plugin-api / radar-plugin-testkit / samples）保持 MulanPSL-2.0，不受附加条件约束。
+插件与生态接口（radar-plugin-api / radar-plugin-testkit / samples / radar-python-sdk）保持 MulanPSL-2.0，不受附加条件约束。
 v6.x 及更早版本永久保持 MulanPSL-2.0。常见问题见 [许可证 FAQ](./docs/license-faq.md)。
 
 ## 文档与资源

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/wfh45678/radar/actions/workflows/ci.yml/badge.svg)](https://github.com/wfh45678/radar/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
-![License](https://img.shields.io/badge/License-Radar--OSL--1.0-blue)
+![License](https://img.shields.io/badge/License-MulanPSL--2.0-blue)
 
 Radar 实时风控决策引擎官方 Python 客户端。风控 / 数据分析团队用 Python 把事件送进 Radar
 拿实时决策结果——**只覆盖决策调用侧**（单笔 / 批量 / 回查），不含任何管理端 API。
