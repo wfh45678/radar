@@ -1,6 +1,6 @@
 {
  "formatVersion": "1.0",
- "updatedAt": "2026-12-11T00:00:00Z",
+ "updatedAt": "2026-11-28T00:00:00Z",
  "templates": [
   {
    "key": "account-takeover",
@@ -38,84 +38,6 @@
    "stats": {
     "rules": 9,
     "features": 17,
-    "fields": 9
-   }
-  },
-  {
-   "key": "loan-antifraud",
-   "file": "loan-antifraud.json",
-   "name": "消费贷反欺诈",
-   "description": "贷款申请环节反欺诈：同 IP/设备申请频控 + 同身份证多头申请识别（团伙申请、中介包装、多头借贷）+ 归属地一致性交叉验证，评分分级处置（reject/review）。适用于消费贷/现金贷申请准入。",
-   "tags": [],
-   "minRadarVersion": "5.0.0",
-   "stats": {
-    "rules": 6,
-    "features": 11,
-    "fields": 9
-   }
-  },
-  {
-   "key": "payment-guard",
-   "file": "payment-guard.json",
-   "name": "支付实时风控",
-   "description": "支付环节实时风控：用户/设备支付频次与累计金额频控 + 10 分钟试刷识别 + 归属地交叉验证，评分分级处置。与通用交易风控（transaction-risk）互补，聚焦单笔支付行为模式。",
-   "tags": [],
-   "minRadarVersion": "5.0.0",
-   "stats": {
-    "rules": 6,
-    "features": 11,
-    "fields": 9
-   }
-  },
-  {
-   "key": "campaign-abuse",
-   "file": "campaign-abuse.json",
-   "name": "营销活动反作弊",
-   "description": "营销活动参与环节反作弊：抽奖/领券/邀请动作频控 + 设备关联用户聚集（小号农场）+ 邀请返利刷子识别。与营销准入（promo-abuse）互补，聚焦活动行为链而非注册环节。",
-   "tags": [],
-   "minRadarVersion": "5.0.0",
-   "stats": {
-    "rules": 6,
-    "features": 13,
-    "fields": 8
-   }
-  },
-  {
-   "key": "account-protection",
-   "file": "account-protection.json",
-   "name": "账户安全防护",
-   "description": "账户敏感操作防护（改绑手机/换设备支付/改密）：敏感操作频控 + 用户关联 IP 切换识别 + 设备关联用户数（租号共享）+ 新绑定手机归属地交叉验证。与登录防护（account-takeover）互补，聚焦账户变更环节。",
-   "tags": [],
-   "minRadarVersion": "5.0.0",
-   "stats": {
-    "rules": 5,
-    "features": 7,
-    "fields": 9
-   }
-  },
-  {
-   "key": "ecommerce-risk",
-   "file": "ecommerce-risk.json",
-   "name": "电商交易风控",
-   "description": "电商下单环节风控：同用户/设备下单频度与金额频控 + 同收货手机订单聚集（刷单识别）+ 下单 IP 与收货归属地交叉验证，评分分级处置。适用于电商恶意下单、刷单、黄牛脚本场景。",
-   "tags": [],
-   "minRadarVersion": "5.0.0",
-   "stats": {
-    "rules": 6,
-    "features": 8,
-    "fields": 9
-   }
-  },
-  {
-   "key": "credit-card-fraud",
-   "file": "credit-card-fraud.json",
-   "name": "信用卡交易反欺诈",
-   "description": "信用卡交易反欺诈（卡维度）：同卡交易频次/金额频控（伪卡串接测试、爆刷）+ 同卡关联商户类别数（异地快试探）+ 同卡关联 IP 切换识别。适用于信用卡盗刷、伪卡、套现场景。",
-   "tags": [],
-   "minRadarVersion": "5.0.0",
-   "stats": {
-    "rules": 6,
-    "features": 9,
     "fields": 9
    }
   }
