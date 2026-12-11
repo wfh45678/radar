@@ -50,7 +50,7 @@ export default withMermaid(
           text: '官方模板',
           items: [
             { text: '账户盗用防护', link: '/templates/account-takeover' },
-            { text: '营销反作弊', link: '/templates/promo-abuse' },
+            { text: '注册反作弊', link: '/templates/promo-abuse' },
             { text: '交易风控', link: '/templates/transaction-risk' },
             { text: '消费贷反欺诈', link: '/templates/loan-antifraud' },
             { text: '支付实时风控', link: '/templates/payment-guard' },

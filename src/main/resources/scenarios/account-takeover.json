@@ -144,7 +144,7 @@
       "rate": 100,
       "max": 0,
       "status": 1,
-      "ruleDefinition": "{\"linking\":\"All\",\"conditions\":[{\"class\":\"SMPL\",\"expressions\":[{\"column\":\"features.log_did_ip_1_hour_qty\",\"type\":\"DOUBLE\",\"class\":\"ENTATTR\"},{\"type\":\"DOUBLE\",\"class\":\"CONST\",\"value\":\"10\"}],\"enabled\":true,\"operator\":\"Greater_Equal\"}],\"class\":\"PDCT\",\"enabled\":true}",
+      "ruleDefinition": "{\"linking\":\"All\",\"conditions\":[{\"class\":\"SMPL\",\"expressions\":[{\"column\":\"features.log_did_ip_1_day_qty\",\"type\":\"DOUBLE\",\"class\":\"ENTATTR\"},{\"type\":\"DOUBLE\",\"class\":\"CONST\",\"value\":\"10\"}],\"enabled\":true,\"operator\":\"Greater_Equal\"}],\"class\":\"PDCT\",\"enabled\":true}",
       "createTime": "2026-11-28T01:55:17.000+00:00",
       "updateTime": "2026-11-28T01:55:17.000+00:00",
       "strategyId": 135,
@@ -457,7 +457,7 @@
     "code": "radar-official",
     "template": true,
     "dashboardUrl": null,
-    "status": 1,
+    "status": 0,
     "createTime": "2026-11-28T01:55:17.000+00:00",
     "updateTime": "2026-11-28T01:55:19.000+00:00",
     "scenarioName": "account_takeover_template"

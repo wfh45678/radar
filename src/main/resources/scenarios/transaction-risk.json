@@ -112,8 +112,30 @@
       "updateTime": "2026-11-28T01:55:18.000+00:00"
     }
   ],
-  "dataLists": [],
-  "dataListMeta": [],
+  "dataLists": [
+    {
+      "id": 3001,
+      "name": "mobile_white_list",
+      "label": "手机号码白名单",
+      "scenarioId": 250,
+      "comment": "rule_127 与决策树白名单豁免引用；名单为空=默认不豁免，导入后在名单管理录入放行手机号即可生效",
+      "listType": "2",
+      "status": 1,
+      "createTime": "2026-12-11T00:00:00.000+00:00",
+      "updateTime": "2026-12-11T00:00:00.000+00:00"
+    }
+  ],
+  "dataListMeta": [
+    {
+      "id": 3002,
+      "dataListId": 3001,
+      "fieldName": "mobile",
+      "label": "手机号",
+      "seqNum": 1,
+      "createTime": "2026-12-11T00:00:00.000+00:00",
+      "updateTime": "2026-12-11T00:00:00.000+00:00"
+    }
+  ],
   "dataListRecords": [],
   "rules": [
     {
@@ -174,7 +196,7 @@
       "label": "1天内设备交易次数大于30",
       "initScore": 20,
       "baseNum": 1,
-      "operator": "ADD",
+      "operator": "MUL",
       "rate": 100,
       "max": 0,
       "status": 1,

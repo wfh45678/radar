@@ -396,7 +396,7 @@
   "scenario": {
     "id": 249,
     "guid": "27F0FC6C-7A9C-4208-9B3C-E7AC2EAEE91D",
-    "label": "营销反作弊",
+    "label": "注册反作弊",
     "entityName": "userId",
     "entryName": "eventId",
     "referenceDate": "registerTime",

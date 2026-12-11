@@ -16,7 +16,7 @@ Radar 的初衷是把散落在各业务代码中的风控逻辑解耦出来，�
 * 多策略类型（v4.0/v5.1）：**规则集**（条件树后端求值）/ **评分卡**（特征分箱加权）/ **决策树**（可视化画布编辑，路径决策）/ **决策表**（条件矩阵行优先首中）/ **名单匹配**（数据名单比对）——策略类型执行器 SPI 可扩展
 * 统一特征工程（v4.1）：**插件加工**（链式）/ **统计聚合**（10 种时间窗聚合）/ **衍生表达式** / **组合比率** / **模型评分**（v5.4，插件委托）——特征执行器 SPI 可扩展，规则与策略经 features.<特征名> 统一引用
 * **AI 风控助手**（v6.0~v6.2，v7.0 本地化）：LLM 接入仅 OpenAI 兼容协议 BYOK（零新依赖）——决策一键流式解释 + 规则健康巡检（零 Token）+ 异因分析（双窗对比）+ 特征分布监控（输入层上游预警，零 Token）+ NL 起草规则（双闸门校验、表单人工终审）；**v7.0 起全面支持纯内网运行**：BASE_URL 直指 Ollama/vLLM 本地服务，一键连接测试 + 模型列表拉取 + 小模型 JSON 降级重试，出访可验证（debug 日志逐条记录，AI 能力开启期间零外网调用）；AI 不碰生产，未配置时零成本、行为不变
-* 官方模板库（v3.4 起，v7.0 扩至 **9 个行业场景**）：账户盗用防护 / 营销反作弊 / 交易风控（3 个内置随 jar 保底）+ 消费贷反欺诈 / 支付实时风控 / 营销活动反作弊 / 账户安全防护 / 电商交易风控 / 信用卡交易反欺诈（经官方在线源分发，内容持续运营）——管理端一键创建，每个模板附设计解说（阈值依据、误杀权衡）与 demo 数据
+* 官方模板库（v3.4 起，v7.0 扩至 **9 个行业场景**）：账户盗用防护 / 注册反作弊 / 交易风控（3 个内置随 jar 保底）+ 消费贷反欺诈 / 支付实时风控 / 营销活动反作弊 / 账户安全防护 / 电商交易风控 / 信用卡交易反欺诈（经官方在线源分发，内容持续运营）——管理端一键创建，每个模板附设计解说（阈值依据、误杀权衡）与 demo 数据
 * **Python SDK**（v7.0，[radar-sdk-py](radar-python-sdk/)）：风控/数据分析团队的决策调用客户端——单笔决策（含命中规则明细透出）/ 并发批量 / 简单压测，`pip install radar-sdk-py`
 * 条件后端求值（v5.3）：条件树 JSON + 20 操作符封闭枚举后端求值（ConditionEvaluator），规则编辑即时生效
 * **多语言 UI**（v6.4）：管理端中/英一键切换（顶栏与登录页），antd 组件库文案与接口消息随语言；默认中文，社区翻译按 `frontend/src/locales/` 模块文件认领
@@ -44,7 +44,7 @@ cd frontend && npm ci && npm run dev
 
 * 文档站：[docs/architecture.md](docs/architecture.md)（架构图）· [docs/operations.md](docs/operations.md)（运维手册）· GitHub Pages 自动部署（docs/ 内 VitePress）
 * 老版本升级：仍在运行 v1.x（2020-2021）或早期 v2.x？[升级指南](docs/upgrade-guide.md)——Breaking Changes 对照、数据迁移策略、验收清单
-* 场景策略包：导出/导入跨实例迁移与策略分享，[格式与操作](docs/scenario-package.md)；官方模板库一键创建场景模板（账户盗用/营销反作弊/交易风控）
+* 场景策略包：导出/导入跨实例迁移与策略分享，[格式与操作](docs/scenario-package.md)；官方模板库一键创建场景模板（账户盗用/注册反作弊/交易风控）
 * 插件开发：[开发指南](docs/plugin-dev-guide.md) · 示例工程 [radar-plugin-demo](samples/radar-plugin-demo)（本地形态）/[radar-plugin-remote-demo](samples/radar-plugin-remote-demo)（远程形态，v3.1）· [插件注册表](PLUGIN_REGISTRY.md)
 * 插件管理：管理端顶栏「插件管理」（#/plugins）——上传 jar 热重载即时生效、启停持久化、执行统计；出访管控 `plugin.http.mode`（deny-private / allowlist / off）
 * 可观测性：`/actuator/prometheus` 指标，`docker compose --profile monitoring` 一键起 Grafana 看板，见 [压测与监控](docs/benchmark-v2.2.md)
