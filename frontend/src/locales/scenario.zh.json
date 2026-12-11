@@ -185,9 +185,9 @@
     "tip": {
       "key": "模板 key: {{key}} · 最低引擎版本: {{version}}"
     },
-    "stats": "规则 {{rules}} · 特征 {{abstractions}} · 字段 {{fields}}",
+    "stats": "规则 {{rules}} · 特征 {{features}} · 字段 {{fields}}",
     "card": {
-      "label": "显示名:",
+      "label": "场景名称:",
       "create": "一键创建"
     },
     "empty": "暂无可用模板"

@@ -185,9 +185,9 @@
     "tip": {
       "key": "Template key: {{key}} · Minimum engine version: {{version}}"
     },
-    "stats": "Rules {{rules}} · Features {{abstractions}} · Fields {{fields}}",
+    "stats": "Rules {{rules}} · Features {{features}} · Fields {{fields}}",
     "card": {
-      "label": "Display name:",
+      "label": "Scenario name:",
       "create": "Create"
     },
     "empty": "No templates available"

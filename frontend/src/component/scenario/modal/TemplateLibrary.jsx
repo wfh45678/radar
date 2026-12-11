@@ -124,10 +124,10 @@ class TemplateLibrary extends React.Component {
 									<div style={{color:'#666', margin:'6px 0', fontSize:12, lineHeight:'18px'}}>{tpl.description}</div>
 									<div style={{display:'flex', alignItems:'center'}}>
 										<span style={{color:'#888', fontSize:12, flex:1}}>
-											{t('scenario:library.stats', {rules: tpl.stats?.rules || 0, abstractions: tpl.stats?.abstractions || 0, fields: tpl.stats?.fields || 0})}
+											{t('scenario:library.stats', {rules: tpl.stats?.rules || 0, features: tpl.stats?.features || 0, fields: tpl.stats?.fields || 0})}
 										</span>
-										<span style={{width:260, display:'inline-flex', alignItems:'center'}}>
-											<span style={{color:'#999', marginRight:4}}>{t('scenario:library.card.label')}</span>
+										<span style={{width:300, display:'inline-flex', alignItems:'center'}}>
+											<span style={{color:'#999', marginRight:6, whiteSpace:'nowrap', flexShrink:0}}>{t('scenario:library.card.label')}</span>
 											<input id={'tpl-label-' + tpl.key} className="ant-input" style={{height:24, flex:1}} maxLength={32}
 												placeholder={tpl.name}/>
 											<Button size="small" type="primary" style={{marginLeft:6}}
