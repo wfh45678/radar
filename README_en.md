@@ -7,6 +7,8 @@ The project is called Radar: like a radar, it monitors every transaction in the 
 
 [中文](README.md) · [Demo](https://www.riskengine.cn) · [User manual (中文)](https://gitee.com/freshday/radar/wikis/manual)
 
+![License](https://img.shields.io/badge/License-Radar--OSL--1.0-blue)
+
 ## Features
 
 * real-time risk decisions, sub-100ms response in common scenarios
@@ -54,7 +56,7 @@ Elasticsearch 7 + springdoc-openapi. Front-end: React 18 + antd 5 + Vite (SPA, s
 ## Community vs Enterprise
 
 Radar ships in two editions: the community edition (this repo) focuses on the core decision engine
-and is free under Mulan PSL v2. The enterprise edition targets production deployments for
+and is free, forever, for internal business use. The enterprise edition targets production deployments for
 lending / consumer-finance platforms and **includes everything in the community edition**, plus:
 
 * visual decision-flow orchestration (DAG) and a feature store with real-time computation
@@ -64,6 +66,20 @@ lending / consumer-finance platforms and **includes everything in the community 
 * professional support with SLA
 
 Full comparison & contact: <https://www.riskengine.cn>
+
+## License
+
+Radar v7+ is licensed under the [Radar Open Source License](./LICENSE): MulanPSL-2.0 based,
+source-available, and **free forever for internal business use** (including financial institutions
+building their own risk-control systems). Only two uses are restricted:
+
+- ❌ Providing risk-control decisioning capabilities to third parties as SaaS / hosted / multi-tenant services
+- ❌ Reselling Radar (including modified versions) under your own brand or as your own product
+
+For these scenarios and frontend brand removal, request a commercial license: wfh45678@163.com
+
+Plugin interfaces (radar-plugin-api / radar-plugin-testkit / samples) remain under MulanPSL-2.0.
+Versions v6.x and earlier remain permanently under MulanPSL-2.0. See the [License FAQ](./docs/license-faq.md) (中文).
 
 ## Docs & Resources
 
@@ -82,4 +98,4 @@ Full comparison & contact: <https://www.riskengine.cn>
 
 ## Statement
 
-Mulan PSL v2 licensed. Copyright © 2019-2026 WangFeiHu
+Licensed under the Radar Open Source License (Radar-OSL-1.0) since v7 — earlier releases remain under Mulan PSL v2. Copyright © 2019-2026 Changsha Zukong Information Technology Co., Ltd

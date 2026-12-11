@@ -1,3 +1,102 @@
+Radar 开源许可证
+Radar Open Source License
+版本 1.0
+
+版权所有（c）2026 长沙组控信息技术有限责任公司。保留所有权利。
+
+引言
+
+本许可证以《木兰宽松许可证，第 2 版》（MulanPSL-2.0，全文见附录 A）为基础协议，并附加下述限制条件。除附加条件另有规定外，您对"软件"的复制、使用、修改及分发均受 MulanPSL-2.0 全部条款约束；附加条件与 MulanPSL-2.0 相冲突时，以附加条件为准。
+
+本许可证适用于 Radar v7.0.0 及之后的所有版本。此前发布的版本继续适用《木兰宽松许可证，第 2 版》。
+
+定义
+
+"软件"：指本仓库中随本许可证分发的 Radar 源代码及其文档（例外模块见附则）。
+
+"许可方"：指 长沙组控信息技术有限责任公司 及其权利继受人。
+
+"竞争性用途"：指将软件（无论是否修改）用于向第三方提供与 Radar 构成竞争的产品或服务，包括但不限于：
+  (a) 以 SaaS、云端托管、多租户服务等形式，向第三方提供基于软件的风控、决策引擎或实时决策能力；
+  (b) 将软件或其修改版以自有品牌、或作为自有产品／平台／解决方案，向第三方提供、销售、授权或运营。
+仅为使用者自身业务目的使用软件（包括金融机构基于软件搭建内部风控、决策系统）不构成竞争性用途。
+
+附加条件
+
+1. 竞争性用途限制。未经许可方事先书面授权，您不得将软件用于任何竞争性用途。
+
+2. 前端品牌保留。您使用、分发或运营软件前端（源码仓库 frontend/ 目录或其任何构建产物）时，不得移除、遮蔽或修改界面中呈现的 Radar 标识（LOGO）、版权声明及许可方官方链接。仅使用软件后端服务、不涉及前端时不适用本条。移除或修改前端品牌须取得许可方书面授权。
+
+3. 商业许可。许可方可就上述限制授予书面豁免或商业许可（含前端品牌移除授权）。获取请联系：wfh45678@163.com。
+
+4. 违约与终止。您违反附加条件任何一条的，本许可证及其项下全部授权自动终止；经许可方书面确认违规已整改的，许可方可恢复上述授权，且不影响整改前合规使用行为的效力。
+
+贡献条款
+
+您向本仓库提交任何贡献（包括但不限于源代码、文档、示例）的，即表示您：
+1. 确认您有权授予许可方下列权利；
+2. 授予许可方永久性、全球性、免费、非独占、不可撤销的权利：将您的贡献按本许可证授权；将您的贡献另行许可，或用于许可方的商业产品与服务（包括但不限于 Radar 企业版及商业许可产品）；以及将本许可证整体调整为更严格或更宽松的许可条款；
+3. 保留您贡献本身的所有权利。本条款不限制您自行使用、修改或分发您自己的贡献。
+
+附则
+
+- 本许可证不授予任何商标使用权，MulanPSL-2.0 第 3 条（无商标许可）继续适用。
+- 分发软件或其修改版时，您必须随附本许可证全文。
+- 例外模块：radar-plugin-api/、radar-plugin-testkit/、samples/ 目录下的代码适用《木兰宽松许可证，第 2 版》原文，不受本许可证附加条件约束（各目录内附有独立 LICENSE 文件）。
+- 本许可证中文文本为权威版本，英文译文仅供参考。
+
+---
+
+Radar Open Source License
+Version 1.0
+
+Copyright (c) 2026 Changsha Zukong Information Technology Co., Ltd. All rights reserved.
+
+Introduction
+
+This License is based on the Mulan Permissive Software License, Version 2 (MulanPSL-2.0, reproduced in Appendix A), with the additional conditions set out below. Except as modified by the additional conditions, your reproduction, use, modification and distribution of the Software are governed by all terms of MulanPSL-2.0; in case of conflict, the additional conditions prevail.
+
+This License applies to Radar v7.0.0 and all later versions. Previously released versions remain under Mulan Permissive Software License, Version 2.
+
+Definitions
+
+"Software" means the Radar source code and documentation distributed in this repository under this License (excluding the Exception Modules listed in the General Provisions).
+
+"Licensor" means Changsha Zukong Information Technology Co., Ltd and its successors in right.
+
+"Competing Use" means using the Software (whether modified or not) to provide any third party with a product or service that competes with Radar, including without limitation:
+  (a) providing risk-control, decision-engine or real-time decisioning capabilities based on the Software to third parties in the form of SaaS, hosted cloud, or multi-tenant services;
+  (b) providing, selling, licensing, or operating the Software or modified versions thereof to third parties under your own brand, or as your own product, platform, or solution.
+Using the Software solely for the user's own business purposes — including a financial institution building its internal risk-control or decisioning systems on the Software — is not a Competing Use.
+
+Additional Conditions
+
+1. Competing Use Restriction. You may not use the Software for any Competing Use without the Licensor's prior written authorization.
+
+2. Frontend Brand Retention. Whenever you use, distribute, or operate the Software's frontend (the frontend/ directory of the source repository, or any build artifacts thereof), you must not remove, obscure, or modify the Radar logo, copyright notices, and the Licensor's official links displayed in its user interface. This condition does not apply if you use only the backend services without the frontend. Removing or modifying frontend branding requires the Licensor's written authorization.
+
+3. Commercial Licenses. The Licensor may grant written waivers or commercial licenses of the above restrictions (including frontend brand-removal authorization). Contact: wfh45678@163.com.
+
+4. Breach and Termination. If you breach any additional condition, this License and all grants under it terminate automatically. Upon the Licensor's written confirmation that the breach has been remedied, the Licensor may reinstate the grants, without affecting the validity of compliant use that occurred before the breach.
+
+Contribution Terms
+
+By submitting any contribution to this repository (including without limitation source code, documentation, and examples), you:
+1. confirm that you have the right to grant the Licensor the rights below;
+2. grant the Licensor a perpetual, worldwide, royalty-free, non-exclusive, and irrevocable right to: license your contribution under this License; sublicense your contribution, or use it in the Licensor's commercial products and services (including without limitation Radar Enterprise and commercially licensed offerings); and change this License as a whole to stricter or looser terms;
+3. retain all rights in your contribution. This section does not limit your own use, modification, or distribution of your contribution.
+
+General Provisions
+
+- This License grants no trademark rights; Article 3 (No Trademark Grant) of MulanPSL-2.0 continues to apply.
+- You must include a copy of this License with any distribution of the Software or modified versions.
+- Exception Modules: code under radar-plugin-api/, radar-plugin-testkit/, and samples/ is governed by the original MulanPSL-2.0 and is not subject to the additional conditions of this License (each directory contains its own LICENSE file).
+- The Chinese text of this License is authoritative; this English translation is provided for reference.
+
+---
+
+附录 A：《木兰宽松许可证，第 2 版》官方全文（中英文，Mulan Permissive Software License, Version 2）
+
                      木兰宽松许可证, 第2版
 
    木兰宽松许可证， 第2版 
@@ -53,7 +152,7 @@
 
       3， 请将如下声明文本放入每个源文件的头部注释中。
 
-   Copyright (c) 2019 WangFeiHu
+   Copyright (c) 2019-2026 Changsha Zukong Information Technology Co., Ltd
    Radar is licensed under Mulan PSL v2.
    You can use this software according to the terms and conditions of the Mulan PSL v2. 
    You may obtain a copy of Mulan PSL v2 at:
@@ -118,7 +217,7 @@
       iii Attach the statement to the appropriate annotated syntax at the beginning of each source file.
 
 
-   Copyright (c) 2019 WangFeiHu
+   Copyright (c) 2019-2026 Changsha Zukong Information Technology Co., Ltd
    Radar is licensed under Mulan PSL v2.
    You can use this software according to the terms and conditions of the Mulan PSL v2. 
    You may obtain a copy of Mulan PSL v2 at:

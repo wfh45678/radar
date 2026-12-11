@@ -2,6 +2,12 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### Changed（变更）
+
+- **许可证变更（随 v7.0.0 生效，v6.x 及更早版本不追溯）**：采用《Radar 开源许可证》（Radar-OSL-1.0）——以木兰宽松许可证（MulanPSL-2.0）为基础，源码开放、内部商用永久免费（含金融机构自建风控系统），新增两条附加限制：① 禁止竞争性用途（以 SaaS/托管/多租户向第三方提供风控决策能力、换牌或作为自有产品转售）；② 前端品牌保留（可付费解除）；并内嵌贡献者再许可条款（提交贡献即同意，无需单独签名）。插件接口（radar-plugin-api / radar-plugin-testkit / samples）保持 MulanPSL-2.0 原文（各目录新增独立 LICENSE）。版权主体：长沙组控信息技术有限责任公司；商业许可联系 wfh45678@163.com。详见 [LICENSE](LICENSE) 与 [许可证 FAQ](docs/license-faq.md)。
+
 ## [6.4.0] - 2026-12-10
 
 多语言支持（i18n）版（plan-v6.4，P2-11）：管理端 UI 英文支持——顶栏/登录页一键切换中英，默认中文与 6.3.0 零视觉差异，key 缺失回落中文支持渐进补译。

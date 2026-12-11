@@ -7,6 +7,8 @@ Radar 的初衷是把散落在各业务代码中的风控逻辑解耦出来，�
 
 [English](README_en.md) · [在线 Demo](https://www.riskengine.cn) · [使用手册](https://gitee.com/freshday/radar/wikis/manual)
 
+![License](https://img.shields.io/badge/License-Radar--OSL--1.0-blue)
+
 ## 核心特性
 
 * 实时风控，常规场景 100ms 内响应
@@ -56,7 +58,7 @@ cd frontend && npm ci && npm run dev
 
 ## 开源版 vs 企业版
 
-Radar 同时提供开源版与企业版：开源版聚焦核心决策能力，免费开源（Mulan PSL v2）；
+Radar 同时提供开源版与企业版：开源版聚焦核心决策能力，免费开源、内部商用永久免费；
 企业版面向互金/消费金融生产级场景，**包含开源版全部能力**，并额外提供：
 
 * 决策流可视化编排（DAG）、特征库与实时特征计算
@@ -66,6 +68,19 @@ Radar 同时提供开源版与企业版：开源版聚焦核心决策能力，�
 * 专业技术支持与 SLA 保障
 
 完整能力矩阵与商务咨询请访问官网：<https://www.riskengine.cn>
+
+## License
+
+Radar v7+ 采用 [Radar 开源许可证](./LICENSE)：以木兰宽松许可证（MulanPSL-2.0）为基础，
+源码开放、**内部商用永久免费**（含金融机构自建风控系统），仅限制两种用途：
+
+- ❌ 以 SaaS / 托管 / 多租户形式向第三方提供风控决策能力
+- ❌ 换牌或作为自有产品转售 Radar（含修改版）
+
+以上场景及前端品牌移除，请获取商业许可：wfh45678@163.com
+
+插件接口（radar-plugin-api / radar-plugin-testkit / samples）保持 MulanPSL-2.0，不受附加条件约束。
+v6.x 及更早版本永久保持 MulanPSL-2.0。常见问题见 [许可证 FAQ](./docs/license-faq.md)。
 
 ## 文档与资源
 
@@ -88,4 +103,4 @@ Radar 同时提供开源版与企业版：开源版聚焦核心决策能力，�
 
 * 未经授权，禁止使用本项目源码申请软著和专利，保留追究法律责任的权力！
 * 如果喜欢本项目，欢迎 Star 支持，让更多人了解，谢谢！
-* Copyright © 2019-2026 WangFeiHu
+* Copyright © 2019-2026 长沙组控信息技术有限责任公司
