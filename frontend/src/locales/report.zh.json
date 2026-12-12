@@ -32,7 +32,8 @@
       "health": "规则体检",
       "anomaly": "异因分析",
       "watch": "特征分布监控",
-      "dashboard": "数据看板"
+      "dashboard": "数据看板",
+      "backtest": "策略回测"
     }
   },
   "event": {
@@ -248,5 +249,60 @@
     "noFieldSelected": "请选择需要导出的字段",
     "failedTitle": "导出失败",
     "failedContent": "请检查查询条件后重试"
+  },
+  "backtest": {
+    "title": "策略回测",
+    "alert": "策略层回测：以历史事件重放被测配置（建议先复制场景再改配置）的策略集，与生产决策同源对比。特征取事件物化值，特征定义变更不在回测范围；全程零写入零外呼，名单按当前内容回放，报告不落库。",
+    "form": {
+      "sourceLabel": "事件源",
+      "targetLabel": "配置源（副本）",
+      "targetPlaceholder": "选择被测场景（建议选副本）",
+      "limitLabel": "回放上限",
+      "limitTip": "单次回放事件数上限（默认 1 万，最大 5 万），超出自动截断",
+      "run": "运行回测"
+    },
+    "msg": {
+      "selectTarget": "请选择配置源场景！"
+    },
+    "result": {
+      "window": "窗口事件",
+      "sampled": "实际回放",
+      "truncated": "已截断",
+      "elapsed": "耗时",
+      "ms": "ms",
+      "comparable": "有生产对照",
+      "noComparable": "无生产对照",
+      "matched": "双侧对照",
+      "singleSide": "单侧",
+      "distTitle": "决策分布对比（生产 vs 回测）",
+      "rulesTitle": "规则命中对比",
+      "emptyRules": "无规则命中（决策树/评分卡等非规则集策略不产生规则级命中）"
+    },
+    "dist": {
+      "pass": "通过",
+      "review": "人工审核",
+      "reject": "拒绝"
+    },
+    "col": {
+      "risk": "决策",
+      "prod": "生产",
+      "sand": "回测",
+      "rule": "规则",
+      "prodHits": "生产命中",
+      "sandHits": "回测命中",
+      "compare": "对照"
+    },
+    "emptyReport": "尚未运行回测",
+    "emptyWindow": "时间窗内无事件",
+    "note": {
+      "selfCompare": "事件源与配置源相同（自对比，可用于校验配置与历史决策的漂移）",
+      "targetActive": "配置源场景处于启用状态，回测读取其当前配置",
+      "fieldMissingInSource": "副本字段在事件源不存在，重放按缺失处理：{{arg1}}",
+      "fieldTypeChanged": "字段类型与事件源不一致：{{arg1}}",
+      "noActiveStrategies": "配置源场景无启用中的策略",
+      "truncated": "已达回放上限截断：回放 {{arg1}} / 窗口 {{arg2}}",
+      "strategyErrors": "{{arg1}} 次策略求值异常被跳过（详见服务端 DEBUG 日志）",
+      "prodStrategyNotReplayed": "生产策略在配置源无同名策略（未回放）：{{arg1}}"
+    }
   }
 }

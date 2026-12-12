@@ -32,7 +32,8 @@
       "health": "Rule Health Check",
       "anomaly": "Anomaly Analysis",
       "watch": "Feature Distribution Watch",
-      "dashboard": "Dashboard"
+      "dashboard": "Dashboard",
+      "backtest": "Strategy Backtest"
     }
   },
   "event": {
@@ -248,5 +249,60 @@
     "noFieldSelected": "Please select fields to export",
     "failedTitle": "Export Failed",
     "failedContent": "Please check the query conditions and try again"
+  },
+  "backtest": {
+    "title": "Strategy Backtest",
+    "alert": "Strategy-layer backtest: replays the strategy set of the configuration under test (copy the scenario first, then edit) against historical events, compared with production decisions from the same documents. Features use values materialized in the event documents (feature definition changes are out of scope); fully read-only with zero outbound calls, lists replayed at their current content, report not persisted.",
+    "form": {
+      "sourceLabel": "Event source",
+      "targetLabel": "Config source (copy)",
+      "targetPlaceholder": "Select scenario under test (a copy is recommended)",
+      "limitLabel": "Replay limit",
+      "limitTip": "Max events per run (default 10k, hard cap 50k); excess is truncated",
+      "run": "Run Backtest"
+    },
+    "msg": {
+      "selectTarget": "Please select the config source scenario!"
+    },
+    "result": {
+      "window": "Events in window",
+      "sampled": "Replayed",
+      "truncated": "Truncated",
+      "elapsed": "Elapsed",
+      "ms": "ms",
+      "comparable": "Has production baseline",
+      "noComparable": "No production baseline",
+      "matched": "Both sides",
+      "singleSide": "One side",
+      "distTitle": "Decision distribution (production vs backtest)",
+      "rulesTitle": "Rule hit comparison",
+      "emptyRules": "No rule hits (non-ruleset strategies such as decision trees / scorecards do not produce rule-level hits)"
+    },
+    "dist": {
+      "pass": "Pass",
+      "review": "Review",
+      "reject": "Reject"
+    },
+    "col": {
+      "risk": "Decision",
+      "prod": "Production",
+      "sand": "Backtest",
+      "rule": "Rule",
+      "prodHits": "Prod hits",
+      "sandHits": "Backtest hits",
+      "compare": "Baseline"
+    },
+    "emptyReport": "Backtest not run yet",
+    "emptyWindow": "No events in the time window",
+    "note": {
+      "selfCompare": "Event source and config source are the same scenario (self-compare, useful for detecting config drift against historical decisions)",
+      "targetActive": "The config source scenario is active; the backtest reads its current configuration",
+      "fieldMissingInSource": "Copy fields missing in the event source are treated as absent during replay: {{arg1}}",
+      "fieldTypeChanged": "Field types differ from the event source: {{arg1}}",
+      "noActiveStrategies": "No active strategies in the config source scenario",
+      "truncated": "Replay limit reached, truncated: replayed {{arg1}} / window {{arg2}}",
+      "strategyErrors": "{{arg1}} strategy evaluation errors skipped (see server DEBUG logs)",
+      "prodStrategyNotReplayed": "Production strategies without a same-name counterpart in the config source (not replayed): {{arg1}}"
+    }
   }
 }

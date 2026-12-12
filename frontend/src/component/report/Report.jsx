@@ -1,6 +1,6 @@
 import React from 'react';
 import {Breadcrumb, Menu, Form, Select} from 'antd';
-import {FileTextOutlined, PushpinOutlined, SafetyCertificateOutlined, FundViewOutlined, DashboardOutlined, PieChartOutlined} from '@ant-design/icons';
+import {FileTextOutlined, PushpinOutlined, SafetyCertificateOutlined, FundViewOutlined, DashboardOutlined, PieChartOutlined, ExperimentOutlined} from '@ant-design/icons';
 import {withTranslation,Trans} from 'react-i18next';
 
 const FormItem=Form.Item;
@@ -139,6 +139,7 @@ class Report extends React.Component{
                               { key:'health', label:<><SafetyCertificateOutlined />{t('report:layout.menu.health')}</> },
                               { key:'anomaly', label:<><FundViewOutlined />{t('report:layout.menu.anomaly')}</> },
                               { key:'watch', label:<><DashboardOutlined />{t('report:layout.menu.watch')}</> },
+                              { key:'backtest', label:<><ExperimentOutlined />{t('report:layout.menu.backtest')}</> },
                               { key:'dashboard', label:<><PieChartOutlined />{t('report:layout.menu.dashboard')}</> },
                             ]}
                         />
