@@ -3,6 +3,7 @@ package com.pgmmers.radar.service.search;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -66,4 +67,14 @@ public interface SearchEngineService {
     boolean createIndex(String index, String indexAlias, String jsonMapping) throws IOException;
 
     void deleteIndex(String index) throws IOException;
+
+    /** search_after 分页结果（v7.1 策略回测）：sources 为文档 _source JSON 串；nextAfter 为下一页游标，null 表示取尽。 */
+    record SearchAfterPage(List<String> sources, List<Long> nextAfter) {
+    }
+
+    /**
+     * search_after 游标分页（v7.1 策略回测）：_doc 升序稳定翻页，规避 from/size 深分页性能塌陷。
+     * query 为主查询（如时间窗 range）；after 传上一页返回的游标（首页传 null）。
+     */
+    SearchAfterPage searchAfter(String index, Query query, List<Long> after, int size) throws IOException;
 }

@@ -1,6 +1,7 @@
 package com.pgmmers.radar.service.impl.search;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch._types.FieldValue;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
 import co.elastic.clients.json.JsonData;
@@ -239,6 +240,36 @@ public class SearchEngineServiceImpl implements SearchEngineService {
     @Override
     public void deleteIndex(String index) throws IOException {
         client.indices().delete(d -> d.index(index));
+    }
+
+    @Override
+    public SearchAfterPage searchAfter(String index, Query query, List<Long> after, int size)
+            throws IOException {
+        logger.debug("searchAfter, index={}, size={}, after={}", index, size, after);
+        SearchResponse<JsonData> response = client.search(s -> {
+            s.index(index).size(size).sort(so -> so.field(f -> f.field("_doc")));
+            if (query != null) {
+                s.query(query);
+            }
+            if (after != null && !after.isEmpty()) {
+                s.searchAfter(after.stream().map(FieldValue::of).toList());
+            }
+            return s;
+        }, JsonData.class);
+        List<co.elastic.clients.elasticsearch.core.search.Hit<JsonData>> hits = response.hits().hits();
+        List<String> sources = new ArrayList<>(hits.size());
+        for (var hit : hits) {
+            JsonData source = hit.source();
+            sources.add(source == null ? null : source.toJson().toString());
+        }
+        List<Long> next = null;
+        if (!hits.isEmpty()) {
+            List<FieldValue> sortValues = hits.get(hits.size() - 1).sort();
+            if (sortValues != null && !sortValues.isEmpty()) {
+                next = sortValues.stream().map(FieldValue::longValue).toList();
+            }
+        }
+        return new SearchAfterPage(sources, next);
     }
 
     private SearchResult toResult(SearchResponse<JsonData> response) {
