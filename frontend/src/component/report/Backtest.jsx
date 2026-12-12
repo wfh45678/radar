@@ -172,12 +172,12 @@ class Backtest extends Component{
 				{report
 					? (<div>
 						<div style={{marginBottom:12}}>
-							<span>{t('report:backtest.result.window')}：<b>{report.total}</b></span>
-							{'  '}<span>{t('report:backtest.result.sampled')}：<b>{report.sampled}</b></span>
+							<span>{t('report:backtest.result.window')}: <b>{report.total}</b></span>
+							{'  '}<span>{t('report:backtest.result.sampled')}: <b>{report.sampled}</b></span>
 							{report.truncated
 								? <Tag color="orange" style={{marginLeft:8}}>{t('report:backtest.result.truncated')}</Tag>
 								: null}
-							{'  '}<span>{t('report:backtest.result.elapsed')}：{report.elapsedMs}{t('report:backtest.result.ms')}</span>
+							{'  '}<span>{t('report:backtest.result.elapsed')}: {report.elapsedMs}{t('report:backtest.result.ms')}</span>
 						</div>
 						{report.notes&&report.notes.length>0
 							? <Alert type="warning" showIcon style={{marginBottom:12}}
