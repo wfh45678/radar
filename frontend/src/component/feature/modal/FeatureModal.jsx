@@ -4,6 +4,10 @@ import {PlusOutlined, QuestionCircleOutlined} from '@ant-design/icons';
 import {withTranslation} from 'react-i18next';
 const FormItem = Form.Item;
 
+// AGGREGATE 统计范围操作符（v7.3：ConditionOperator 常量比较类 14 个，与后端白名单一致）
+const SCOPE_OPERATORS = ['Equal', 'NotEqual', 'Less', 'Less_Equal', 'Greater', 'Greater_Equal',
+    'InList', 'NotInList', 'Contains', 'NotContains', 'StartsWith', 'NotStartsWith', 'IsNull', 'IsNotNull'];
+
 import {FetchUtil} from '../../utils/fetchUtil';
 import {FEATURE_TYPES, DERIVED_FUNCTIONS} from '../featureTypes';
 import ComplexCondition from '../../common/ComplexCondition';
@@ -43,6 +47,7 @@ class FeatureModal extends React.Component {
             intervalValue: 1,
             functionField: '',
             ruleDefinition: null,
+            scopeConditions: [],
             // DERIVED
             fn: 'ADD',
             operands: [],   // [{column} | {const}]
@@ -88,6 +93,7 @@ class FeatureModal extends React.Component {
                         intervalValue: d.searchIntervalValue || 1,
                         functionField: d.functionField || '',
                         ruleDefinition: d.filter || null,
+                        scopeConditions: (d.conditions || []).map(c => ({column: (c.column || '').replace('fields.', ''), operator: c.operator || 'Equal', value: c.value || ''})),
                         fn: d.expression ? d.expression.fn : 'ADD',
                         operands: d.expression ? d.expression.args || [] : []
                     });
@@ -97,7 +103,7 @@ class FeatureModal extends React.Component {
                 open: true, id: null, type: 'ENRICH', label: '', featureName: '', orderNo: null,
                 comment: '', status: 1, plugin: '', argsText: '', sourceFields: [],
                 aggregateType: 'COUNT', searchField: '', intervalType: 5, intervalValue: 1,
-                functionField: '', ruleDefinition: null, fn: 'ADD', operands: []
+                functionField: '', ruleDefinition: null, scopeConditions: [], fn: 'ADD', operands: []
             });
         }
     }
@@ -135,6 +141,19 @@ class FeatureModal extends React.Component {
         this.setState({ruleDefinition: condition});
     }
 
+    // ===== AGGREGATE 统计范围（v7.3：限定统计哪部分历史事件，AND 连接）=====
+    addScopeCondition = () => {
+        this.setState({scopeConditions: [...this.state.scopeConditions, {column: '', operator: 'Equal', value: ''}]});
+    }
+
+    updateScopeCondition = (i, key, value) => {
+        this.setState({scopeConditions: this.state.scopeConditions.map((c, idx) => idx === i ? {...c, [key]: value} : c)});
+    }
+
+    removeScopeCondition = (i) => {
+        this.setState({scopeConditions: this.state.scopeConditions.filter((c, idx) => idx !== i)});
+    }
+
     validate = () => {
         const { t } = this.props;
         const s = this.state;
@@ -154,6 +173,14 @@ class FeatureModal extends React.Component {
                 return t('feature:modal.msg.functionFieldRequired');
             }
             if (s.ruleDefinition && !validateRules(s.ruleDefinition)) { return t('feature:modal.msg.filterIncomplete'); }
+            for (let i = 0; i < (s.scopeConditions || []).length; i++) {
+                const c = s.scopeConditions[i];
+                if (!c.column) { return t('feature:modal.msg.scopeColumnRequired', {n: i + 1}); }
+                if (!c.operator) { return t('feature:modal.msg.scopeOperatorRequired', {n: i + 1}); }
+                if (!c.value && c.operator !== 'IsNull' && c.operator !== 'IsNotNull') {
+                    return t('feature:modal.msg.scopeValueRequired', {n: i + 1});
+                }
+            }
         }
         if (s.type === 'DERIVED') {
             const arity = (DERIVED_FUNCTIONS.find(f => f.value === s.fn) || {arity: [2, 2]}).arity;
@@ -188,7 +215,10 @@ class FeatureModal extends React.Component {
                 searchIntervalType: s.intervalType,
                 searchIntervalValue: Number(s.intervalValue) || 1,
                 functionField: s.functionField || '',
-                filter: s.ruleDefinition || null
+                filter: s.ruleDefinition || null,
+                conditions: (s.scopeConditions && s.scopeConditions.length)
+                    ? s.scopeConditions.map(c => ({column: c.column, operator: c.operator, value: c.value || ''}))
+                    : null
             };
         }
         if (s.type === 'DERIVED') {
@@ -388,6 +418,30 @@ class FeatureModal extends React.Component {
                                         {cascader(s.functionField, (v) => this.handleState('functionField', v))}
                                     </FormItem>
                                 )}
+                                <FormItem {...formItemLayout} label={t('feature:modal.scopeLabel')}
+                                    extra={t('feature:modal.scopeExtra')}>
+                                    {s.scopeConditions.map((c, i) => (
+                                        <Row key={i} gutter={8} style={{marginBottom: 6}}>
+                                            <Col span={9}>
+                                                {cascader(c.column, (v) => this.updateScopeCondition(i, 'column', v))}
+                                            </Col>
+                                            <Col span={6}>
+                                                <Select style={{width: '100%'}} value={c.operator}
+                                                    onChange={(v) => this.updateScopeCondition(i, 'operator', v)}
+                                                    options={SCOPE_OPERATORS.map(op => ({label: op, value: op}))}/>
+                                            </Col>
+                                            <Col span={7}>
+                                                {c.operator === 'IsNull' || c.operator === 'IsNotNull' ? null :
+                                                    <Input value={c.value} placeholder={c.operator === 'InList' || c.operator === 'NotInList' ? t('feature:modal.scopeListPlaceholder') : ''}
+                                                        onChange={(e) => this.updateScopeCondition(i, 'value', e.target.value)}/>}
+                                            </Col>
+                                            <Col span={2}>
+                                                <a style={{color: '#FD5B5B'}} onClick={() => this.removeScopeCondition(i)}>{t('feature:modal.delete')}</a>
+                                            </Col>
+                                        </Row>
+                                    ))}
+                                    <Button type="dashed" icon={<PlusOutlined/>} onClick={this.addScopeCondition}>{t('feature:modal.addScopeCondition')}</Button>
+                                </FormItem>
                                 <FormItem {...formItemLayout} label={t('feature:modal.filterLabel')}>
                                     {s.ruleDefinition ?
                                         <ComplexCondition fieldList={this.state.fieldList} dataList={[]}

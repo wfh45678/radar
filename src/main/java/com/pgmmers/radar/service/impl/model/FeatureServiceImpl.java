@@ -7,6 +7,7 @@ import com.pgmmers.radar.model.query.FeatureQuery;
 import com.pgmmers.radar.model.query.PageResult;
 import com.pgmmers.radar.converter.FeatureMapping;
 import com.pgmmers.radar.enums.FeatureType;
+import com.pgmmers.radar.model.vo.model.FieldVO;
 import com.pgmmers.radar.mapper.FeatureMapper;
 import com.pgmmers.radar.model.entity.FeaturePO;
 import com.pgmmers.radar.service.cache.CacheService;
@@ -55,6 +56,9 @@ public class FeatureServiceImpl extends BaseLocalCacheService implements Feature
 
     @Autowired
     private CacheService cacheService;
+
+    @Autowired
+    private com.pgmmers.radar.service.model.FieldService fieldService;
 
     @Override
     public List<FeatureVO> listFeature(Long scenarioId) {
@@ -137,6 +141,15 @@ public class FeatureServiceImpl extends BaseLocalCacheService implements Feature
             return result;
         }
         FeatureType.of(feature.getType());// 合法性预检（非法值落库后在编排层被隔离跳过）
+        // v7.3：AGGREGATE 统计范围条件白名单校验（字段在字典 + 操作符在常量比较 14 枚举 +
+        // IsNull/IsNotNull 无值其余必值；任一非法整体拒绝——脏配置不进引擎）
+        if (FeatureType.AGGREGATE.name().equals(feature.getType())) {
+            String err = validateAggregateConditions(feature);
+            if (err != null) {
+                result.setMsg(err);
+                return result;
+            }
+        }
         Date sysDate = new Date();
         FeaturePO featurePO = featureMapping.targetToSource(feature);
         if (feature.getId() == null) {
@@ -159,6 +172,41 @@ public class FeatureServiceImpl extends BaseLocalCacheService implements Feature
         // 通知更新
         cacheService.publishFeature(feature);
         return result;
+    }
+
+    /** AGGREGATE 统计范围条件校验（v7.3）：返回 null=通过，否则为错误消息。 */
+    private String validateAggregateConditions(FeatureVO feature) {
+        com.fasterxml.jackson.databind.JsonNode conditions = feature.getDefinition() == null
+                ? null : feature.getDefinition().path("conditions");
+        if (conditions == null || conditions.isNull() || !conditions.isArray() || conditions.isEmpty()) {
+            return null;
+        }
+        java.util.Set<String> columns = new java.util.HashSet<>();
+        for (FieldVO field : fieldService.listField(feature.getScenarioId())) {
+            columns.add(field.getFieldName());
+        }
+        java.util.Set<String> operators = new java.util.HashSet<>();
+        for (com.pgmmers.radar.enums.ConditionOperator op : com.pgmmers.radar.enums.ConditionOperator.values()) {
+            operators.add(op.name());
+        }
+        java.util.Set<String> noValueOps = java.util.Set.of("IsNull", "IsNotNull");
+        int i = 0;
+        for (com.fasterxml.jackson.databind.JsonNode node : conditions) {
+            i++;
+            String column = node.path("column").asText("");
+            String operator = node.path("operator").asText("");
+            String value = node.path("value").asText("");
+            if (column.isEmpty() || !columns.contains(column)) {
+                return msg("admin.feature.conditionFieldInvalid", i);
+            }
+            if (operator.isEmpty() || !operators.contains(operator) || operator.startsWith("Field_")) {
+                return msg("admin.feature.conditionOperatorInvalid", i);
+            }
+            if (value.isEmpty() && !noValueOps.contains(operator)) {
+                return msg("admin.feature.conditionValueRequired", i);
+            }
+        }
+        return null;
     }
 
     @Override

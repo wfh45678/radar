@@ -10,7 +10,9 @@ import com.pgmmers.radar.model.vo.model.FeatureVO;
 import com.pgmmers.radar.model.vo.model.FieldVO;
 import com.pgmmers.radar.model.vo.model.ScenarioVO;
 import com.pgmmers.radar.service.engine.feature.AggregateFunction;
+import com.pgmmers.radar.enums.ConditionOperator;
 import com.pgmmers.radar.service.engine.feature.AggregateQuery;
+import com.pgmmers.radar.service.engine.feature.FilterCondition;
 import com.pgmmers.radar.service.engine.feature.FeatureExecutor;
 import com.pgmmers.radar.service.engine.feature.FeatureOutcome;
 import com.pgmmers.radar.service.engine.strategy.ConditionEvaluator;
@@ -18,8 +20,11 @@ import com.pgmmers.radar.service.model.DataListsService;
 import com.pgmmers.radar.service.model.FieldService;
 import com.pgmmers.radar.service.model.ScenarioService;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -131,6 +136,7 @@ public class AggregateExecutor implements FeatureExecutor {
                 .end(refDate)
                 .functionField(functionField)
                 .functionFieldType(functionFieldType)
+                .conditions(parseConditions(definition.path("conditions"), scenarioId))
                 .build();
         Object calResult = switchAggregate(kind, feature, query);
         if (calResult instanceof BigDecimal) {
@@ -151,6 +157,34 @@ public class AggregateExecutor implements FeatureExecutor {
     }
 
     /** 剥离编辑态 scope 前缀（fields./features.，兼容历史 preItems.）。 */
+    /**
+     * 统计范围条件解析（v7.3）：definition.conditions 扁平列表 → FilterCondition。
+     * 求值端宽容：未知操作符/空列的条目跳过（管理端保存另有白名单硬校验）。
+     */
+    private List<FilterCondition> parseConditions(JsonNode conditionsNode, Long scenarioId) {
+        if (conditionsNode == null || !conditionsNode.isArray() || conditionsNode.isEmpty()) {
+            return List.of();
+        }
+        Map<String, FieldType> typeByName = new HashMap<>();
+        for (FieldVO field : fieldService.listField(scenarioId)) {
+            typeByName.put(field.getFieldName(), FieldType.valueOf(field.getFieldType()));
+        }
+        List<FilterCondition> conditions = new ArrayList<>();
+        for (JsonNode node : conditionsNode) {
+            String column = stripScopePrefix(node.path("column").asText(""));
+            String operator = node.path("operator").asText("");
+            ConditionOperator op = ConditionOperator.of(operator);
+            if (column.isEmpty() || op == null) {
+                logger.warn("aggregate condition invalid, skip: column={} operator={}", column, operator);
+                continue;
+            }
+            FieldType type = typeByName.get(column);
+            boolean numeric = type == FieldType.INTEGER || type == FieldType.LONG || type == FieldType.DOUBLE;
+            conditions.add(new FilterCondition(column, op, node.path("value").asText(""), numeric));
+        }
+        return conditions;
+    }
+
     private String stripScopePrefix(String column) {
         if (column == null) {
             return "";

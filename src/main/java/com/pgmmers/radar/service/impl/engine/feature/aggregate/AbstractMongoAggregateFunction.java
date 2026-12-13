@@ -1,6 +1,8 @@
 package com.pgmmers.radar.service.impl.engine.feature.aggregate;
 
 import com.mongodb.client.model.Filters;
+import java.util.ArrayList;
+import java.util.List;
 import org.bson.Document;
 import com.pgmmers.radar.service.engine.feature.AggregateFunction;
 import com.pgmmers.radar.service.engine.feature.AggregateQuery;
@@ -18,11 +20,17 @@ abstract class AbstractMongoAggregateFunction implements AggregateFunction {
     protected MongoService mongoService;
 
     protected Bson filter(AggregateQuery q) {
-        return Filters.and(
-                Filters.eq(q.getSearchField(), q.getSearchFieldValue()),
-                Filters.eq("status", "1"),
-                Filters.gte(q.getRefDateFieldName(), q.getBegin().getTime()),
-                Filters.lte(q.getRefDateFieldName(), q.getEnd().getTime()));
+        List<Bson> parts = new ArrayList<>(4);
+        parts.add(Filters.eq(q.getSearchField(), q.getSearchFieldValue()));
+        parts.add(Filters.eq("status", "1"));
+        parts.add(Filters.gte(q.getRefDateFieldName(), q.getBegin().getTime()));
+        parts.add(Filters.lte(q.getRefDateFieldName(), q.getEnd().getTime()));
+        // v7.3 统计范围条件：追加在复合索引前缀扫描之后（(searchField,status,refDate) 索引收益保留）
+        Bson conditions = AggregateConditionMapper.toFilter(q.getConditions());
+        if (conditions != null) {
+            parts.add(conditions);
+        }
+        return Filters.and(parts);
     }
 
     protected String collection(AggregateQuery q) {

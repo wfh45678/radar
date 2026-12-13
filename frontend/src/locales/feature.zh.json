@@ -121,7 +121,14 @@
       "filterIncomplete": "过滤条件不完整",
       "operandMin": "该函数至少需要 {{n}} 个操作数",
       "operandMissing": "存在未填写的操作数",
-      "ratioRequired": "请填写分子与分母"
-    }
+      "ratioRequired": "请填写分子与分母",
+      "scopeColumnRequired": "统计范围第 {n} 条：请选择字段",
+      "scopeOperatorRequired": "统计范围第 {n} 条：请选择操作符",
+      "scopeValueRequired": "统计范围第 {n} 条：请填写条件值"
+    },
+    "scopeLabel": "统计范围",
+    "scopeExtra": "限定统计哪部分历史事件（多条件 AND 连接）；留空 = 全量统计。区别于下方「计算条件」（决定特征是否计算）",
+    "addScopeCondition": "添加统计范围条件",
+    "scopeListPlaceholder": "逗号分隔多个值"
   }
 }
