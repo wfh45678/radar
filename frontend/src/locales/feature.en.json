@@ -121,7 +121,14 @@
       "filterIncomplete": "Filter condition is incomplete",
       "operandMin": "This function requires at least {{n}} operands",
       "operandMissing": "There are unfilled operands",
-      "ratioRequired": "Please fill in the numerator and denominator"
-    }
+      "ratioRequired": "Please fill in the numerator and denominator",
+      "scopeColumnRequired": "Scope condition #{n}: select a field",
+      "scopeOperatorRequired": "Scope condition #{n}: select an operator",
+      "scopeValueRequired": "Scope condition #{n}: value is required"
+    },
+    "scopeLabel": "Statistics scope",
+    "scopeExtra": "Restricts which historical events are aggregated (multiple conditions AND-ed); empty = all events. Different from the compute filter below (which decides whether the feature runs)",
+    "addScopeCondition": "Add scope condition",
+    "scopeListPlaceholder": "comma-separated values"
   }
 }

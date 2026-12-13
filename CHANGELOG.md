@@ -2,6 +2,23 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [7.3.0] - 2026-12-13
+
+统计特征事件过滤版（plan-v7.3，用户实测反馈驱动）：AGGREGATE 统计特征支持「统计范围」条件。
+
+### Added（功能）
+
+- **统计范围条件（AGGREGATE Filter）**：definition 新增 `conditions` 扁平列表（字段+操作符+值，AND 连接），聚合查询追加在 searchField+status+时间窗基础口径之后——"近 1 天该设备**指定渠道**金额总和"、"近 7 天该用户**大额**笔数"这类维度切片可直接配置；与既有 `filter`（条件树，特征是否计算的开关，不命中输出 -1）语义互补：filter 决定"算不算"，conditions 决定"算哪些"
+- 操作符 14 个常量比较类（Equal/NotEqual/比较四则/InList/NotInList/Contains/StartsWith/Not* 系列/IsNull/IsNotNull，复用 ConditionOperator 白名单）；数值字段（INTEGER/LONG/DOUBLE）按类型转型比较，字符串按字面（正则元字符转义）
+- 特征编辑器「统计范围」动态行（字段 Cascader + 操作符下拉 + 值输入，IsNull 类隐藏值框），i18n 双语；extra 文案显式区分「计算条件」避免混淆
+- 保存白名单硬校验（字段在场景字典 + 操作符在 14 枚举 + 非 IsNull 类必值，非法整体拒绝，MessageSource 双语）；引擎求值端宽容（未知操作符/字段忽略并 WARN，双保险）
+- **兼容红线**：无 conditions 键行为与 v7.2 完全一致；策略包导出导入自动兼容；v7.2 聚合复合索引 `(searchField,status,refDate)` 前缀保留（条件追加在索引扫描后过滤）；回测（策略层）不受影响
+
+### Tests
+
+- AggregateConditionMapperTest 6 例（等值/比较的数值与字符串语义、列表拆分、正则转义、空值类、忽略规则、AND 组合）——顺带抓出并修复排序类操作符字符串字段被强制数值化的缺陷；全量 176 例绿
+- `scripts/verify-aggregate-scope.sh` 端到端：三特征对照（无过滤 781 / alipay 600 / wechat 180）数值互验 + 非法字段保存拒绝；测试服务器实测通过
+
 ## [7.2.0] - 2026-12-13
 
 性能基准 v2 版（plan-v7.2）：正式基准数据（2C4G 同环境对照/回归基线）+ 基准过程抓出并修复两个重量级性能缺陷。

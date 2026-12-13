@@ -3,6 +3,7 @@ package com.pgmmers.radar.service.engine.feature;
 import com.pgmmers.radar.enums.FieldType;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 聚合查询参数（v4.1 特征工程）：由 AggregateExecutor 从特征 DEFINITION 解析构造，
@@ -20,6 +21,8 @@ public class AggregateQuery {
     private final FieldType functionFieldType;
     /** 本次事件的被统计字段值（仅 DEVIATION 使用） */
     private final BigDecimal currentEventValue;
+    /** 统计范围过滤条件（v7.3：事件字段条件，AND 追加在基础口径后；缺省=无过滤） */
+    private final List<FilterCondition> conditions;
 
     private AggregateQuery(Builder builder) {
         this.scenarioId = builder.scenarioId;
@@ -31,6 +34,7 @@ public class AggregateQuery {
         this.functionField = builder.functionField;
         this.functionFieldType = builder.functionFieldType;
         this.currentEventValue = builder.currentEventValue;
+        this.conditions = builder.conditions;
     }
 
     public static Builder builder() {
@@ -73,6 +77,10 @@ public class AggregateQuery {
         return currentEventValue;
     }
 
+    public List<FilterCondition> getConditions() {
+        return conditions;
+    }
+
     public static class Builder {
         private String scenarioId;
         private String searchField;
@@ -83,6 +91,7 @@ public class AggregateQuery {
         private String functionField;
         private FieldType functionFieldType;
         private BigDecimal currentEventValue;
+        private List<FilterCondition> conditions = java.util.List.of();
 
         public Builder scenarioId(String scenarioId) {
             this.scenarioId = scenarioId;
@@ -126,6 +135,11 @@ public class AggregateQuery {
 
         public Builder currentEventValue(BigDecimal value) {
             this.currentEventValue = value;
+            return this;
+        }
+
+        public Builder conditions(List<FilterCondition> conditions) {
+            this.conditions = conditions == null ? java.util.List.of() : conditions;
             return this;
         }
 
