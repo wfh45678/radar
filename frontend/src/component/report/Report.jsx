@@ -68,6 +68,14 @@ class Report extends React.Component{
                 key='event';
                 scenarioId=this.props.location.pathname.split('/')[2];
                 break;
+            case 'health':
+                key='health';break;
+            case 'anomaly':
+                key='anomaly';break;
+            case 'watch':
+                key='watch';break;
+            case 'backtest':
+                key='backtest';break;
             case 'dashboard':
                 key='dashboard';break;
         }
@@ -80,14 +88,16 @@ class Report extends React.Component{
                 this.setState({
                     scenarioList:data.data.scenarioList
                 },()=>{
-                    if(this.state.scenarioList.length>0&&scenarioId==''){
-                        this.handleSelect('scenarioId',this.state.scenarioList[0].id+'');
-                    }
-                    else{
+                    // 仅在有确定场景 id 时装载 columns 三接口：无场景账号（列表为空且 URL 未指定）
+                    // 保持未选中、页面显示「请选择场景！」——原实现以空 id 请求会 400 并弹系统错误框
+                    if(scenarioId!=''){
                         this.handleSelect('scenarioId',scenarioId);
                     }
+                    else if(this.state.scenarioList.length>0){
+                        this.handleSelect('scenarioId',this.state.scenarioList[0].id+'');
+                    }
                 });
-            });       
+            });
     }
 
     // 数据看板提交报表链接后就地更新场景列表,iframe 即时渲染(不整页刷新)
