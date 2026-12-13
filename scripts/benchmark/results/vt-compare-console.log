@@ -1,0 +1,16 @@
+    sid=263 guid=12070D48-9F5C-404F-85CA-F03A35AC00F6 coll=entity_263
+indexes: {"_id":1} {"eventId":1} {"eventTime":1} {"userId":1} {"radar_ref_datetime":1} {"status":1} {"userIP":1,"status":1,"eventTime":1} {"deviceId":1,"status":1,"eventTime":1} {"userId":1,"status":1,"eventTime":1}
+==> [21:58:43] 阶段1 VT-on C64 × 2 轮（轮间清空集合）
+    VT-ON-R1     qps=85.8    p50=725.43   p99=1343.69  feat_p99=974.0   err=0.0
+    VT-ON-R2     qps=106.4   p50=586.27   p99=1012.16  feat_p99=754.0   err=0.0
+==> [22:03:25] 阶段2 关闭虚拟线程重建 app
+    compose patched: VT off
+==> [22:03:56] 阶段2 VT-off C64 × 2 轮（轮间清空集合）
+    VT-OFF-R1    qps=84.25   p50=737.89   p99=1455.11  feat_p99=1046.0  err=0.0
+    VT-OFF-R2    qps=108.01  p50=575.59   p99=1055.04  feat_p99=779.0   err=0.0
+==> [22:08:39] 恢复虚拟线程默认开启
+==> [22:09:11] 阶段3 灌大集合（C64 × 480s ≈ 15 万事件）后压测一轮
+docs: 48619
+    BIG-C64      qps=110.14  p50=569.17   p99=947.02   feat_p99=706.0   err=0.0
+==> [22:19:54] 清理场景
+===== VT 对照完成：/tmp/radar-vt-compare =====

@@ -2,6 +2,31 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [7.2.0] - 2026-12-13
+
+性能基准 v2 版（plan-v7.2）：正式基准数据（2C4G 同环境对照/回归基线）+ 基准过程抓出并修复两个重量级性能缺陷。
+
+### Added（功能）
+
+- **性能基准套件**（`scripts/benchmark/`）：bench.py（stdlib 零依赖压测客户端，事件键全随机消除聚合累积、双口径延迟=墙钟+引擎分阶段）、run.sh（场景矩阵编排：S1 全特征/S2 禁聚合/S3 纯策略 × 并发 1/8/32/64 × 3 轮中位 + VT 对照 + 跑后回归）、repro-cold.sh（冷缓存并发死锁复现）、vt-compare.sh（等量基线 VT 对照）
+- **[docs/benchmark.md](docs/benchmark.md) v7 基准报告**（取代 v2.2 存档，顺带修复文档站 /benchmark 断链）：环境声明与结论定位（同环境对照/回归基线）、双口径方法论、全矩阵数据、VT 对照结论、两发现与修复；README「100ms 响应」卖点改实测口径
+
+### Fixed（缺陷）
+
+- **冷缓存并发 + 虚拟线程整机死锁（生产可触发）**：BaseLocalCacheService（Caffeine）同 key 冷加载的等待经 CHM.computeIfAbsent bucket synchronized，JDK21 虚拟线程 monitor 等待 pin carrier——等待并发 > carrier 数（=CPU 核）时加载线程永无 carrier，整机 wedge（实测 2C 冷场景 8 并发 100% 卡死，shutdown/JFR 均无法执行）。修复：FutureTask 等待通道（等待方 Future.get park 不 pin），全部配置缓存子类受益；实测冷 C8/C32 从全挂到 QPS 30+/33 零错误
+- **AGGREGATE 聚合查询无索引随数据量雪崩**：聚合按 (searchField, status, refDate范围) 查 entity 集合，但 build 仅给 field.indexed 建单字段索引——聚合维度字段全表扫描（实测百万级文档 C64 并发 p50 达 10.9s）。修复：build 时为 AGGREGATE 特征 searchField 自动建复合索引（ESR 精确匹配）；实测 4.9 万文档 C64 稳态 QPS 110/p50 569ms，不再随数据量恶化。**存量场景需重新 build 生效**（全新安装策略，v5.0 起）
+
+### 性能结论（详见报告）
+
+- 引擎策略层（ENRICH+策略求值）2C 单机 ~350-385 QPS、p99<400ms；AGGREGATE 为数量级级成本放大器
+- 虚拟线程 2C 同机 IO 密集下净收益 ≈0（±2%）且无害，保持默认开启（v2.2 决策位收口）
+- 已知边界（JDK 21 固有，JEP 491 至 JDK 24 根治）：应用重启后首个冷场景遇 64 并发瞬时涌入仍可触发驱动层（Druid/同步驱动）pin wedge——规避：发布后小流量预热再放量
+
+### Tests
+
+- BaseCacheConcurrencyTest 3 例（同 key 并发单次加载/invalidate 重载/异常传播）；全量 170 例绿
+- 测试服务器实测链：全矩阵（12 组 × 3 轮）+ VT 对照（等量基线）+ 索引效果验证 + 冷场景复现（修复前后）+ 跑后 verify-chain 回归通过
+
 ## [7.1.0] - 2026-12-13
 
 策略回测沙箱版（plan-v7.1）：策略上线前/调整后的效果评估——以历史事件离线重放被测配置（副本即沙箱），与生产决策同源对比（逐策略 pass/review/reject 分布 + 逐规则命中 Δ）。

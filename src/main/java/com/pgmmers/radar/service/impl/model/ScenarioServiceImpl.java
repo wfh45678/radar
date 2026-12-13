@@ -13,6 +13,7 @@ import com.pgmmers.radar.converter.StrategyMapping;
 import com.pgmmers.radar.converter.FieldMapping;
 import com.pgmmers.radar.converter.ScenarioMapping;
 import com.pgmmers.radar.converter.RuleMapping;
+import com.pgmmers.radar.enums.FeatureType;
 import com.pgmmers.radar.enums.FieldType;
 import com.pgmmers.radar.enums.StatusType;
 import com.pgmmers.radar.mapper.FeatureMapper;
@@ -397,6 +398,30 @@ public class ScenarioServiceImpl extends BaseLocalCacheService implements Scenar
         statusKey.put("status", 1);
         IndexModel statusIndex = new IndexModel(statusKey);
         indexes.add(statusIndex);
+
+        // v7.2：AGGREGATE 特征 searchField 复合索引（searchField+status+refDate，ESR 精确
+        // 匹配聚合查询的 eq+eq+range 形态）。无索引时大集合全表扫描，吞吐随数据量雪崩
+        // （v7.2 基准实测：百万级文档集合 64 并发聚合 p50 可达 10s+，建索引前为线性恶化）。
+        Set<String> aggregateSearchFields = new LinkedHashSet<>();
+        for (FeatureVO feature : features) {
+            if (!FeatureType.AGGREGATE.name().equals(feature.getType())) {
+                continue;
+            }
+            String searchField = feature.getDefinition() == null
+                    ? "" : feature.getDefinition().path("searchField").asText("");
+            searchField = searchField.replace("fields.", "").replace("features.", "")
+                    .replace("preItems.", "");
+            if (!searchField.isEmpty()) {
+                aggregateSearchFields.add(searchField);
+            }
+        }
+        for (String searchField : aggregateSearchFields) {
+            Document aggKey = new Document();
+            aggKey.put(searchField, 1);
+            aggKey.put("status", 1);
+            aggKey.put(modelVO.getReferenceDate(), 1);
+            indexes.add(new IndexModel(aggKey));
+        }
 
         mongoService.getCollection(collectionName).createIndexes(indexes);
 //
