@@ -2,6 +2,29 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [7.1.0] - 2026-12-13
+
+策略回测沙箱版（plan-v7.1）：策略上线前/调整后的效果评估——以历史事件离线重放被测配置（副本即沙箱），与生产决策同源对比（逐策略 pass/review/reject 分布 + 逐规则命中 Δ）。
+
+### Added（功能）
+
+- **策略回测（报表新 Tab「策略回测」，`POST /services/v1/backtest`）**：事件源=生产场景（读其 ES 事件文档），配置源=被测副本（copyScenario 造副本改配置，INIT 不 build 不生效天然隔离生产）；回测四军规：**零写入**（不碰 Mongo/Redis/ES/MySQL）、**零外呼**（不执行任何插件）、**对照同源**（生产决策读同一 ES 文档 strategies/hitsDetail，不重算）、**结果即抛**（报告不落库）
+- **v1 范围=策略层回测**：features 取事件文档物化值（ENRICH/AGGREGATE/MODEL 不重算），只重放五类策略执行器（规则集/评分卡/决策树/决策表/名单匹配）；名单按当前内容回放（历史形态不可回溯，报告标注）；逐规则命中对比 join 键=策略名+规则 label（副本规则 id 经 copy 重映射不可跨侧对齐，label 由命中明细 desc 透出）；报告 notes 结构化提示（前端 i18n 双语）：自对比/配置源启用中/字段字典差异（缺失+类型漂移）/截断/无对照策略/生产策略未回放/求值异常跳过
+- **search_after 游标分页**：SearchEngineService 新增（`_doc` 升序稳定翻页），规避 from/size 深分页性能塌陷；单次回放默认 1 万、硬上限 5 万（可配），截断在报告标注；同步纯 CPU（测试服务器实测 8 事件 ~25-60ms），配置一次性装载（策略/名单/规则走 Caffeine 缓存，循环零 DB）
+- 报告形态：逐策略分布对比卡（生产 vs 回测 + Δ 着色）+ 逐规则命中对比表（单侧标「单侧」）+ 窗口统计/耗时；中英双语全量
+
+### Fixed（缺陷）
+
+- **报表框架无场景账号 400 错误弹窗**（存量）：场景列表为空且 URL 未指定 id 时，Report.jsx 不再以空 id 请求 `/feature/columns`、`/event/datacolumns`、`/strategy/rule/columns` 三接口（曾 400 → 全局系统错误弹窗 + 遗留 loading toast）；保持「请选择场景！」设计空态，列表非空/URL 指定路径行为不变
+- **报表后四 Tab 菜单高亮丢失**（存量，v6.0 起）：Report.jsx 路径 switch 缺 health/anomaly/watch/backtest 四个 case，进入这些页面后菜单高亮恒空
+- 回测报告统计行冒号全角改半角（英文模式 i18n 协调，浏览器英文冒烟实测发现）
+
+### Tests
+
+- BacktestServiceTest 6 例（L1：沙箱重放/生产对照累计、规则 label 单侧展示、上限截断、无对照+未回放标注、字段字典差异提示、执行器异常隔离、参数校验）；本地全量 167 例绿
+- `scripts/verify-backtest.sh` 部署后四组断言：未改副本重放一致性（sand==prod 逐策略）/ 副本阈值放宽 Δ 方向（reject 8→0、pass 0→8）/ 自对比 notes（selfCompare+targetActive）/ ES terms 聚合对账（与报告 prod 分布逐一核对）——测试服务器实测通过
+- 浏览器中英双语冒烟：报告渲染、Δ 着色、i18n 全量、无场景账号空态
+
 ## [7.0.0] - 2026-12-11
 
 > **License change**: Starting with this release, Radar adopts the **Radar Open Source License (Radar-OSL-1.0)** — MulanPSL-2.0 based, source-available, **free forever for internal business use**. Only two uses are restricted: operating a competing SaaS/hosted service, and reselling Radar (including modified versions) as your own product. Previous releases (v6.x and earlier) remain under MulanPSL-2.0. See [LICENSE](LICENSE) and the [FAQ](docs/license-faq.md). Commercial licenses: wfh45678@163.com
