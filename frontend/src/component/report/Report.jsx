@@ -1,6 +1,6 @@
 import React from 'react';
 import {Breadcrumb, Menu, Form, Select} from 'antd';
-import {FileTextOutlined, PushpinOutlined, SafetyCertificateOutlined, FundViewOutlined, DashboardOutlined, PieChartOutlined} from '@ant-design/icons';
+import {FileTextOutlined, PushpinOutlined, SafetyCertificateOutlined, FundViewOutlined, DashboardOutlined, PieChartOutlined, ExperimentOutlined} from '@ant-design/icons';
 import {withTranslation,Trans} from 'react-i18next';
 
 const FormItem=Form.Item;
@@ -68,6 +68,14 @@ class Report extends React.Component{
                 key='event';
                 scenarioId=this.props.location.pathname.split('/')[2];
                 break;
+            case 'health':
+                key='health';break;
+            case 'anomaly':
+                key='anomaly';break;
+            case 'watch':
+                key='watch';break;
+            case 'backtest':
+                key='backtest';break;
             case 'dashboard':
                 key='dashboard';break;
         }
@@ -80,14 +88,16 @@ class Report extends React.Component{
                 this.setState({
                     scenarioList:data.data.scenarioList
                 },()=>{
-                    if(this.state.scenarioList.length>0&&scenarioId==''){
-                        this.handleSelect('scenarioId',this.state.scenarioList[0].id+'');
-                    }
-                    else{
+                    // 仅在有确定场景 id 时装载 columns 三接口：无场景账号（列表为空且 URL 未指定）
+                    // 保持未选中、页面显示「请选择场景！」——原实现以空 id 请求会 400 并弹系统错误框
+                    if(scenarioId!=''){
                         this.handleSelect('scenarioId',scenarioId);
                     }
+                    else if(this.state.scenarioList.length>0){
+                        this.handleSelect('scenarioId',this.state.scenarioList[0].id+'');
+                    }
                 });
-            });       
+            });
     }
 
     // 数据看板提交报表链接后就地更新场景列表,iframe 即时渲染(不整页刷新)
@@ -139,6 +149,7 @@ class Report extends React.Component{
                               { key:'health', label:<><SafetyCertificateOutlined />{t('report:layout.menu.health')}</> },
                               { key:'anomaly', label:<><FundViewOutlined />{t('report:layout.menu.anomaly')}</> },
                               { key:'watch', label:<><DashboardOutlined />{t('report:layout.menu.watch')}</> },
+                              { key:'backtest', label:<><ExperimentOutlined />{t('report:layout.menu.backtest')}</> },
                               { key:'dashboard', label:<><PieChartOutlined />{t('report:layout.menu.dashboard')}</> },
                             ]}
                         />
