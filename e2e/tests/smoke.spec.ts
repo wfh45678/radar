@@ -6,8 +6,8 @@ import { expect, test } from '@playwright/test';
  *
  * 前提：
  *   - 环境以 SYSCONF_CAPTCHAENABLED=false 启动（E2E 验证码免检，生产默认开）；
- *   - 种子数据（radar-init.sql，模板 103 + admin 账号）。
- * 口径说明：规则配置经模板继承（copy 模板 103 即完整规则链），
+ *   - 种子数据（radar-init.sql：admin 账号；场景种子已移除，开箱场景走模板库）。
+ * 口径说明：规则配置经官方模板一键导入继承（transaction-risk 即完整规则链），
  * 事件发布走引擎公开接口 uploadInfo（与 Java SDK 同一通道），同为黑盒契约。
  */
 

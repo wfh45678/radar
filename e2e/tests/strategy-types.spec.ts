@@ -5,7 +5,7 @@ import { login, gotoWithAuth, E2E_USER } from './helpers';
  * v4.0 策略类型 e2e：导入 transaction-risk 官方模板（规则集+评分卡+决策树三种类型）
  * → 模型工作区策略列表类型徽标（UI）→ 评分卡编辑器渲染与保存（UI）→ 决策树编辑器渲染（UI）。
  *
- * 前提与 smoke 一致：SYSCONF_CAPTCHAENABLED=false，种子数据内置模板库。
+ * 前提与 smoke 一致：SYSCONF_CAPTCHAENABLED=false，场景数据走模板库（种子场景已移除）。
  * 策略执行语义的精确断言由 L3 EngineFullChainTest.step4 覆盖（Testcontainers）。
  */
 
