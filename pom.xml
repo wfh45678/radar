@@ -24,6 +24,9 @@
         <profileActive>local</profileActive>
 
         <mybatis-plus.version>3.5.18.1</mybatis-plus.version>
+        <!-- 覆盖 Boot BOM 的 Flyway 11.x：11 起连接初始化探测 performance_schema.user_variables_by_thread，
+             受限账号（Testcontainers/共享 MySQL 无 performance_schema 权限）直接炸——锁 10.x LTS 线 -->
+        <flyway.version>10.20.1</flyway.version>
         <springdoc.version>2.9.1</springdoc.version>
         <fastjson2.version>2.0.66</fastjson2.version>
         <jjwt.version>0.12.6</jjwt.version>
