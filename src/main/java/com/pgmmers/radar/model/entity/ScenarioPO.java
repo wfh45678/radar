@@ -65,6 +65,12 @@ public class ScenarioPO {
     @TableField("STATUS")
     private Integer status;
 
+    /**
+     * 决策降级策略（v7.4）：FAIL_CLOSED 失败即拒（缺省）/ FAIL_OPEN 失败放行（degraded 标记）
+     */
+    @TableField("DEGRADE_POLICY")
+    private String degradePolicy;
+
     @TableField("CREATE_TIME")
     private Date createTime;
 
@@ -265,6 +271,14 @@ public class ScenarioPO {
      */
     public void setStatus(Integer status) {
         this.status = status;
+    }
+
+    public String getDegradePolicy() {
+        return degradePolicy;
+    }
+
+    public void setDegradePolicy(String degradePolicy) {
+        this.degradePolicy = degradePolicy;
     }
 
     /**

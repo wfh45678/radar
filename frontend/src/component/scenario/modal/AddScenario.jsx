@@ -1,5 +1,5 @@
 import React from 'react';
-import {Button,Select,Form,Row,Col,Modal,Input,Tooltip,message } from 'antd';
+import {Button,Select,Form,Row,Col,Modal,Input,Tooltip,message ,Radio} from 'antd';
 import {QuestionCircleOutlined} from '@ant-design/icons';
 import {withTranslation} from 'react-i18next';
 
@@ -15,7 +15,8 @@ class AddScenario extends React.Component{
 
 		this.state={
 			open:false,
-			label:''
+			label:'',
+			degradePolicy:'FAIL_CLOSED'
 		}
 	}
 
@@ -61,6 +62,7 @@ class AddScenario extends React.Component{
 	        param.entityName='';
 	        param.entryName='';
 	        param.referenceDate='';
+	        param.degradePolicy=this.state.degradePolicy;
 	        
 			FetchUtil('/scenario/','PUT',JSON.stringify(param),
 		    	(data) => {
@@ -118,6 +120,14 @@ class AddScenario extends React.Component{
 				<Modal title={t('scenario:add.title')} open={this.state.open} onOk={this.handleSubmit.bind(this,isValidated)} onCancel={this.handleCancel}>
                     <Form>
 						<div style={{color:'#999', marginBottom:12, fontSize:12}}>{t('scenario:add.tip.libraryHint')}</div>
+						<FormItem {...formItemLayout} label={t('scenario:add.form.degradePolicy')}
+							help={this.state.degradePolicy==='FAIL_OPEN'?t('scenario:add.tip.degradeOpenHelp'):''}>
+							<Radio.Group value={this.state.degradePolicy}
+								onChange={(e)=>this.setState({degradePolicy:e.target.value})}>
+								<Radio value="FAIL_CLOSED">{t('scenario:add.option.failClosed')}</Radio>
+								<Radio value="FAIL_OPEN">{t('scenario:add.option.failOpen')}</Radio>
+							</Radio.Group>
+						</FormItem>
 						<FormItem required={true} {...formItemLayout} label={t('scenario:add.form.scenarioName')} help={validate.label.help} validateStatus={validate.label.status}>
 							<Row>
 								<Col span={20}>

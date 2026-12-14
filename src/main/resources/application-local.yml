@@ -1,7 +1,8 @@
 spring:
   data:
     mongodb:
-      uri: mongodb://localhost:27017/radar
+      uri: mongodb://localhost:27017/radar?connectTimeoutMS=3000&socketTimeoutMS=5000&serverSelectionTimeoutMS=5000
+
     redis:
       host: 127.0.0.1
       password:

@@ -26,6 +26,8 @@ public class ScenarioVO implements Serializable{
 
 
     private Integer status;
+    /** 决策降级策略（v7.4）：FAIL_CLOSED / FAIL_OPEN */
+    private String degradePolicy;
 
 
     private Date createTime;
@@ -108,6 +110,14 @@ public class ScenarioVO implements Serializable{
 
     public void setStatus(Integer status) {
         this.status = status;
+    }
+
+    public String getDegradePolicy() {
+        return degradePolicy;
+    }
+
+    public void setDegradePolicy(String degradePolicy) {
+        this.degradePolicy = degradePolicy;
     }
 
 

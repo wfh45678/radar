@@ -211,14 +211,19 @@
       }
     },
     "form": {
-      "scenarioName": "场景名："
+      "degradePolicy": "决策降级策略："
     },
     "tip": {
       "scenarioName": "场景显示名称，一般为中文，如\"注册场景\"",
       "template": "建议使用模板一键创建场景，熟悉后可自行创建场景",
-      "libraryHint": "如需开箱风控场景，请到「模板库」一键创建官方模板"
+      "libraryHint": "如需开箱风控场景，请到「模板库」一键创建官方模板",
+      "degradeOpenHelp": "注意：FAIL_OPEN 为放行兜底——依赖故障时未拦截直接放行，存在漏放风险，仅建议用户体验优先场景使用"
     },
-    "option": {}
+    "option": {
+      "failClosed": "失败即拒（FAIL_CLOSED）",
+      "failOpen": "失败放行（FAIL_OPEN）"
+    },
+    "degradePolicy": "决策降级策略："
   },
   "edit": {
     "title": "编辑场景",
@@ -239,10 +244,17 @@
       }
     },
     "form": {
-      "scenarioName": "场景名："
+      "scenarioName": "场景名：",
+      "degradePolicy": "决策降级策略："
     },
     "tip": {
-      "scenarioName": "场景显示名称，一般为中文，如\"注册场景\""
+      "scenarioName": "场景显示名称，一般为中文，如\"注册场景\"",
+      "degradeOpenHelp": "注意：FAIL_OPEN 为放行兜底——依赖故障时未拦截直接放行，存在漏放风险，仅建议用户体验优先场景使用"
+    },
+    "degradePolicy": "决策降级策略：",
+    "option": {
+      "failClosed": "失败即拒（FAIL_CLOSED）",
+      "failOpen": "失败放行（FAIL_OPEN）"
     }
   },
   "copy": {

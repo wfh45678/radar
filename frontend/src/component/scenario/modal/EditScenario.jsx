@@ -1,5 +1,5 @@
 import React from 'react';
-import {Button,Form,Row,Col,Modal,Input,Tooltip,message } from 'antd';
+import {Button,Form,Row,Col,Modal,Input,Tooltip,message,Radio } from 'antd';
 import {QuestionCircleOutlined} from '@ant-design/icons';
 import {withTranslation} from 'react-i18next';
 
@@ -22,6 +22,7 @@ class EditScenario extends React.Component{
 			entryName:'',
 			guid:'',
 			referenceDate:'',
+			degradePolicy:'FAIL_CLOSED',
 			status:'',
 		}
 	}
@@ -38,6 +39,7 @@ class EditScenario extends React.Component{
 					entryName:model.entryName,
 					guid:model.guid,
 					referenceDate:model.referenceDate,
+				degradePolicy:model.degradePolicy||'FAIL_CLOSED',
 					status:model.status+''
 	        	});
 	        }
@@ -90,6 +92,7 @@ class EditScenario extends React.Component{
 	        param.entryName=this.state.entryName;
 	        param.guid=this.state.guid;
 	        param.referenceDate=this.state.referenceDate;
+	        param.degradePolicy=this.state.degradePolicy;
 	        param.status=this.state.status;
 
 		    FetchUtil('/scenario/','PUT',JSON.stringify(param),
@@ -160,6 +163,14 @@ class EditScenario extends React.Component{
                             	</Col>
                             </Row>
                         </FormItem>
+						<FormItem {...formItemLayout} label={t('scenario:edit.form.degradePolicy')}
+							help={this.state.degradePolicy==='FAIL_OPEN'?t('scenario:edit.tip.degradeOpenHelp'):''}>
+							<Radio.Group value={this.state.degradePolicy}
+								onChange={(e)=>this.setState({degradePolicy:e.target.value})}>
+								<Radio value="FAIL_CLOSED">{t('scenario:edit.option.failClosed')}</Radio>
+								<Radio value="FAIL_OPEN">{t('scenario:edit.option.failOpen')}</Radio>
+							</Radio.Group>
+						</FormItem>
                     </Form>
                 </Modal>
             </span>

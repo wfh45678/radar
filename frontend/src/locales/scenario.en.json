@@ -211,14 +211,19 @@
       }
     },
     "form": {
-      "scenarioName": "Scenario Name:"
+      "degradePolicy": "Degrade policy:"
     },
     "tip": {
       "scenarioName": "Scenario display name, usually Chinese, e.g. \"Registration\"",
       "template": "It is recommended to create a scenario from a template in one click; you can create your own once familiar",
-      "libraryHint": "For ready-made scenarios, create official templates from the Template Library"
+      "libraryHint": "For ready-made scenarios, create official templates from the Template Library",
+      "degradeOpenHelp": "CAUTION: FAIL_OPEN passes events through on dependency failure — risk of missed fraud; only for UX-first scenarios"
     },
-    "option": {}
+    "option": {
+      "failClosed": "Fail closed (default)",
+      "failOpen": "Fail open (pass-through)"
+    },
+    "degradePolicy": "Degrade policy:"
   },
   "edit": {
     "title": "Edit Scenario",
@@ -239,10 +244,17 @@
       }
     },
     "form": {
-      "scenarioName": "Scenario Name:"
+      "scenarioName": "Scenario Name:",
+      "degradePolicy": "Degrade policy:"
     },
     "tip": {
-      "scenarioName": "Scenario display name, usually Chinese, e.g. \"Registration\""
+      "scenarioName": "Scenario display name, usually Chinese, e.g. \"Registration\"",
+      "degradeOpenHelp": "CAUTION: FAIL_OPEN passes events through on dependency failure — risk of missed fraud; only for UX-first scenarios"
+    },
+    "degradePolicy": "Degrade policy:",
+    "option": {
+      "failClosed": "Fail closed (default)",
+      "failOpen": "Fail open (pass-through)"
     }
   },
   "copy": {

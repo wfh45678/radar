@@ -5,7 +5,9 @@ import com.alibaba.fastjson2.JSONObject;
 import com.pgmmers.radar.enums.StatusType;
 import com.pgmmers.radar.service.RiskAnalysisEngineService;
 import com.pgmmers.radar.service.cache.CacheService;
+import com.pgmmers.radar.enums.DegradePolicy;
 import com.pgmmers.radar.service.common.CommonResult;
+import com.pgmmers.radar.service.engine.vo.AntiFraudProcessResult;
 import com.pgmmers.radar.service.data.RiskResultService;
 import com.pgmmers.radar.service.engine.AntiFraudService;
 import com.pgmmers.radar.service.engine.ValidateService;
@@ -58,6 +60,36 @@ public class RiskAnalysisEngineServiceImpl implements RiskAnalysisEngineService 
         this.engineMetrics = engineMetrics;
     }
 
+    /**
+     * FAIL_OPEN 放行兜底（v7.4）：200 + 顶层 degraded/errCode 标记 + 空 strategies/features；
+     * 降级决策照常异步落 ES，context 顶层带 degraded/errCode 供 term 统计降级率。
+     */
+    private CommonResult buildDegradedResult(String scenarioGuid, String reqId,
+                                             Map<String, Map<String, ?>> context, Exception cause) {
+        AntiFraudProcessResult degraded = new AntiFraudProcessResult();
+        degraded.setSuccess(true);
+        degraded.setDegraded(true);
+        degraded.setErrCode("DEGRADE_FAIL_OPEN");
+        degraded.setMsg("决策降级放行（FAIL_OPEN）: " + cause.getMessage());
+        Map<String, Object> esContext = new HashMap<>(context);
+        esContext.put("degraded", true);
+        esContext.put("errCode", "DEGRADE_FAIL_OPEN");
+        try {
+            riskResultService.sendResult(scenarioGuid, reqId, JSON.toJSONString(esContext));
+        } catch (Exception esEx) {
+            logger.warn("degraded decision ES write failed (non-blocking): {}", esEx.getMessage());
+        }
+        try {
+            cacheService.saveAntiFraudResult(scenarioGuid, reqId, degraded);
+        } catch (Exception cacheEx) {
+            logger.warn("degraded decision cache write failed (non-blocking): {}", cacheEx.getMessage());
+        }
+        engineMetrics.recordFeatureExecution("decision", "degraded");
+        logger.warn("decision degraded (FAIL_OPEN): guid={}, reqId={}, cause={}",
+                scenarioGuid, reqId, cause.getMessage());
+        return degraded;
+    }
+
     @Override
     public CommonResult uploadInfo(String scenarioGuid, String reqId, String jsonInfo) {
         return uploadInfo(scenarioGuid, reqId, JSON.parseObject(jsonInfo));
@@ -79,7 +111,7 @@ public class RiskAnalysisEngineServiceImpl implements RiskAnalysisEngineService 
         logger.info("req info:{},{},{}", scenarioGuid, reqId, jsonInfo);
         CommonResult result = new CommonResult();
         Map<String, Map<String, ?>> context = new HashMap<>();
-        ScenarioVO model;
+        ScenarioVO model = null;
         try {
             // 1. check
             JSONObject eventJson = jsonInfo;
@@ -133,12 +165,22 @@ public class RiskAnalysisEngineServiceImpl implements RiskAnalysisEngineService 
             featureMap.put("radar_ref_datetime", timeStr);
         } catch (Exception e) {
             logger.error("process error", e);
-            //result.setMsg("数据异常!" + e.getMessage());
+            // v7.4 决策降级：场景配置 FAIL_OPEN 时放行兜底（200 + degraded 标记 + 空结果）；
+            // 缺省 FAIL_CLOSE 维持历史行为（异常上抛 → HTTP 400）
+            if (model != null && DegradePolicy.isOpen(model.getDegradePolicy())) {
+                return buildDegradedResult(scenarioGuid, reqId, context, e);
+            }
             throw new RuntimeException("数据处理异常:" + e.getMessage());
         }
 
-        // 缓存分析结果
-        cacheService.saveAntiFraudResult(scenarioGuid, reqId, result);
+        // 缓存分析结果（v7.4：写失败仅告警不失败请求——缓存是 getScore 的优化路径，
+        // 该笔 reqId 的 getScore 不可用属预期并在 docs/degrade-policy.md 说明）
+        try {
+            cacheService.saveAntiFraudResult(scenarioGuid, reqId, result);
+        } catch (Exception cacheEx) {
+            logger.warn("decision cache write failed (getScore unavailable for this reqId): {}",
+                    cacheEx.getMessage());
+        }
 
         // 保存事件信息和分析结果用于后续分析
         riskResultService.sendResult(scenarioGuid, reqId, JSON.toJSONString(context));

@@ -27,6 +27,28 @@ public class AntiFraudProcessResult extends CommonResult {
     
     private Map<String, Object> respTimes = new HashMap<>();
 
+    /** 决策降级标记（v7.4 FAIL_OPEN）：true = 中间件故障放行兜底，strategies/features 为空 */
+    private Boolean degraded;
+
+    /** 降级错误码（如 DEGRADE_FAIL_OPEN） */
+    private String errCode;
+
+    public Boolean getDegraded() {
+        return degraded;
+    }
+
+    public void setDegraded(Boolean degraded) {
+        this.degraded = degraded;
+    }
+
+    public String getErrCode() {
+        return errCode;
+    }
+
+    public void setErrCode(String errCode) {
+        this.errCode = errCode;
+    }
+
     public Map<String, ?> getFeatures() {
         return features;
     }
