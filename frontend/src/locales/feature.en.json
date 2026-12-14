@@ -127,7 +127,7 @@
       "scopeValueRequired": "Scope condition #{n}: value is required"
     },
     "scopeLabel": "Statistics scope",
-    "scopeExtra": "Slices which historical events are counted (e.g. channel = alipay), AND-joined; empty = all events. Note the difference from \"Compute Condition\" below, which judges the current event and decides whether this feature is computed at all",
+    "scopeExtra": "Slices which historical events are counted (e.g. channel = alipay) — only matching events participate in the aggregation.",
     "addScopeCondition": "Add scope condition",
     "scopeListPlaceholder": "comma-separated values",
     "timeWindowExtra": "Only events within this window are counted",

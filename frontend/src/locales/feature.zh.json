@@ -127,7 +127,7 @@
       "scopeValueRequired": "统计范围第 {n} 条：请填写条件值"
     },
     "scopeLabel": "统计范围",
-    "scopeExtra": "对历史事件做切片筛选（如渠道 = 支付宝），只有满足条件的历史事件参与统计，多条件 AND 连接；留空 = 全部参与。区别于下方「计算条件」——那是对当前事件的判断，决定本特征是否计算",
+    "scopeExtra": "对历史事件做切片筛选（如渠道 = 支付宝），只有满足条件的历史事件参与统计。",
     "addScopeCondition": "添加统计范围条件",
     "scopeListPlaceholder": "逗号分隔多个值",
     "timeWindowExtra": "只统计窗口内发生的历史事件",
