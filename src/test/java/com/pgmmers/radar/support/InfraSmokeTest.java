@@ -25,12 +25,10 @@ class InfraSmokeTest extends AbstractIntegrationTest {
 
     @Test
     void mysqlSeedImported() {
-        // admin 账号种子保留（登录依赖）；种子场景已移除（v7.4 起开箱场景走模板库一键创建）
+        // admin 账号种子保留（登录依赖）；种子场景已移除（v7.4 起开箱场景走模板库一键创建）。
+        // 注意不断言 engine_scenario 为空——L3 共享同一 MySQL 容器，其他测试类会导入模板模型
         Integer userCount = jdbcTemplate.queryForObject("SELECT COUNT(1) FROM users", Integer.class);
         assertTrue(userCount != null && userCount >= 1, "users 应包含 admin 种子，实际: " + userCount);
-        Integer scenarioCount = jdbcTemplate.queryForObject("SELECT COUNT(1) FROM engine_scenario", Integer.class);
-        assertTrue(scenarioCount != null && scenarioCount == 0,
-                "全新安装应为空场景（开箱场景走模板库），实际: " + scenarioCount);
     }
 
     @Test

@@ -46,7 +46,8 @@ class EngineFullChainTest extends AbstractIntegrationTest {
     private static final String UNIQUE = String.valueOf(System.currentTimeMillis());
     private static final String LOGIN_NAME = "it_user_" + UNIQUE;
     private static final String PASSWORD = "it_pass_" + UNIQUE;
-    private static final String MODEL_LABEL = "IT全链路_" + UNIQUE;
+    // ASCII：label 走 URL query 传给模板导入端点，中文需编码且 RestTemplate String url 语义下服务端拿不到解码值
+    private static final String MODEL_LABEL = "IT-chain_" + UNIQUE;
     private static final String REQ_ID = "it_req_" + UNIQUE;
 
     @Autowired
