@@ -151,7 +151,7 @@
     },
     "initialScore": {
       "title": "Initial Score",
-      "hint": "Base score of the scorecard (e.g. 600 in a typical credit-score case)"
+      "hint": "Base score every decision starts from (e.g. 600 in a typical credit-score case). Total = initial score + Σ(first-matching bin score × weight); features with no matching bin contribute their default score"
     },
     "feature": {
       "title": "Feature {{n}}: {{name}}",
@@ -166,7 +166,8 @@
       "columnPlaceholder": "Select field/metric",
       "weight": "Weight:",
       "defaultScore": "Default score:",
-      "add": "Add Feature"
+      "add": "Add Feature",
+      "defaultScoreTip": "Used when the value matches no bin; set 0 to disable the fallback"
     },
     "bin": {
       "col": {

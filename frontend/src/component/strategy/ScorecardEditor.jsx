@@ -306,6 +306,9 @@ class ScorecardEditor extends Component{
                                 <Col span={4}>
                                     <span style={{marginRight:4}}>{t('strategy:scorecard.feature.defaultScore')}</span>
                                     <InputNumber value={f.defaultScore} onChange={this.updateFeature.bind(this,fi,'defaultScore')}/>
+                                    <Tooltip title={t('strategy:scorecard.feature.defaultScoreTip')}>
+                                        <QuestionCircleOutlined style={{color:'#999',marginLeft:4}}/>
+                                    </Tooltip>
                                 </Col>
                             </Row>
                             <div style={{marginTop:10}}>
