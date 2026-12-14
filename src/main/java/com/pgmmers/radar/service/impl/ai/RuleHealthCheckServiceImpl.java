@@ -57,13 +57,20 @@ public class RuleHealthCheckServiceImpl implements RuleHealthCheckService {
     @Autowired
     private SearchEngineService searchService;
 
+    @Autowired
+    private com.pgmmers.radar.service.label.DecisionLabelService decisionLabelService;
+
     @Override
     public HealthReport check(Long scenarioId, Integer windowDays, Integer recentDays,
-                              Double dropRatio, Long minBaselineHits) {
+                              Double dropRatio, Long minBaselineHits,
+                              Double fpRatioArg, Long minLabelsArg) {
         int window = windowDays == null ? 7 : windowDays;
         int recent = recentDays == null ? 3 : recentDays;
         double drop = dropRatio == null ? 0.5 : dropRatio;
         long minBase = minBaselineHits == null ? 50 : minBaselineHits;
+        // v7.4 低效规则参数（标签回流 lite）：误杀率阈值缺省 0.5、最小已标注样本缺省 5
+        double fpRatio = fpRatioArg == null ? 0.5 : fpRatioArg;
+        long minLabels = minLabelsArg == null ? 5 : minLabelsArg;
 
         ScenarioVO model = scenarioService.getScenarioById(scenarioId);
         if (model == null) {
@@ -118,6 +125,24 @@ public class RuleHealthCheckServiceImpl implements RuleHealthCheckService {
                     drop, minBase, isNewRule(rule, windowStart));
             if (item != null) {
                 items.add(item);
+            }
+        }
+        // v7.4 第 4 类「低效规则」：已标注样本足够且误杀率超阈值——零标注数据时静默跳过
+        Map<String, long[]> ruleLabelStats = decisionLabelService.ruleLabelStats(scenarioId, window);
+        if (!ruleLabelStats.isEmpty()) {
+            for (Map.Entry<String, RulePO> entry : ruleByAgg.entrySet()) {
+                RulePO rule = entry.getValue();
+                long[] stat = ruleLabelStats.get(rule.getId().toString());
+                if (stat == null || stat[0] < minLabels) {
+                    continue;
+                }
+                double fp = stat[0] == 0 ? 0 : (double) stat[2] / stat[0];
+                if (fp >= fpRatio) {
+                    items.add(new HealthItem(HealthItem.TYPE_INEFFICIENT, rule.getId(), rule.getLabel(),
+                            strategyByAgg.get(entry.getKey()), stat[0], 0,
+                            String.format("误杀率 %.0f%%（已标注 %d 条）——建议查看「效果评估」页并调整阈值或口径",
+                                    fp * 100, stat[0])));
+                }
             }
         }
         logger.info("health check done, scenarioId={}, rules={}, items={}", scenarioId, rules.size(), items.size());

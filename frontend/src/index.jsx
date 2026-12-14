@@ -55,6 +55,7 @@ import RulesHealthCheck from './component/report/RulesHealthCheck';
 import AnomalyAnalysis from './component/report/AnomalyAnalysis';
 import DistributionWatch from './component/report/DistributionWatch';
 import Backtest from './component/report/Backtest';
+import LabelEffect from './component/report/LabelEffect';
 
 import Index from './component/Index';
 import Login from './component/Login';
@@ -115,6 +116,7 @@ const router = createHashRouter([
               { path: 'anomaly', element: <AnomalyAnalysis /> },
               { path: 'watch', element: <DistributionWatch /> },
               { path: 'backtest', element: <Backtest /> },
+              { path: 'label-effect', element: <LabelEffect /> },
             ],
           },
           { path: 'config', element: <ConfigCenter /> },

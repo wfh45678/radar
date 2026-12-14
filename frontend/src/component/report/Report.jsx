@@ -76,6 +76,8 @@ class Report extends React.Component{
                 key='watch';break;
             case 'backtest':
                 key='backtest';break;
+            case 'label-effect':
+                key='label-effect';break;
             case 'dashboard':
                 key='dashboard';break;
         }
@@ -150,6 +152,7 @@ class Report extends React.Component{
                               { key:'anomaly', label:<><FundViewOutlined />{t('report:layout.menu.anomaly')}</> },
                               { key:'watch', label:<><DashboardOutlined />{t('report:layout.menu.watch')}</> },
                               { key:'backtest', label:<><ExperimentOutlined />{t('report:layout.menu.backtest')}</> },
+                              { key:'label-effect', label:<><ExperimentOutlined />{t('report:layout.menu.labelEffect')}</> },
                               { key:'dashboard', label:<><PieChartOutlined />{t('report:layout.menu.dashboard')}</> },
                             ]}
                         />

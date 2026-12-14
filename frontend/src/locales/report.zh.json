@@ -33,7 +33,8 @@
       "anomaly": "异因分析",
       "watch": "特征分布监控",
       "dashboard": "数据看板",
-      "backtest": "策略回测"
+      "backtest": "策略回测",
+      "labelEffect": "效果评估"
     }
   },
   "event": {
@@ -303,6 +304,43 @@
       "truncated": "已达回放上限截断：回放 {{arg1}} / 窗口 {{arg2}}",
       "strategyErrors": "{{arg1}} 次策略求值异常被跳过（详见服务端 DEBUG 日志）",
       "prodStrategyNotReplayed": "生产策略在配置源无同名策略（未回放）：{{arg1}}"
+    }
+  },
+  "labelEffect": {
+    "window": "统计窗口：",
+    "days": "天",
+    "query": "查询",
+    "empty": "窗口内暂无标注数据——请先经 /services/v1/syncLabel 推送处置真值（见 docs/label-feedback.md）",
+    "loadError": null,
+    "lowCoverage": "标注覆盖率仅 {{coverage}}%——覆盖不足时精准率参考价值有限，召回类结论不可靠，建议在放行侧按比例抽样推送标签",
+    "unknown": "-",
+    "stat": {
+      "labelled": "标注数",
+      "coverage": "标注覆盖率",
+      "precision": "精准率",
+      "fpRate": "误杀率",
+      "decisionSplit": "拒绝/审核/通过（主策略）"
+    },
+    "tip": {
+      "precision": "主策略拒绝档中欺诈确认占比（已标注样本）",
+      "fpRate": "主策略拒绝档中误报误杀占比（已标注样本）",
+      "source": "数据来源：业务系统经 syncLabel 推送的处置真值；口径详见 docs/label-feedback.md"
+    },
+    "strategyTitle": "策略级效果",
+    "ruleTitle": "规则级效果",
+    "col": {
+      "strategy": "策略",
+      "labelled": "已标注",
+      "rejected": "拒绝",
+      "reviewed": "审核",
+      "rejectPrecision": "拒绝精准率",
+      "rejectFpRate": "拒绝误杀率",
+      "reviewPrecision": "审核精准率",
+      "reviewFpRate": "审核误杀率",
+      "rule": "规则标识",
+      "labelledHits": "命中且已标注",
+      "precision": "精准率",
+      "fpRate": "误杀率"
     }
   }
 }

@@ -21,7 +21,8 @@ public interface RuleHealthCheckService {
      * @param minBaselineHits 基线最小命中数（防小基数误报，默认 50）
      */
     HealthReport check(Long scenarioId, Integer windowDays, Integer recentDays,
-                       Double dropRatio, Long minBaselineHits);
+                       Double dropRatio, Long minBaselineHits,
+                       Double fpRatio, Long minLabels);
 
     /** 组装体检结果的 AI 解读材料（可选耗 Token 路径用）。 */
     DecisionExplainService.ExplainMaterial buildExplainMaterial(HealthReport report);
@@ -32,6 +33,7 @@ public interface RuleHealthCheckService {
         public static final String TYPE_ZOMBIE = "僵尸规则";
         public static final String TYPE_DROP = "命中骤降";
         public static final String TYPE_NEW = "新规则未命中";
+        public static final String TYPE_INEFFICIENT = "低效规则";
     }
 
     /** 巡检报告。 */

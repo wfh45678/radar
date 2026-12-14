@@ -33,7 +33,8 @@
       "anomaly": "Anomaly Analysis",
       "watch": "Feature Distribution Watch",
       "dashboard": "Dashboard",
-      "backtest": "Strategy Backtest"
+      "backtest": "Strategy Backtest",
+      "labelEffect": "Effect"
     }
   },
   "event": {
@@ -303,6 +304,42 @@
       "truncated": "Replay limit reached, truncated: replayed {{arg1}} / window {{arg2}}",
       "strategyErrors": "{{arg1}} strategy evaluation errors skipped (see server DEBUG logs)",
       "prodStrategyNotReplayed": "Production strategies without a same-name counterpart in the config source (not replayed): {{arg1}}"
+    }
+  },
+  "labelEffect": {
+    "window": "Window:",
+    "days": "days",
+    "query": "Query",
+    "empty": "No labels in the window — push dispositions via /services/v1/syncLabel first (see docs/label-feedback.md)",
+    "lowCoverage": "Label coverage is only {{coverage}}% — precision is of limited value and recall conclusions are unreliable at this coverage; consider sampling labels on the pass side",
+    "unknown": "-",
+    "stat": {
+      "labelled": "Labelled",
+      "coverage": "Coverage",
+      "precision": "Precision",
+      "fpRate": "FP rate",
+      "decisionSplit": "Reject/Review/Pass (primary)"
+    },
+    "tip": {
+      "precision": "Share of fraud-confirmed among labelled primary-strategy rejects",
+      "fpRate": "Share of false positives among labelled primary-strategy rejects",
+      "source": "Source: dispositions pushed by business systems via syncLabel; see docs/label-feedback.md"
+    },
+    "strategyTitle": "Strategy-level effect",
+    "ruleTitle": "Rule-level effect",
+    "col": {
+      "strategy": "Strategy",
+      "labelled": "Labelled",
+      "rejected": "Reject",
+      "reviewed": "Review",
+      "rejectPrecision": "Reject precision",
+      "rejectFpRate": "Reject FP rate",
+      "reviewPrecision": "Review precision",
+      "reviewFpRate": "Review FP rate",
+      "rule": "Rule",
+      "labelledHits": "Hit & labelled",
+      "precision": "Precision",
+      "fpRate": "FP rate"
     }
   }
 }

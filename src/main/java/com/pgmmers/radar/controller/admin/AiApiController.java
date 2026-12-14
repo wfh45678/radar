@@ -149,10 +149,12 @@ public class AiApiController {
                                     @RequestParam(required = false) Integer windowDays,
                                     @RequestParam(required = false) Integer recentWindow,
                                     @RequestParam(required = false) Double dropRatio,
-                                    @RequestParam(required = false) Long minBaselineHits) {
+                                    @RequestParam(required = false) Long minBaselineHits,
+                                    @RequestParam(required = false) Double fpRatio,
+                                    @RequestParam(required = false) Long minLabels) {
         CommonResult result = new CommonResult();
         result.getData().put("report", ruleHealthCheckService.check(
-                scenarioId, windowDays, recentWindow, dropRatio, minBaselineHits));
+                scenarioId, windowDays, recentWindow, dropRatio, minBaselineHits, fpRatio, minLabels));
         result.setSuccess(true);
         return result;
     }
@@ -164,10 +166,13 @@ public class AiApiController {
                                     @RequestParam(required = false) Integer recentWindow,
                                     @RequestParam(required = false) Double dropRatio,
                                     @RequestParam(required = false) Long minBaselineHits,
+                                    @RequestParam(required = false) Double fpRatio,
+                                    @RequestParam(required = false) Long minLabels,
                                     HttpServletResponse response) {
         AiConfigVO config = aiChatService.requireConfig();
         RuleHealthCheckService.HealthReport report =
-                ruleHealthCheckService.check(scenarioId, windowDays, recentWindow, dropRatio, minBaselineHits);
+                ruleHealthCheckService.check(scenarioId, windowDays, recentWindow, dropRatio,
+                        minBaselineHits, fpRatio, minLabels);
         DecisionExplainService.ExplainMaterial material = ruleHealthCheckService.buildExplainMaterial(report);
         return stream(material, AiChatService.FEATURE_HEALTH_EXPLAIN, config, response);
     }
