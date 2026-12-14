@@ -16,9 +16,20 @@ public class InterceptorConfig implements WebMvcConfigurer {
     @Autowired
     private AuthInterceptor authInterceptor;
 
+    @Autowired
+    private ServiceTokenInterceptor serviceTokenInterceptor;
+
     // 注册拦截器
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        // 服务令牌（v7.4）：引擎端公开端点可选校验，置于 JWT 拦截器之前（这些路径已从 JWT 排除）
+        registry.addInterceptor(serviceTokenInterceptor)
+                .addPathPatterns(
+                        "/services/v1/upload",
+                        "/services/v1/uploadInfo",
+                        "/services/v1/getScore",
+                        "/services/v1/syncStatus",
+                        "/services/v1/syncLabel");
         registry.addInterceptor(authInterceptor)
                 .addPathPatterns("/services/**")
                 .excludePathPatterns(

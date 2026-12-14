@@ -88,5 +88,7 @@ public abstract class AbstractIntegrationTest {
         registry.add("spring.data.redis.port", () -> redis.getMappedPort(6379));
         // ES：应用自定义 EsConfig 读 elasticsearch.url
         registry.add("elasticsearch.url", () -> "http://" + es.getHttpHostAddress());
+        // AI 加密密钥（v7.4 fail-fast：无密钥启动即失败，测试上下文注入测试密钥）
+        registry.add("radar.ai.secret", () -> "it-test-ai-secret");
     }
 }

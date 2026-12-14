@@ -31,6 +31,22 @@
 - **场景/策略迁移**：不需要动库——旧实例导出[场景策略包](./scenario-package.md)，新实例导入；
 - 升级前：备份 MySQL（配置与插件注册表都在里面）+ 确认目标版本的 CHANGELOG「Breaking Changes」小节。
 
+## 2.1 ES 决策日志保留期（v7.4，缺省关闭）
+
+`sys.conf.es-retention-days`（缺省 0 = 不清理）：>0 时每日按场景索引、以事件参考时间
+`fields.<referenceDate>` 清理 N 天前的决策日志（deleteByQuery 分批，refresh=false，幂等可重跑）。
+配置示例（application.yml 或环境变量 `SYSCONF_ESRETENTIONDAYS` 不适用时直接 yml）：
+
+```yaml
+sys:
+  conf:
+    es-retention-days: 90   # 按容量与审计需要设定；0=关闭
+```
+
+容量建议：单场景日均决策量 × 保留天数 × 单条体积（含 hitsDetail）估算 ES 磁盘；
+标签回流场景（v7.4 方向一）决策要点已快照进 `engine_decision_label.DECISION_SUMMARY`，
+ES 日志清理不影响效果报表计算。
+
 ## 3. 备份
 
 | 数据 | 位置 | 建议 |
@@ -76,6 +92,8 @@
 - **密钥安全**：API Key 经 AES-256-GCM 加密落库（`engine_ai_config.API_KEY`），接口仅掩码返回；
   加密密钥优先环境变量 **`RADAR_AI_SECRET`**，缺省回退 `radar.ai.secret` 配置——生产环境务必用环境变量
   且妥善保管（更换密钥后历史密文不可解，需重新输入 API Key）；
+  **v7.4 起未配置密钥将启动失败**（不再静默回退内置弱默认密钥）；存量过渡可临时设
+  `RADAR_AI_ALLOW_DEFAULT_KEY=true` 沿用历史密钥（打警告日志），配置正式密钥并重新保存 AI 配置后移除该开关；
 - **nginx 反代注记**：SSE 流式响应已带 `X-Accel-Buffering: no`；若反代仍缓冲，检查
   `proxy_buffering off;` 与 `proxy_read_timeout`（解释生成可能超过默认读超时）；
 - **可观测**：`radar_ai_requests_total{feature,outcome}`、`radar_ai_duration_seconds{feature}`；

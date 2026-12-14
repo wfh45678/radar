@@ -1,5 +1,8 @@
 package com.pgmmers.radar.common.util;
 
+import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -27,8 +30,38 @@ public class AiCryptoUtil {
     private static final int TAG_BITS = 128;
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    @Value("${radar.ai.secret:radar-ai-default-secret}")
+    private static final Logger logger = LoggerFactory.getLogger(AiCryptoUtil.class);
+
+    /** v6.x 历史弱默认密钥：v7.4 起不再静默使用，仅迁移开关显式开启时过渡。 */
+    private static final String LEGACY_DEFAULT_SECRET = "radar-ai-default-secret";
+
+    @Value("${radar.ai.secret:}")
     private String secret;
+
+    /** 迁移开关：RADAR_AI_ALLOW_DEFAULT_KEY=true 时允许沿用历史弱默认密钥（醒目告警，仅限换钥过渡）。 */
+    @Value("${radar.ai.allow-default-key:false}")
+    private boolean allowDefaultKey;
+
+    /**
+     * v7.4 弱默认密钥收口：未配置密钥时启动即失败（历史行为是静默回退弱默认密钥，
+     * 等于密钥公开）。存量过渡走 RADAR_AI_ALLOW_DEFAULT_KEY=true，正式密钥配置后应移除开关。
+     */
+    @PostConstruct
+    void initSecret() {
+        if (secret != null && !secret.isBlank()) {
+            return;
+        }
+        if (allowDefaultKey) {
+            logger.warn("RADAR_AI_ALLOW_DEFAULT_KEY=true：沿用历史弱默认密钥（密钥等同公开，仅限换钥过渡）。"
+                    + "请尽快配置 RADAR_AI_SECRET 并重新保存 AI 配置，随后移除该开关。");
+            secret = LEGACY_DEFAULT_SECRET;
+            return;
+        }
+        throw new IllegalStateException(
+                "AI 加密密钥未配置：请通过环境变量 RADAR_AI_SECRET 设置（v7.4 起不再静默使用内置弱默认密钥）。"
+                        + "存量部署过渡：临时设置 RADAR_AI_ALLOW_DEFAULT_KEY=true 可沿用历史密钥（会打警告日志），"
+                        + "配置正式密钥并重新保存 AI 配置后请移除该开关。详见 docs/operations.md AI 配置章节。");
+    }
 
     /** 加密：明文 → base64(iv + ciphertext)。 */
     public String encrypt(String plainText) {
