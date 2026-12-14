@@ -47,6 +47,14 @@ export default withMermaid(
           items: [{ text: '格式与操作', link: '/scenario-package' }],
         },
         {
+          text: '效果与韧性（v7.4）',
+          items: [
+            { text: '标签回流与效果口径', link: '/label-feedback' },
+            { text: '决策降级与依赖超时', link: '/degrade-policy' },
+            { text: '关联特征配方', link: '/features/relation-recipes' },
+          ],
+        },
+        {
           text: '官方模板',
           items: [
             { text: '账户盗用防护', link: '/templates/account-takeover' },
