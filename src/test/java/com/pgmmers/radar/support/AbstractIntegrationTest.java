@@ -43,7 +43,13 @@ public abstract class AbstractIntegrationTest {
             .withUsername("radar")
             .withPassword("radar")
             .withCopyFileToContainer(MountableFile.forHostPath("sql/radar-init.sql"),
-                    "/docker-entrypoint-initdb.d/1-radar-init.sql");
+                    "/docker-entrypoint-initdb.d/1-radar-init.sql")
+            // flyway-mysql ≥10 连接初始化要读 performance_schema.user_variables_by_thread 做能力探测，
+            // 受限账号（radar）无权限会直接炸——initdb 以 root 执行，此处一次性授权（生产受限账号同理，
+            // 见 docs/operations.md 升级节）
+            .withCopyToContainer(org.testcontainers.images.builder.Transferable.of(
+                    "GRANT SELECT ON performance_schema.user_variables_by_thread TO 'radar'@'%';"),
+                    "/docker-entrypoint-initdb.d/2-grant-performance-schema.sql");
     // 注意：MySQL 不能用 @ServiceConnection——Druid starter 不支持 Boot 的 ConnectionDetails
     // 抽象（直读 spring.datasource.url 属性），改由下方 @DynamicPropertySource 显式注入。
 

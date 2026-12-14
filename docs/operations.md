@@ -24,6 +24,10 @@
   全新部署由 compose initdb 自动导入 `sql/radar-init.sql` 全量基线（schema + 种子）+ Flyway 打基线，
   均无需手工执行 SQL。迁移纪律见 `src/main/resources/db/migration/README.md`；
   （v7.4 之前的历史增量已并入 radar-init.sql，历史 upgrade-*.sql 可从 git 史获取）；
+- **受限 MySQL 账号一次性授权**：flyway-mysql（≥10）连接初始化需读
+  `performance_schema.user_variables_by_thread` 做能力探测，业务账号无该权限时启动失败——
+  compose 部署用 root 不受影响；受限账号执行一次（有全局权限的账号跑）：
+  `GRANT SELECT ON performance_schema.user_variables_by_thread TO '<业务账号>'@'<host>';`
 - **场景/策略迁移**：不需要动库——旧实例导出[场景策略包](./scenario-package.md)，新实例导入；
 - 升级前：备份 MySQL（配置与插件注册表都在里面）+ 确认目标版本的 CHANGELOG「Breaking Changes」小节。
 
