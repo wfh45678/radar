@@ -632,11 +632,6 @@ public class ScenarioServiceImpl extends BaseLocalCacheService implements Scenar
     }
 
     @Override
-    public List<ScenarioVO> listTemplateScenario(boolean isTemplate) {
-        return listScenarioByDb(null, null, true);
-    }
-
-    @Override
     public Object query(Long scenarioId) {
         return getScenarioByIdFromDb(scenarioId);
     }

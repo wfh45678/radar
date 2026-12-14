@@ -15,8 +15,7 @@ public interface ScenarioService {
 
      List<ScenarioVO> listScenario(Integer status);
 
-     List<ScenarioVO> listTemplateScenario(boolean isTemplate);
-
+ 
      ScenarioVO getModelByGuid(String guid);
 
      ScenarioVO getScenarioById(Long id);

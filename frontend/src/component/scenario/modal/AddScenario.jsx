@@ -15,11 +15,7 @@ class AddScenario extends React.Component{
 
 		this.state={
 			open:false,
-
-			label:'',
-
-			templateList:[],
-			templateId:''
+			label:''
 		}
 	}
 
@@ -43,23 +39,11 @@ class AddScenario extends React.Component{
         this.setState(state);
     }
 
-    handleSelect=(name,value)=>{
-    	var state = this.state;
-        state[name] = trim(value);
-        this.setState(state);
-    }
-
 	showModal=()=>{
 		this.setState({
 			open:true,
 			label:'',
 		});
-		FetchUtil('/scenario/list/template','GET','',
-	    	(data) => {
-	            this.setState({
-	            	templateList:data.data.scenarioList
-	            })
-	        });
 	}
 
 	handleSubmit=(validated)=>{
@@ -70,29 +54,7 @@ class AddScenario extends React.Component{
 			    content: t('scenario:add.msg.submitFailedContent'),
 			  });
 		}
-		else if(this.state.templateId !="-999"){
-			var param={};
-			param.id=this.state.templateId;
-	        param.scenarioName='';
-	        param.label=this.state.label;
-	        param.entityName='';
-	        param.entryName='';
-	        param.referenceDate='';
-
-			FetchUtil('/scenario/copy','POST',JSON.stringify(param),
-		    	(data) => {
-		    		if(data.success){
-		    			message.success(t('scenario:add.msg.success'));
-		    		}else{
-		    			message.error(data.msg);
-		    		}
-	            this.setState({
-	            	open:false
-	            });
-	            this.props.reload();
-	        });
-	}
-	else{
+		else{
 			var param={};
 	        param.scenarioName='';
 	        param.label=this.state.label;
@@ -155,6 +117,7 @@ class AddScenario extends React.Component{
 				<Button onClick={this.showModal} type="primary">{t('scenario:add.action.open')}</Button>
 				<Modal title={t('scenario:add.title')} open={this.state.open} onOk={this.handleSubmit.bind(this,isValidated)} onCancel={this.handleCancel}>
                     <Form>
+						<div style={{color:'#999', marginBottom:12, fontSize:12}}>{t('scenario:add.tip.libraryHint')}</div>
 						<FormItem required={true} {...formItemLayout} label={t('scenario:add.form.scenarioName')} help={validate.label.help} validateStatus={validate.label.status}>
 							<Row>
 								<Col span={20}>
@@ -168,23 +131,6 @@ class AddScenario extends React.Component{
                             </Row>
                         </FormItem>
 
-                        <FormItem required={true} {...formItemLayout} label={t('scenario:add.form.template')}>
-                        	<Row>
-								<Col span={20}>
-                            		<Select value={this.state.templateId} onChange={this.handleSelect.bind(this,'templateId')}
-                            			options={[
-                            				...this.state.templateList.map((info)=>({label:t('scenario:add.option.systemTemplate', {label: info.label}), value:info.id+''})),
-                            				{label:t('scenario:add.option.newScenario'), value:'-999'}
-                            			]}
-                            		/>
-                            	</Col>
-                            	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={t('scenario:add.tip.template')}>
-		                            	<QuestionCircleOutlined style={{fontSize:16}} />
-		                            </Tooltip>
-                            	</Col>
-                            </Row>
-                        </FormItem>
                     </Form>
                 </Modal>
             </span>    

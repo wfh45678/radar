@@ -271,11 +271,4 @@ public class ScenarioApiController  {
         return result;
     }
 
-    @GetMapping("/list/template")
-    public CommonResult template() {
-        CommonResult result = new CommonResult();
-        result.setSuccess(true);
-        result.getData().put("scenarioList",  scenarioService.listTemplateScenario(true));
-        return result;
-    }
 }

@@ -211,17 +211,14 @@
       }
     },
     "form": {
-      "scenarioName": "场景名：",
-      "template": "模板："
+      "scenarioName": "场景名："
     },
     "tip": {
       "scenarioName": "场景显示名称，一般为中文，如\"注册场景\"",
-      "template": "建议使用模板一键创建场景，熟悉后可自行创建场景"
+      "template": "建议使用模板一键创建场景，熟悉后可自行创建场景",
+      "libraryHint": "如需开箱风控场景，请到「模板库」一键创建官方模板"
     },
-    "option": {
-      "systemTemplate": "[系统]{{label}}",
-      "newScenario": "新建场景"
-    }
+    "option": {}
   },
   "edit": {
     "title": "编辑场景",

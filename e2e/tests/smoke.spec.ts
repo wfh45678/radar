@@ -82,20 +82,17 @@ test.describe.serial('Radar 五步冒烟', () => {
     await expect(page.locator('.ant-table').first()).toBeVisible();
   });
 
-  test('step4 事件发布（模板链路 + 引擎公开接口）', async ({ request }) => {
-    // 模板 103 → copy → build → enable（频次类规则完整继承）
-    const templates = await api(request, 'GET', '/services/v1/scenario/list/template');
-    const templateList = templates.data.scenarioList as Array<{ id: number; label: string }>;
-    const templateId = templateList.map((t) => Number(t.id)).find((id) => id === 103);
-    expect(templateId, '种子模板 103 存在').toBeTruthy();
+  test('step4 事件发布（模板库一键导入 + 引擎公开接口）', async ({ request }) => {
+    // 官方内置模板 transaction-risk → 一键导入（种子场景已移除，开箱场景走模板库）→ build → enable
+    const imported = await api(request, 'POST',
+        `/services/v1/scenario/templates/transaction-risk/import?label=${encodeURIComponent(EVENT_MODEL_LABEL)}`);
+    const newId = imported.data.id as number;
+    expect(newId, '模板导入返回新场景 id').toBeTruthy();
 
-    await api(request, 'POST', '/services/v1/scenario/copy', {
-      data: { id: templateId, scenarioName: `it_${UNIQUE}`, label: EVENT_MODEL_LABEL },
-    });
     const list = await api(request, 'GET', '/services/v1/scenario/list');
     const rows = (list.data.scenarioList || list.data.list) as Array<Record<string, any>>;
-    const copied = rows.find((r) => r.label === EVENT_MODEL_LABEL);
-    expect(copied, 'copy 后可定位新模型').toBeTruthy();
+    const copied = rows.find((r) => Number(r.id) === newId);
+    expect(copied, '导入后可定位新模型').toBeTruthy();
     expect(copied!.guid, '新模型含 GUID').toBeTruthy();
 
     await api(request, 'POST', `/services/v1/scenario/build/${copied!.id}`);

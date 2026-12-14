@@ -16,14 +16,15 @@ import com.pgmmers.radar.model.entity.ScenarioPO;
 import com.pgmmers.radar.model.entity.RulePO;
 import com.pgmmers.radar.service.impl.model.transfer.ScenarioPackage;
 import com.pgmmers.radar.service.impl.model.transfer.ScenarioPackageService;
+import com.pgmmers.radar.service.impl.model.transfer.TemplateCatalogService;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * 策略包 L3 集成测试（Testcontainers 真库）：种子模型 导出 → 文件化往返 → 导入为新模型，
+ * 策略包 L3 集成测试（Testcontainers 真库）：内置官方模板一键导入 → 导出 → 文件化往返 → 导入为新模型，
  * 验证图完整性（子对象数量一致）、ID 重映射（规则的 strategyId 落在新模型的激活上）、
- * 商户码+名称冲突拒绝与事务兜底。
+ * 商户码+名称冲突拒绝与事务兜底。（种子场景已移除，源模型改为模板导入，v7.4）
  */
 class ScenarioPackageIntegrationTest extends AbstractIntegrationTest {
 
@@ -38,12 +39,19 @@ class ScenarioPackageIntegrationTest extends AbstractIntegrationTest {
 
     private static final String MERCHANT = "pkgtest";
     private static final String LABEL = "策略包导入测试";
+    private static final String ROUNDTRIP_MERCHANT = "pkgtest2";
+    private static final String ROUNDTRIP_LABEL = "策略包往返导入";
+
+    @Autowired
+    private TemplateCatalogService templateCatalogService;
 
     @Test
-    void exportImportRoundTripOnSeedModel() {
-        List<ScenarioPO> models = scenarioMapper.selectList(null);
-        assertFalse(models.isEmpty(), "种子库应包含模型（radar-init.sql）");
-        ScenarioPO source = models.get(0);
+    void exportImportRoundTripOnImportedTemplate() {
+        // 种子场景已移除：源模型改为内置官方模板一键导入（transaction-risk，含内置插件特征与多策略）
+        Long templateImportId = templateCatalogService.importTemplate("transaction-risk",
+                MERCHANT, null, LABEL);
+        ScenarioPO source = scenarioMapper.selectById(templateImportId);
+        assertNotNull(source, "模板导入应建出源模型");
 
         // 1) 导出
         ScenarioPackage pkg = packageService.export(source.getId());
@@ -57,10 +65,10 @@ class ScenarioPackageIntegrationTest extends AbstractIntegrationTest {
         assertTrue(warnings.stream().noneMatch(w -> w.contains("未安装插件")),
                 "内置插件齐备不应告警: " + warnings);
 
-        // 3) 文件化往返后导入为新模型
+        // 3) 文件化往返后导入为新模型（商户/标签与模板导入区分开，避免冲突检查互撞）
         byte[] body = packageService.serialize(pkg);
         ScenarioPackage parsed = packageService.parse(body);
-        Long newId = packageService.importPackage(parsed, MERCHANT, null, LABEL);
+        Long newId = packageService.importPackage(parsed, ROUNDTRIP_MERCHANT, null, ROUNDTRIP_LABEL);
         assertNotEquals(source.getId(), newId);
 
         // 4) 图完整性：字段/规则数量一致
@@ -80,15 +88,15 @@ class ScenarioPackageIntegrationTest extends AbstractIntegrationTest {
 
         // 6) 新模型行：INIT 状态、新 GUID、名称兜底
         ScenarioPO imported = scenarioMapper.selectById(newId);
-        assertEquals(MERCHANT, imported.getCode());
-        assertEquals(LABEL, imported.getLabel());
+        assertEquals(ROUNDTRIP_MERCHANT, imported.getCode());
+        assertEquals(ROUNDTRIP_LABEL, imported.getLabel());
         assertEquals("model_" + newId, imported.getScenarioName());
         assertNotEquals(source.getGuid(), imported.getGuid());
 
         // 7) 冲突拒绝（同商户码+名称）且不产生半写
         assertThrows(ScenarioPackageService.ScenarioPackageException.class,
-                () -> packageService.importPackage(parsed, MERCHANT, null, LABEL));
+                () -> packageService.importPackage(parsed, ROUNDTRIP_MERCHANT, null, ROUNDTRIP_LABEL));
         assertEquals(1, scenarioMapper.selectCount(new LambdaQueryWrapper<ScenarioPO>()
-                .eq(ScenarioPO::getCode, MERCHANT).eq(ScenarioPO::getLabel, LABEL)));
+                .eq(ScenarioPO::getCode, ROUNDTRIP_MERCHANT).eq(ScenarioPO::getLabel, ROUNDTRIP_LABEL)));
     }
 }

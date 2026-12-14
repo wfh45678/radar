@@ -211,17 +211,14 @@
       }
     },
     "form": {
-      "scenarioName": "Scenario Name:",
-      "template": "Template:"
+      "scenarioName": "Scenario Name:"
     },
     "tip": {
       "scenarioName": "Scenario display name, usually Chinese, e.g. \"Registration\"",
-      "template": "It is recommended to create a scenario from a template in one click; you can create your own once familiar"
+      "template": "It is recommended to create a scenario from a template in one click; you can create your own once familiar",
+      "libraryHint": "For ready-made scenarios, create official templates from the Template Library"
     },
-    "option": {
-      "systemTemplate": "[System]{{label}}",
-      "newScenario": "Create Scenario"
-    }
+    "option": {}
   },
   "edit": {
     "title": "Edit Scenario",

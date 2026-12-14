@@ -2,6 +2,18 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### Changed（变更）
+
+- **种子场景移除（行为变化，全新安装空场景）**：radar-init.sql 移除 2016 年起的 system 种子场景
+  （9 条 INSERT），保留 admin 账号种子——开箱场景统一走模板库一键创建（内置 3 官方模板 + 在线源 9 场景），
+  维护两份场景数据（种子 SQL + 模板 JSON）的重复负担消除；存量库不受影响（种子已在库）。
+  配套清理：新建场景对话框移除「从模板复制」选项（引导模板库）、`GET /scenario/list/template` 端点
+  与 `listTemplateScenario` 服务方法删除、AddScenario 模板相关 i18n 键清零；
+  **用户复制已有场景功能（`POST /scenario/copy`）不受影响**；e2e smoke step4 与策略包 L3
+  改为模板导入链路（InfraSmoke 断言改新装语义：admin 在 / 场景空表）
+
 ## [7.3.1] - 2026-12-14
 
 界面文案与配置体验优化（无功能变更、无破坏）。
