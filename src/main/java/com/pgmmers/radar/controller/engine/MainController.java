@@ -11,8 +11,10 @@
 package com.pgmmers.radar.controller.engine;
 
 
+import com.pgmmers.radar.controller.engine.SyncLabelRequest;
 import com.pgmmers.radar.service.RiskAnalysisEngineService;
 import com.pgmmers.radar.service.common.CommonResult;
+import com.pgmmers.radar.service.label.DecisionLabelService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -28,6 +30,9 @@ public class MainController {
 
     @Autowired
     private RiskAnalysisEngineService engineApi;
+
+    @Autowired
+    private DecisionLabelService decisionLabelService;
 
 
     @Deprecated
@@ -60,5 +65,11 @@ public class MainController {
     public CommonResult syncStatus(@Valid @RequestBody StatusSyncRequest request) {
         CommonResult result = engineApi.syncStatus(request.getGuid(), request.getEventId(), request.getStatus());
         return result;
+    }
+
+    @PostMapping("/syncLabel")
+    @Operation(summary = "决策标签回流接口（v7.4）：最终处置真值推送，支撑效果报表")
+    public CommonResult syncLabel(@Valid @RequestBody SyncLabelRequest request) {
+        return decisionLabelService.saveLabel(request);
     }
 }
