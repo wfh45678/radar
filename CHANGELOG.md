@@ -4,6 +4,36 @@
 
 ## [Unreleased]
 
+### Added（功能）
+
+- **方向三 安全卫生三件套**（全部默认关闭/等价现状，升级零感知）：引擎公开端点可选服务令牌
+  （`sys.conf.service-token` 非空时校验 X-Service-Token，结构化 401，覆盖 upload/uploadInfo/
+  getScore/syncStatus/syncLabel）；AI 弱默认密钥收口（**breaking**：未配置 RADAR_AI_SECRET 启动
+  即失败，迁移开关 RADAR_AI_ALLOW_DEFAULT_KEY=true 过渡）；ES 决策日志保留期任务
+  （`sys.conf.es-retention-days` 缺省 0 关闭，按场景索引分批 deleteByQuery 幂等）
+- **方向一 标签回流 lite（旗舰）**：`POST /services/v1/syncLabel`（FRAUD_CONFIRMED/
+  FALSE_POSITIVE/INCONCLUSIVE，latest wins 覆盖）+ 决策快照落库（ES strategies/hitsDetail
+  进 engine_decision_label.DECISION_SUMMARY，决策日志清理后报表仍可算）+ 效果报表三层
+  （模型/策略/规则精准率与误杀率 + 标注覆盖率）+ 报表新「效果评估」Tab + 规则体检第 4 类
+  「低效规则」（误杀率 ≥ fpRatio 缺省 0.5 且已标注 ≥ minLabels 缺省 5，零标注静默跳过）；
+  docs/label-feedback.md（口径/与 syncStatus 正交/放行侧抽样建议）
+- **方向二 决策降级**：场景级 DEGRADE_POLICY（FAIL_CLOSED 缺省/FAIL_OPEN）——FAIL_OPEN
+  时中间件故障返回 200 + 顶层 degraded=true/errCode + 空 strategies/features，降级决策照常
+  异步落 ES（degraded 标记供降级率统计）；结果缓存写（Redis）挪进受控范围失败不失败请求；
+  Mongo 超时显式化（connect 3s/socket 5s/serverSelection 5s）；场景表单降级策略 radio
+  （FAIL_OPEN 漏放风险明示）；docs/degrade-policy.md
+- **方向五 关联特征配方**：docs/features/relation-recipes.md——4 个统计聚合配方
+  （同设备关联账号/同卡关联 IP/同 IP 关联设备/同收货手机关联账号），表单字段级步骤 +
+  阈值参考 + 性能提示，零引擎代码
+
+### Fixed（缺陷）
+
+- Flyway 引入（v7.4 前置）：MySQL schema 增量版本化（db/migration/，baseline 7.3.1）；
+  flyway-mysql 需 performance_schema 读权限（Testcontainers initdb 授权 + operations.md
+  受限账号授权说明）；修正 operations.md 指向 v5.0 已删除 upgrade 脚本的过时升级指引
+
+## [7.3.1] - 2026-12-14
+
 ### Changed（变更）
 
 - **种子场景移除（行为变化，全新安装空场景）**：radar-init.sql 移除 2016 年起的 system 种子场景
