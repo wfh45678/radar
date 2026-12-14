@@ -84,9 +84,9 @@
       "DEVIATION": "偏离率 DEVIATION",
       "MEDIAN": "中位数 MEDIAN"
     },
-    "searchFieldLabel": "搜索字段：",
-    "searchFieldExtra": "按该字段值检索历史事件（建议已建索引字段）",
-    "timeWindowLabel": "时间窗：",
+    "searchFieldLabel": "统计主体字段：",
+    "searchFieldExtra": "以当前事件该字段的值圈定\"同一主体\"（如设备ID = 同一台设备），统计其窗口内的历史事件；建议选已建索引字段",
+    "timeWindowLabel": "时间窗口：",
     "timeWindowPrefix": "往前",
     "unit": {
       "year": "年",
@@ -97,8 +97,8 @@
       "second": "秒"
     },
     "functionFieldLabel": "统计字段：",
-    "filterLabel": "过滤条件：",
-    "addFilter": "添加过滤条件（缺省恒真）",
+    "filterLabel": "计算条件：",
+    "addFilter": "添加计算条件（缺省恒真 = 总是计算）",
     "fnLabel": "函数：",
     "operandLabel": "操作数：",
     "constAddon": "常量",
@@ -118,7 +118,7 @@
       "nameRequired": "请填写特征标识",
       "searchFieldRequired": "请选择搜索字段",
       "functionFieldRequired": "该聚合类型需要选择统计字段",
-      "filterIncomplete": "过滤条件不完整",
+      "filterIncomplete": "计算条件不完整",
       "operandMin": "该函数至少需要 {{n}} 个操作数",
       "operandMissing": "存在未填写的操作数",
       "ratioRequired": "请填写分子与分母",
@@ -127,8 +127,11 @@
       "scopeValueRequired": "统计范围第 {n} 条：请填写条件值"
     },
     "scopeLabel": "统计范围",
-    "scopeExtra": "限定统计哪部分历史事件（多条件 AND 连接）；留空 = 全量统计。区别于下方「计算条件」（决定特征是否计算）",
+    "scopeExtra": "对历史事件做切片筛选（如渠道 = 支付宝），只有满足条件的历史事件参与统计，多条件 AND 连接；留空 = 全部参与。区别于下方「计算条件」——那是对当前事件的判断，决定本特征是否计算",
     "addScopeCondition": "添加统计范围条件",
-    "scopeListPlaceholder": "逗号分隔多个值"
+    "scopeListPlaceholder": "逗号分隔多个值",
+    "timeWindowExtra": "只统计窗口内发生的历史事件",
+    "filterExtra": "基于当前事件与已算特征判断；不满足时本特征不计算（值记为 -1），不再发起统计查询",
+    "msg_filterIncomplete": "计算条件不完整"
   }
 }

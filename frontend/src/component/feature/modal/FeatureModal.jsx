@@ -403,7 +403,8 @@ class FeatureModal extends React.Component {
                                     extra={t('feature:modal.searchFieldExtra')}>
                                     {cascader(s.searchField, (v) => this.handleState('searchField', v))}
                                 </FormItem>
-                                <FormItem {...formItemLayout} label={t('feature:modal.timeWindowLabel')} required>
+                                <FormItem label={t('feature:modal.timeWindowLabel')} required labelCol={{span: 7}} wrapperCol={{span: 16}}
+                                    extra={t('feature:modal.timeWindowExtra')}>
                                     {t('feature:modal.timeWindowPrefix')}
                                     <InputNumber min={1} style={{width: 80, margin: '0 6px'}} value={s.intervalValue}
                                         onChange={this.handleState.bind(this, 'intervalValue')}/>
@@ -442,7 +443,8 @@ class FeatureModal extends React.Component {
                                     ))}
                                     <Button type="dashed" icon={<PlusOutlined/>} onClick={this.addScopeCondition}>{t('feature:modal.addScopeCondition')}</Button>
                                 </FormItem>
-                                <FormItem {...formItemLayout} label={t('feature:modal.filterLabel')}>
+                                <FormItem {...formItemLayout} label={t('feature:modal.filterLabel')}
+                                    extra={t('feature:modal.filterExtra')}>
                                     {s.ruleDefinition ?
                                         <ComplexCondition fieldList={this.state.fieldList} dataList={[]}
                                             condition={s.ruleDefinition} changeParentCondition={this.handleFilterChange} index={0}/> :

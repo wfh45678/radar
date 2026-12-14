@@ -84,8 +84,8 @@
       "DEVIATION": "Deviation rate (DEVIATION)",
       "MEDIAN": "Median (MEDIAN)"
     },
-    "searchFieldLabel": "Search field:",
-    "searchFieldExtra": "Search historical events by this field's value (indexed fields recommended)",
+    "searchFieldLabel": "Subject field:",
+    "searchFieldExtra": "Matches historical events by the current event's value for this field (e.g. deviceId = the same device); indexed fields recommended",
     "timeWindowLabel": "Time window:",
     "timeWindowPrefix": "Last",
     "unit": {
@@ -97,8 +97,8 @@
       "second": "Second"
     },
     "functionFieldLabel": "Statistics field:",
-    "filterLabel": "Filter condition:",
-    "addFilter": "Add filter condition (defaults to always true)",
+    "filterLabel": "Compute condition:",
+    "addFilter": "Add compute condition (defaults to always true)",
     "fnLabel": "Function:",
     "operandLabel": "Operands:",
     "constAddon": "Const",
@@ -118,7 +118,7 @@
       "nameRequired": "Please enter the feature identifier",
       "searchFieldRequired": "Please select the search field",
       "functionFieldRequired": "This aggregate type requires a statistics field",
-      "filterIncomplete": "Filter condition is incomplete",
+      "filterIncomplete": "Compute condition is incomplete",
       "operandMin": "This function requires at least {{n}} operands",
       "operandMissing": "There are unfilled operands",
       "ratioRequired": "Please fill in the numerator and denominator",
@@ -127,8 +127,11 @@
       "scopeValueRequired": "Scope condition #{n}: value is required"
     },
     "scopeLabel": "Statistics scope",
-    "scopeExtra": "Restricts which historical events are aggregated (multiple conditions AND-ed); empty = all events. Different from the compute filter below (which decides whether the feature runs)",
+    "scopeExtra": "Slices which historical events are counted (e.g. channel = alipay), AND-joined; empty = all events. Note the difference from \"Compute Condition\" below, which judges the current event and decides whether this feature is computed at all",
     "addScopeCondition": "Add scope condition",
-    "scopeListPlaceholder": "comma-separated values"
+    "scopeListPlaceholder": "comma-separated values",
+    "timeWindowExtra": "Only events within this window are counted",
+    "filterExtra": "Evaluated on the current event and computed features; if not satisfied, the feature is not computed (value = -1) and no aggregate query runs",
+    "msg_filterIncomplete": "Compute condition is incomplete"
   }
 }
