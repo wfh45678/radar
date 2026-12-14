@@ -19,9 +19,11 @@
 
 ## 2. 升级
 
-- **小版本升级**（如 3.1→3.2）：替换 jar/镜像 + 执行 `sql/upgrade-<version>.sql` 增量脚本
-  （如 v3.2 前从 3.0 升级需跑 `sql/upgrade-3.1.0.sql` 建插件注册表）；全新部署直接导入
-  `sql/radar-init.sql` 全量基线，无需增量脚本；
+- **schema 增量（v7.4 起 Flyway 接管）**：替换 jar/镜像后启动即自动应用——存量库首次启动按
+  `baseline-version=7.3.1` 打基线（不触碰现有表），之后逐版执行 `db/migration/` 增量；
+  全新部署由 compose initdb 自动导入 `sql/radar-init.sql` 全量基线（schema + 种子）+ Flyway 打基线，
+  均无需手工执行 SQL。迁移纪律见 `src/main/resources/db/migration/README.md`；
+  （v7.4 之前的历史增量已并入 radar-init.sql，历史 upgrade-*.sql 可从 git 史获取）；
 - **场景/策略迁移**：不需要动库——旧实例导出[场景策略包](./scenario-package.md)，新实例导入；
 - 升级前：备份 MySQL（配置与插件注册表都在里面）+ 确认目标版本的 CHANGELOG「Breaking Changes」小节。
 

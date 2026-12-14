@@ -6,6 +6,13 @@ spring:
       # v2.2 默认开启虚拟线程（需 JDK 21+，见 docs/plan-v2.2.md §4.2 压测对照；
       # 若 pinning 损益严重则回退为 virtual profile 可选开关）
       enabled: true
+  flyway:
+    # v7.4 起接管 MySQL schema 增量（src/main/resources/db/migration/）；
+    # 全量基线仍为 sql/radar-init.sql（compose / Testcontainers initdb 导入，schema+种子），
+    # Flyway 只管其后的版本化增量——存量/全新库首次启动按 7.3.1 打基线，之后逐版应用
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 7.3.1
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     type: com.alibaba.druid.pool.DruidDataSource

@@ -29,7 +29,9 @@ import org.testcontainers.utility.MountableFile;
  * {@code @ServiceConnection} 覆盖不到，需 {@code @DynamicPropertySource} 手动注册。</p>
  *
  * <p>MySQL 初始化：sql/radar-init.sql 为 v2.0.0 全量基线（schema + 种子数据），
- * 无建库语句，容器由 MYSQL_DATABASE=radar 建库后自动执行。</p>
+ * 无建库语句，容器由 MYSQL_DATABASE=radar 建库后自动执行。
+ * v7.4 起应用启动会跑 Flyway（baseline-on-migrate，非空库按 7.3.1 打基线），
+ * 测试库为非空库故只打基线，不影响现有用例；db/migration/ 出现新迁移时测试库会随之应用。</p>
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
