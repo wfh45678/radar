@@ -106,14 +106,14 @@ class AiAssistantIntegrationTest extends AbstractIntegrationTest {
         authToken = loginJson.getJSONObject("data").getString("x-auth-token");
         Assertions.assertNotNull(authToken);
 
-        // copy 交易模板 → build → enable
+        // 官方内置模板一键导入（种子场景已移除）→ build → enable
+        String importUrl = "/services/v1/scenario/templates/transaction-risk/import?label="
+                + java.net.URLEncoder.encode(LABEL, java.nio.charset.StandardCharsets.UTF_8)
+                + "&scenarioName=it_ai_" + UNIQUE;
         HttpHeaders jsonHeaders = new HttpHeaders();
         jsonHeaders.set("x-auth-token", authToken);
-        jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
-        ResponseEntity<String> copy = exchange(HttpMethod.POST, "/services/v1/scenario/copy",
-                new HttpEntity<>("{\"id\":103,\"scenarioName\":\"it_ai_" + UNIQUE + "\",\"label\":\"" + LABEL + "\"}",
-                        jsonHeaders));
-        Assertions.assertTrue(parse(copy, "copy 模板").getBooleanValue("success"), copy.getBody());
+        ResponseEntity<String> copy = exchange(HttpMethod.POST, importUrl, new HttpEntity<>(null, jsonHeaders));
+        Assertions.assertTrue(parse(copy, "模板一键导入").getBooleanValue("success"), copy.getBody());
 
         ResponseEntity<String> list = exchange(HttpMethod.GET, "/services/v1/scenario/list",
                 withAuth(null));
@@ -125,7 +125,7 @@ class AiAssistantIntegrationTest extends AbstractIntegrationTest {
                 scenarioGuid = m.getString("guid");
             }
         }
-        Assertions.assertNotNull(scenarioId, "copy 后未定位到新场景: " + list.getBody());
+        Assertions.assertNotNull(scenarioId, "模板导入后未定位到新场景: " + list.getBody());
         Assertions.assertTrue(parse(exchange(HttpMethod.POST, "/services/v1/scenario/build/" + scenarioId,
                 withAuth(null)), "build").getBooleanValue("success"));
         Assertions.assertTrue(parse(exchange(HttpMethod.POST, "/services/v1/scenario/enable/" + scenarioId,

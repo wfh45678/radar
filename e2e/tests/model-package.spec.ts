@@ -4,13 +4,22 @@ import { gotoWithAuth, login } from './helpers';
 /**
  * 策略包回归（v3.5 T3）：导出下载（filename 断言）+ 导入弹窗打开与关闭。
  * 导入成功路径依赖有效包文件，属 L3/L1 覆盖范围；E2E 断言 UI 可达性与下载链路。
+ * （种子场景已移除——先用官方内置模板一键导入保证列表有模型行）
  */
-test('策略包导出下载与导入弹窗', async ({ page }) => {
+test('策略包导出下载与导入弹窗', async ({ page, request }) => {
   const token = await login(page);
+  const label = `策略包回归_${Date.now()}`;
+  const res = await request.fetch(
+      `/services/v1/scenario/templates/transaction-risk/import?label=${encodeURIComponent(label)}`,
+      { method: 'POST', headers: { 'x-auth-token': token } });
+  expect(res.ok(), '模板导入 HTTP ok').toBeTruthy();
+  const importJson = await res.json();
+  expect(importJson.success, '模板一键导入成功').toBeTruthy();
+
   await gotoWithAuth(page, '/#/scenarioList', token);
 
-  // 找一个有 entityName 的模型行（种子模板复制后的模型或模板本身）
-  const anyRow = page.locator('#table .ant-table-row').first();
+  // 找刚导入的模型行
+  const anyRow = page.locator('#table .ant-table-row').filter({ hasText: label }).first();
   await expect(anyRow).toBeVisible({ timeout: 20_000 });
 
   // 行内「导出」触发下载

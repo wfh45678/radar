@@ -30,7 +30,7 @@ import org.springframework.util.MultiValueMap;
 
 /**
  * L3 全链路集成测试：复刻 v2.0 冒烟回归场景——
- * 注册 → 登录(JWT) → 模板列表 → copy 模板 → build → enable → 事件上传 → 规则命中
+ * 注册 → 登录(JWT) → 模板一键导入 → build → enable → 事件上传 → 规则命中
  * → getScore → 命中报表。
  *
  * <p>验证码按冒烟回归同款方式绕过：直接向 Redis 写入
@@ -121,26 +121,13 @@ class EngineFullChainTest extends AbstractIntegrationTest {
 
     @Test
     @Order(2)
-    void step2_copyTemplateBuildAndEnable() {
+    void step2_importTemplateBuildAndEnable() {
         assertTrue(authToken != null, "依赖 step1 登录态");
-        // 模板列表应包含种子模板 103
-        JSONObject templates = parse(exchange(HttpMethod.GET, "/services/v1/scenario/list/template",
-                withAuth(null)), "模板列表");
-        JSONArray scenarioList = templates.getJSONObject("data").getJSONArray("scenarioList");
-        assertTrue(scenarioList != null && !scenarioList.isEmpty(), "模板列表为空");
-        long templateId = scenarioList.stream()
-                .mapToLong(t -> ((JSONObject) t).getLongValue("id"))
-                .filter(id -> id == 103L)
-                .findFirst()
-                .orElseThrow(() -> new AssertionError("种子模板 103 不存在: " + scenarioList));
-
-        // copy
-        JSONObject copyBody = new JSONObject();
-        copyBody.put("id", templateId);
-        copyBody.put("scenarioName", "IT链路模型_" + UNIQUE);
-        copyBody.put("label", MODEL_LABEL);
-        parse(exchange(HttpMethod.POST, "/services/v1/scenario/copy",
-                withAuth(copyBody.toJSONString())), "copy 模板");
+        // 官方内置模板一键导入（种子场景已移除，开箱场景走模板库）
+        parse(exchange(HttpMethod.POST,
+                "/services/v1/scenario/templates/transaction-risk/import?label="
+                        + java.net.URLEncoder.encode(MODEL_LABEL, java.nio.charset.StandardCharsets.UTF_8),
+                withAuth(null)), "模板一键导入");
 
         // 从模型列表找到新模型（含 GUID）
         JSONObject list = parse(exchange(HttpMethod.GET, "/services/v1/scenario/list",
