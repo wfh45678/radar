@@ -2,7 +2,16 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
-## [Unreleased]
+## [7.4.0] - 2026-12-15
+
+> **What's new**: The first open-source risk engine to turn "are these rules
+> actually right?" into a product — push disposition labels via `syncLabel`,
+> get precision / false-positive-rate per strategy and rule, and let rule
+> health-check surface inefficient rules. Plus scene-level decision fail-open /
+> fail-closed, security hardening (service token / no weak default key / ES
+> retention), Java & Go decision SDKs, and relation-feature recipes.
+
+### Added（功能）
 
 ### Added（功能）
 
