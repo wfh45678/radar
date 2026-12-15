@@ -88,6 +88,9 @@ services:
       ELASTICSEARCH_URL: http://es:9200
       # v7.4 AI 密钥 fail-fast：compose 默认给演示值（生产必须用环境变量覆盖为正式密钥）
       RADAR_AI_SECRET: ${RADAR_AI_SECRET:-demo-compose-not-a-production-secret}
+      # v7.4 sys.conf.* 开关官方注入途径（SPRING_APPLICATION_JSON 属性源优先级高于 yml，
+      # 绕开 @Value 连字符键对环境变量的解析失效问题）；缺省安全值（验证码开/token 空/保留期关）
+      SPRING_APPLICATION_JSON: '{"sys":{"conf":{"captcha-enabled":${SYSCONF_CAPTCHA_ENABLED:-true},"service-token":"${SYSCONF_SERVICE_TOKEN:-}","es-retention-days":${SYSCONF_ES_RETENTION_DAYS:-0}}}}'
       # 覆盖 local profile 的 Windows 路径（镜像内数据文件见 Dockerfile）
       MOBILE_INFO_PATH: /radar/resources/moble_info.csv
       IP2REGION_DB_PATH: /radar/resources/ip2region.db
