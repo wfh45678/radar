@@ -22,6 +22,13 @@
   异步落 ES（degraded 标记供降级率统计）；结果缓存写（Redis）挪进受控范围失败不失败请求；
   Mongo 超时显式化（connect 3s/socket 5s/serverSelection 5s）；场景表单降级策略 radio
   （FAIL_OPEN 漏放风险明示）；docs/degrade-policy.md
+- **方向四 Java/Go 决策 SDK + 5 分钟 demo**：radar-java-sdk（cn.riskengine:radar-sdk-java，
+  独立工程零第三方依赖——java.net.http + 内置 MiniJson 有限子集解析器；decide/getScore/
+  syncLabel/syncStatus + decideBatch + 异常四分类 + 连接失败安全重试；L1 8/8；Central
+  发布四件套随 pom，release.yml 增发布段 repo1 幂等）；radar-go-sdk（gitee.com/freshday/
+  radar-sdk-go，标准库 only，能力同上，httptest 桩单测）；ci.yml 新增 sdk-java/sdk-go 两 job；
+  scripts/demo/demo.sh+demo.bat：compose 起服务→模板导入→发样本→打印决策→推标签→
+  效果报表出数（验证码经环境变量免检，无 jq 依赖）
 - **方向五 关联特征配方**：docs/features/relation-recipes.md——4 个统计聚合配方
   （同设备关联账号/同卡关联 IP/同 IP 关联设备/同收货手机关联账号），表单字段级步骤 +
   阈值参考 + 性能提示，零引擎代码
