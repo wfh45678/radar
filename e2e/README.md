@@ -19,7 +19,7 @@ Playwright 五步冒烟，守护管理端 UI 回归（背景：v2.4 Cascader 白
 
 ```bash
 # 1) 起 compose 环境（验证码免检 + 本地构建应用镜像，需先 mvn package 出 target/radar.jar）
-SYSCONF_CAPTCHAENABLED=false docker compose up -d --build --profile app
+SYSCONF_CAPTCHA_ENABLED=false docker compose up -d --build --profile app
 
 # 2) 跑冒烟（首次需 npx playwright install --with-deps chromium）
 cd e2e && npm ci && npx playwright test

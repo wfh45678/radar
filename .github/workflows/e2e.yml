@@ -42,7 +42,7 @@ jobs:
 
       - name: Start compose stack (captcha off)
         env:
-          SYSCONF_CAPTCHAENABLED: "false"
+          SYSCONF_CAPTCHA_ENABLED: "false"
           # compose 的 --profile 旗标在 runner 版本上不受支持（unknown flag），
           # 改用全版本通用的 COMPOSE_PROFILES 环境变量
           COMPOSE_PROFILES: "app"
