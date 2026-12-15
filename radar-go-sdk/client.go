@@ -73,31 +73,32 @@ func trimSlash(s string) string {
 	return s
 }
 
-// do performs the HTTP call with connection-failure retry and error classification.
-func (c *Client) do(method, pathWithQuery string, jsonBody []byte) ([]byte, error) {
+// do performs the HTTP call, parses the JSON payload, and classifies errors.
+// Connection-setup failures are retried (request never reached the server);
+// read timeouts are NOT retried (the event may have been persisted).
+func (c *Client) do(method, pathWithQuery string, jsonBody []byte) (map[string]any, error) {
 	maxAttempts := c.retries + 1
 	for attempt := 0; attempt < maxAttempts; attempt++ {
 		var bodyReader io.Reader
 		if jsonBody != nil {
 			bodyReader = bytes.NewReader(jsonBody)
 		}
-		req, err := http.NewRequest(method, c.baseURL+pathWithQuery, bodyReader)
-		if err != nil {
-			return nil, &APIError{Message: fmt.Sprintf("构造请求失败: %v", err)}
+		req, reqErr := http.NewRequest(method, c.baseURL+pathWithQuery, bodyReader)
+		if reqErr != nil {
+			return nil, &APIError{Message: fmt.Sprintf("构造请求失败: %v", reqErr)}
 		}
 		for k, v := range c.headers {
 			req.Header.Set(k, v)
 		}
-		resp, err := c.http.Do(req)
-		if err != nil {
-			// url.Error wrapping connection failures and timeouts
-			if isTimeout(err) {
+		resp, doErr := c.http.Do(req)
+		if doErr != nil {
+			if isTimeout(doErr) {
 				return nil, &ConnectionError{Message: fmt.Sprintf(
-					"请求超时（读超时不自动重试——事件可能已到达服务端，请用新 reqId 重试）: %v", err)}
+					"请求超时（读超时不自动重试——事件可能已到达服务端，请用新 reqId 重试）: %v", doErr)}
 			}
 			if attempt == maxAttempts-1 {
 				return nil, &ConnectionError{Message: fmt.Sprintf(
-					"无法连接 %s（重试 %d 次后仍失败）: %v", c.baseURL, c.retries, err)}
+					"无法连接 %s（重试 %d 次后仍失败）: %v", c.baseURL, c.retries, doErr)}
 			}
 			continue
 		}
@@ -113,13 +114,13 @@ func (c *Client) do(method, pathWithQuery string, jsonBody []byte) ([]byte, erro
 			return nil, &APIError{Message: fmt.Sprintf("引擎返回错误 (HTTP %d): %s", resp.StatusCode, snippet(body))}
 		}
 		var payload map[string]any
-		if err := json.Unmarshal(body, &payload); err != nil {
+		if unmarshalErr := json.Unmarshal(body, &payload); unmarshalErr != nil {
 			return nil, &ResponseError{Message: fmt.Sprintf(
 				"响应不是合法 JSON (HTTP %d)——检查是否命中反向代理错误页: %s", resp.StatusCode, snippet(body))}
 		}
 		return payload, nil
 	}
-	return nil, &ConnectionError{Message: "unreachable"} // unreachable
+	return nil, &ConnectionError{Message: "unreachable"}
 }
 
 func isTimeout(err error) bool {
@@ -136,8 +137,7 @@ func snippet(body []byte) string {
 }
 
 // decide posts one event and returns the parsed decision payload.
-// Returns (*DecisionResult, nil) on success, or an error implementing the
-// error classification below on failure.
+// Returns (*DecisionResult, nil) on success, or a classified error on failure.
 func (c *Client) decide(guid string, event map[string]any, reqID string) (*DecisionResult, error) {
 	if reqID == "" {
 		reqID = newReqID()

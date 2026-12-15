@@ -27,7 +27,7 @@ func TestDecideParsesDecision(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(goodDecision))
 	})
-	decision, err := client.decide("g-1", map[string]any{"userId": "u1"}, "r-1")
+	decision, err := client.Decide("g-1", map[string]any{"userId": "u1"}, "r-1")
 	if err != nil {
 		t.Fatalf("decide: %v", err)
 	}
@@ -45,7 +45,7 @@ func TestBusinessFailureRaisesAPIError(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"success":false,"msg":"参数校验不通过","code":"100","data":{"amount":"必填"}}`))
 	})
-	_, err := client.decide("g-1", map[string]any{}, "r-1")
+	_, err := client.Decide("g-1", map[string]any{}, "r-1")
 	apiErr, ok := err.(*APIError)
 	if !ok {
 		t.Fatalf("expected *APIError, got %T: %v", err, err)
@@ -56,21 +56,27 @@ func TestBusinessFailureRaisesAPIError(t *testing.T) {
 }
 
 func TestErrorClassification(t *testing.T) {
+	calls := 0
 	client := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		calls++
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"success":true}`))
+		switch calls {
+		case 1:
+			w.WriteHeader(401) // → AuthError
+		case 2:
+			w.WriteHeader(500) // → APIError
+		default:
+			w.Write([]byte("<html>gateway</html>")) // → ResponseError
+		}
 	})
-	// 401 → AuthError
-	server2 := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(401)
-	})
-	if _, err := server2.decide("g", map[string]any{}, "r"); err == nil {
-		t.Fatal("expected auth error")
-	} else if _, ok := err.(*AuthError); !ok {
-		t.Fatalf("expected *AuthError, got %T", err)
+	if _, err := client.Decide("g", map[string]any{}, "r"); _, ok := err.(*AuthError); !ok {
+		t.Fatalf("call1 expected *AuthError, got %v", err)
 	}
-	if _, err := client.getScore("g-1", "r-1"); err != nil {
-		t.Fatalf("getScore: %v", err)
+	if _, err := client.Decide("g", map[string]any{}, "r"); _, ok := err.(*APIError); !ok {
+		t.Fatalf("call2 expected *APIError, got %v", err)
+	}
+	if _, err := client.Decide("g", map[string]any{}, "r"); _, ok := err.(*ResponseError); !ok {
+		t.Fatalf("call3 expected *ResponseError, got %v", err)
 	}
 }
 
@@ -79,7 +85,7 @@ func TestSyncLabel(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"success":true,"data":{"id":1,"overwritten":false}}`))
 	})
-	data, err := client.syncLabel("g-1", "E1", LabelFraudConfirmed, "人工核实", "case-system")
+	data, err := client.SyncLabel("g-1", "E1", LabelFraudConfirmed, "人工核实", "case-system")
 	if err != nil {
 		t.Fatalf("syncLabel: %v", err)
 	}
