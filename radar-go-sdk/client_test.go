@@ -1,6 +1,7 @@
 package radarsdk
 
 import (
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -69,13 +70,20 @@ func TestErrorClassification(t *testing.T) {
 			w.Write([]byte("<html>gateway</html>")) // → ResponseError
 		}
 	})
-	if _, err := client.Decide("g", map[string]any{}, "r"); _, ok := err.(*AuthError); !ok {
+	var authErr *AuthError
+	var apiErr *APIError
+	var respErr *ResponseError
+
+	_, err := client.Decide("g", map[string]any{}, "r")
+	if !errors.As(err, &authErr) {
 		t.Fatalf("call1 expected *AuthError, got %v", err)
 	}
-	if _, err := client.Decide("g", map[string]any{}, "r"); _, ok := err.(*APIError); !ok {
+	_, err = client.Decide("g", map[string]any{}, "r")
+	if !errors.As(err, &apiErr) {
 		t.Fatalf("call2 expected *APIError, got %v", err)
 	}
-	if _, err := client.Decide("g", map[string]any{}, "r"); _, ok := err.(*ResponseError); !ok {
+	_, err = client.Decide("g", map[string]any{}, "r")
+	if !errors.As(err, &respErr) {
 		t.Fatalf("call3 expected *ResponseError, got %v", err)
 	}
 }

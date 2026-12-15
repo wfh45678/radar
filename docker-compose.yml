@@ -86,6 +86,8 @@ services:
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PASSWORD: radar123
       ELASTICSEARCH_URL: http://es:9200
+      # v7.4 AI 密钥 fail-fast：compose 默认给演示值（生产必须用环境变量覆盖为正式密钥）
+      RADAR_AI_SECRET: ${RADAR_AI_SECRET:-demo-compose-not-a-production-secret}
       # 覆盖 local profile 的 Windows 路径（镜像内数据文件见 Dockerfile）
       MOBILE_INFO_PATH: /radar/resources/moble_info.csv
       IP2REGION_DB_PATH: /radar/resources/ip2region.db
