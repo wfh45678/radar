@@ -151,4 +151,4 @@ class TemplateLibrary extends React.Component {
 	}
 }
 
-export default withTranslation()(TemplateLibrary);
+export default withTranslation(undefined, { withRef: true })(TemplateLibrary);

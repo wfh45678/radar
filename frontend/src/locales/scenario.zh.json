@@ -200,35 +200,34 @@
   "add": {
     "title": "新建场景",
     "action": {
-      "open": "新建场景"
+      "open": "新建场景",
+      "create": "创建场景",
+      "template": "从模板创建"
     },
     "msg": {
-      "duplicateTitle": "信息提示",
-      "duplicate": "场景名重复",
-      "submitFailedTitle": "提交失败",
-      "submitFailedContent": "请确认表单内容输入正确",
-      "success": "添加成功"
+      "duplicate": "该名称已被使用，请换一个名称",
+      "success": "场景已创建"
     },
     "validate": {
       "label": {
         "required": "请输入场景名",
-        "pattern": "按照提示输入正确的场景名"
+        "pattern": "请输入 2–20 个字符，可使用中文、字母、数字、空格和下划线"
       }
     },
     "form": {
-      "degradePolicy": "决策降级策略："
+      "scenarioName": "场景名称",
+      "placeholder": "例如，支付交易风控",
+      "degradePolicy": "决策降级策略"
     },
     "tip": {
-      "scenarioName": "场景显示名称，一般为中文，如\"注册场景\"",
-      "template": "建议使用模板一键创建场景，熟悉后可自行创建场景",
-      "libraryHint": "如需开箱风控场景，请到「模板库」一键创建官方模板",
-      "degradeOpenHelp": "注意：FAIL_OPEN 为放行兜底——依赖故障时未拦截直接放行，存在漏放风险，仅建议用户体验优先场景使用"
+      "failClosed": "依赖服务异常时，拒绝本次请求。",
+      "failOpen": "依赖服务异常时，允许本次请求通过。",
+      "degradeOpenHelp": "故障期间可能放行高风险请求，请确认业务能接受此风险。"
     },
     "option": {
-      "failClosed": "失败即拒（FAIL_CLOSED）",
-      "failOpen": "失败放行（FAIL_OPEN）"
-    },
-    "degradePolicy": "决策降级策略："
+      "failClosed": "失败即拒",
+      "failOpen": "失败放行"
+    }
   },
   "edit": {
     "title": "编辑场景",

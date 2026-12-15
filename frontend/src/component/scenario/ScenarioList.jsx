@@ -18,6 +18,7 @@ import {FetchUtil} from '../utils/fetchUtil';
 const statusKeys = ['pending', 'active', 'inactive'];
 
 class ScenarioList extends React.Component{
+    library = React.createRef();
     state = { scenarioName: '', status: 'all', tData: [], loading: true };
 
     fetchTableData = () => {
@@ -137,9 +138,9 @@ class ScenarioList extends React.Component{
                 <div className="page-heading">
                     <h1>{t('common:frame.scenarios')}</h1>
                     <div className="page-actions">
-                        <TemplateLibrary reload={this.fetchTableData} />
+                        <TemplateLibrary ref={this.library} reload={this.fetchTableData} />
                         <ImportScenario reload={this.fetchTableData} />
-                        <AddScenario tData={tData} reload={this.fetchTableData} />
+                        <AddScenario tData={tData} reload={this.fetchTableData} openLibrary={() => this.library.current.showModal()} />
                     </div>
                 </div>
                 <section className="ant-layout-container">

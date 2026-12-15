@@ -1,152 +1,92 @@
-import React from 'react';
-import {Button,Select,Form,Row,Col,Modal,Input,Tooltip,message ,Radio} from 'antd';
-import {PlusOutlined, QuestionCircleOutlined} from '@ant-design/icons';
-import {withTranslation} from 'react-i18next';
+import React, { useRef, useState } from 'react';
+import { Alert, Button, Form, Input, Modal, Radio, message } from 'antd';
+import { ApartmentOutlined, BlockOutlined, PlusOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
+import { FetchUtil } from '../../utils/fetchUtil';
+import './AddScenario.less';
 
-const FormItem = Form.Item;
+const policies = [
+    { value: 'FAIL_CLOSED', key: 'failClosed' },
+    { value: 'FAIL_OPEN', key: 'failOpen' },
+];
 
-import {FetchUtil} from '../../utils/fetchUtil';
-import {trim} from '../../utils/validateUtil';
+export default function AddScenario({ tData, reload, openLibrary }) {
+    const { t } = useTranslation('scenario', { keyPrefix: 'add' });
+    const [form] = Form.useForm();
+    const nameInput = useRef(null);
+    const [open, setOpen] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const policy = Form.useWatch('degradePolicy', form);
 
-class AddScenario extends React.Component{
-
-	constructor(props){
-		super(props);
-
-		this.state={
-			open:false,
-			label:'',
-			degradePolicy:'FAIL_CLOSED'
-		}
-	}
-
-    handleChange=(e)=>{
-        const { t } = this.props;
-		var tData = this.props.tData.some((item)=>{
-			if(item.label===e.target.value){
-				return true;
-			};
-		});
-		if(tData){
-			Modal.error({
-				title: t('scenario:add.msg.duplicateTitle'),
-				content: t('scenario:add.msg.duplicate'),
-			});
-		}
-        var name = e.target.name;
-        var value = e.target.value;
-        var state = this.state;
-        state[name] = trim(value);
-        this.setState(state);
+    async function createScenario({ label, degradePolicy }) {
+        if (saving) return;
+        const payload = {
+            label: label.trim(), degradePolicy,
+            scenarioName: '', entityName: '', entryName: '', referenceDate: '',
+        };
+        setSaving(true);
+        try {
+            await FetchUtil('/scenario', 'PUT', JSON.stringify(payload), () => {
+                message.success(t('msg.success'));
+                setOpen(false);
+                reload();
+            });
+        } finally {
+            setSaving(false);
+        }
     }
 
-	showModal=()=>{
-		this.setState({
-			open:true,
-			label:'',
-		});
-	}
-
-	handleSubmit=(validated)=>{
-		const { t } = this.props;
-		if(!validated){
-			Modal.error({
-			    title: t('scenario:add.msg.submitFailedTitle'),
-			    content: t('scenario:add.msg.submitFailedContent'),
-			  });
-		}
-		else{
-			var param={};
-	        param.scenarioName='';
-	        param.label=this.state.label;
-	        param.entityName='';
-	        param.entryName='';
-	        param.referenceDate='';
-	        param.degradePolicy=this.state.degradePolicy;
-	        
-			FetchUtil('/scenario/','PUT',JSON.stringify(param),
-		    	(data) => {
-		    		if(data.success){
-		    			message.success(t('scenario:add.msg.success'));
-		    		}else{
-		    			message.error(data.msg);
-		    		}
-	            this.setState({
-	            	open:false
-	            });
-	            this.props.reload();
-	        });
-	}
+    return (
+        <>
+            <Button icon={<PlusOutlined />} onClick={() => setOpen(true)} type="primary">{t('action.open')}</Button>
+            <Modal
+                className="create-scenario" centered width={536} destroyOnHidden
+                title={<span className="create-heading"><BlockOutlined />{t('title')}</span>}
+                open={open} onCancel={() => setOpen(false)} onOk={form.submit}
+                afterOpenChange={visible => { if (visible) nameInput.current?.focus(); }}
+                okText={t('action.create')} confirmLoading={saving}
+                closable={!saving} keyboard={!saving} maskClosable={!saving}
+                cancelButtonProps={{ disabled: saving }}
+                footer={(props) => {
+                    const { CancelBtn, OkBtn } = props;
+                    return (
+                    <div className="create-actions">
+                        <Button type="link" icon={<ApartmentOutlined />} disabled={saving}
+                            onClick={() => { setOpen(false); openLibrary(); }}>
+                            {t('action.template')}
+                        </Button>
+                        <CancelBtn /><OkBtn />
+                    </div>
+                    );
+                }}
+            >
+                <Form form={form} layout="vertical" preserve={false} disabled={saving}
+                    initialValues={{ degradePolicy: 'FAIL_CLOSED' }} onFinish={createScenario}
+                    onFinishFailed={() => nameInput.current?.focus()}>
+                    <Form.Item name="label" label={t('form.scenarioName')} validateFirst validateTrigger="onBlur"
+                        rules={[
+                            // Only require a name on submit. Users may choose the policy first.
+                            { required: true, whitespace: true, validateTrigger: [], message: t('validate.label.required') },
+                            { transform: value => value?.trim(), pattern: /^[\u4e00-\u9fa5 \w]{2,20}$/, message: t('validate.label.pattern') },
+                            { validator: (_, value) => value && tData.some(row => row.label === value.trim())
+                                ? Promise.reject(new Error(t('msg.duplicate'))) : Promise.resolve() },
+                        ]}>
+                        <Input ref={nameInput} name="label" autoComplete="off" size="large" showCount maxLength={20}
+                            placeholder={t('form.placeholder')} />
+                    </Form.Item>
+                    <Form.Item name="degradePolicy" label={t('form.degradePolicy')} className="policy-field">
+                        <Radio.Group className="policy-options" aria-label={t('form.degradePolicy')}>
+                            {policies.map(({ value, key }) => (
+                                <Radio key={value} value={value} className="policy-choice">
+                                    <span className="policy-title">{t(`option.${key}`)}<code>{value}</code></span>
+                                    <span className="policy-detail">{t(`tip.${key}`)}</span>
+                                </Radio>
+                            ))}
+                        </Radio.Group>
+                    </Form.Item>
+                    {policy === 'FAIL_OPEN' && <Alert type="warning" showIcon message={t('tip.degradeOpenHelp')} />}
+                </Form>
+            </Modal>
+        </>
+    );
 }
-
-	handleCancel=()=>{
-		this.setState({
-			open:false
-		})
-	}
-
-	render(){
-		const { t } = this.props;
-		const formItemLayout = {
-            labelCol: { span: 6 },
-            wrapperCol: { span: 16 },
-        };
-
-        let validate={
-			label:{
-				help:'',
-				status:'success'
-			}
-        };
-        let isValidated=true;
-
-		if(!this.state.label){
-			validate.label.help=t('scenario:add.validate.label.required');
-			validate.label.status='warning';
-			isValidated=false;
-		}else {
-			let reg = /^[\u4e00-\u9fa5 \w]{2,20}$/;
-			let label = this.state.label;
-			if(!reg.test(label)){
-				validate.label.help=t('scenario:add.validate.label.pattern');
-				validate.label.status='error';
-				isValidated=false;
-			}
-		}
-
-		return (
-			<span>
-				<Button icon={<PlusOutlined />} onClick={this.showModal} type="primary">{t('scenario:add.action.open')}</Button>
-				<Modal title={t('scenario:add.title')} open={this.state.open} onOk={this.handleSubmit.bind(this,isValidated)} onCancel={this.handleCancel}>
-                    <Form>
-						<div style={{color:'var(--muted)', marginBottom:12, fontSize:12}}>{t('scenario:add.tip.libraryHint')}</div>
-						<FormItem {...formItemLayout} label={t('scenario:add.form.degradePolicy')}
-							help={this.state.degradePolicy==='FAIL_OPEN'?t('scenario:add.tip.degradeOpenHelp'):''}>
-							<Radio.Group value={this.state.degradePolicy}
-								onChange={(e)=>this.setState({degradePolicy:e.target.value})}>
-								<Radio value="FAIL_CLOSED">{t('scenario:add.option.failClosed')}</Radio>
-								<Radio value="FAIL_OPEN">{t('scenario:add.option.failOpen')}</Radio>
-							</Radio.Group>
-						</FormItem>
-						<FormItem required={true} {...formItemLayout} label={t('scenario:add.form.scenarioName')} help={validate.label.help} validateStatus={validate.label.status}>
-							<Row>
-								<Col span={20}>
-                            		<Input size="large" type="text" name="label" value={this.state.label} onChange={this.handleChange}/>
-                            	</Col>
-                            	<Col span={2} offset={1}>
-		                            <Tooltip placement="right" title={t('scenario:add.tip.scenarioName')}>
-		                            	<QuestionCircleOutlined style={{fontSize:16}} />
-		                            </Tooltip>
-                            	</Col>
-                            </Row>
-                        </FormItem>
-
-                    </Form>
-                </Modal>
-            </span>    
-		);
-	}
-
-}
-
-export default withTranslation()(AddScenario);

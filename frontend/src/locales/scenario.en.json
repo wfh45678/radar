@@ -200,35 +200,34 @@
   "add": {
     "title": "Create Scenario",
     "action": {
-      "open": "Create Scenario"
+      "open": "Create Scenario",
+      "create": "Create",
+      "template": "Use a template"
     },
     "msg": {
-      "duplicateTitle": "Notice",
-      "duplicate": "Scenario name already exists",
-      "submitFailedTitle": "Submission Failed",
-      "submitFailedContent": "Please check the form inputs",
-      "success": "Added"
+      "duplicate": "This name is already in use. Choose another name.",
+      "success": "Scenario created"
     },
     "validate": {
       "label": {
         "required": "Please enter the scenario name",
-        "pattern": "Please enter a valid scenario name as prompted"
+        "pattern": "Use 2–20 Chinese characters, English letters, digits, spaces or underscores."
       }
     },
     "form": {
-      "degradePolicy": "Degrade policy:"
+      "scenarioName": "Scenario name",
+      "placeholder": "e.g. Payment risk",
+      "degradePolicy": "Fallback policy"
     },
     "tip": {
-      "scenarioName": "Scenario display name, usually Chinese, e.g. \"Registration\"",
-      "template": "It is recommended to create a scenario from a template in one click; you can create your own once familiar",
-      "libraryHint": "For ready-made scenarios, create official templates from the Template Library",
-      "degradeOpenHelp": "CAUTION: FAIL_OPEN passes events through on dependency failure — risk of missed fraud; only for UX-first scenarios"
+      "failClosed": "Reject the request if a required service fails.",
+      "failOpen": "Allow the request if a required service fails.",
+      "degradeOpenHelp": "High-risk requests may pass during outages. Confirm this risk is acceptable."
     },
     "option": {
-      "failClosed": "Fail closed (default)",
-      "failOpen": "Fail open (pass-through)"
-    },
-    "degradePolicy": "Degrade policy:"
+      "failClosed": "Fail closed",
+      "failOpen": "Fail open"
+    }
   },
   "edit": {
     "title": "Edit Scenario",

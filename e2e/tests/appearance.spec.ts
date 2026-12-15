@@ -95,3 +95,43 @@ test('登录页与控制台共用主题，切换后弹窗和图表可用', async
   await expect(page.locator('#echartsMain canvas')).toBeVisible();
   await expect(page.locator('#table')).toContainText('单笔交易金额');
 });
+
+test('新建场景显示本地化名称，校验后提交所选策略', async ({ page }) => {
+  const requests: unknown[] = [];
+  await page.route('**/services/v1/scenario', route => {
+    if (route.request().method() === 'PUT') requests.push(route.request().postDataJSON());
+    const list = [{id:1, label:'交易风控', status:1, entityName:'userId'}];
+    return route.fulfill({json:{success:true, data:{page:{list}}}});
+  });
+  await page.route('**/services/v1/scenario/templates', route => route.fulfill({json:{success:true, data:{templates:[]}}}));
+  await page.goto('/#/scenarioList');
+  const open = page.getByRole('button', {name:/新建场景/});
+  await open.click();
+  const dialog = page.getByRole('dialog');
+  const name = dialog.getByRole('textbox', {name:'场景名称'});
+  const submit = dialog.getByRole('button', {name:'创建场景'});
+  await expect(name).toBeFocused();
+  await expect(dialog).not.toContainText('add.form.');
+  await dialog.getByText('失败放行').click();
+  await expect(dialog.getByRole('alert')).toContainText('高风险请求');
+  await expect(dialog).not.toContainText('请输入场景名');
+  await submit.click();
+  await expect(dialog).toContainText('请输入场景名');
+  await name.fill('交易风控');
+  await submit.click();
+  await expect(dialog).toContainText('该名称已被使用');
+  expect(requests).toHaveLength(0);
+  await name.fill('支付风控');
+  await submit.click();
+  await expect(dialog).toBeHidden();
+  expect(requests).toEqual([expect.objectContaining({label:'支付风控', degradePolicy:'FAIL_OPEN'})]);
+  await open.click();
+  await expect(name).toHaveValue('');
+  await expect(dialog.getByRole('radio', {name:/失败即拒/})).toBeChecked();
+  await dialog.getByRole('button', {name:/从模板创建/}).click();
+  await expect(page.getByRole('dialog', {name:'官方模板库'})).toBeVisible();
+  await page.locator('.ant-modal-close:visible').last().click();
+  await page.getByTitle('Switch to English').click();
+  await page.getByRole('button', {name:/Create Scenario/}).click();
+  await expect(dialog.getByRole('textbox', {name:'Scenario name'})).toBeVisible();
+});
