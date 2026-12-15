@@ -38,6 +38,8 @@ public class InterceptorConfig implements WebMvcConfigurer {
                         "/services/v1/uploadInfo",
                         "/services/v1/getScore",
                         "/services/v1/syncStatus",
+                        // v7.4 标签回流（公开端点，ServiceTokenInterceptor 已覆盖可选校验）
+                        "/services/v1/syncLabel",
                         // 管理端免登录接口
                         "/services/v1/user/login",
                         "/services/v1/user/regist",
