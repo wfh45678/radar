@@ -6,6 +6,12 @@ spring:
       # v2.2 默认开启虚拟线程（需 JDK 21+，见 docs/plan-v2.2.md §4.2 压测对照；
       # 若 pinning 损益严重则回退为 virtual profile 可选开关）
       enabled: true
+  sys:
+    conf:
+      # 连字符键的环境变量桥接（@Value 连字符键不经 relaxed binding，需 yml 显式引用环境变量）
+      captcha-enabled: ${SYSCONF_CAPTCHA_ENABLED:true}
+      service-token: ${SYSCONF_SERVICE_TOKEN:}
+      es-retention-days: ${SYSCONF_ES_RETENTION_DAYS:0}
   flyway:
     # v7.4 起接管 MySQL schema 增量（src/main/resources/db/migration/）；
     # 全量基线仍为 sql/radar-init.sql（compose / Testcontainers initdb 导入，schema+种子），
