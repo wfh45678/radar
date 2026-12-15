@@ -2,6 +2,28 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [8.0.0] - 2026-12-15
+
+> **视觉升级版**：管理端全面品牌视觉焕新——5 主题系统（跨标签同步/跟随系统明暗）、
+> 登录页重设计、场景列表与新建场景对话框重设计。UI 大改版，功能与 API 零变更。
+
+### Added（功能）
+
+- **主题系统**：极光蓝/松石绿/鸢尾紫/深空黑/跟随系统（明暗）5 主题，顶栏一键切换——
+  data-theme 属性驱动、跨标签同步、响应系统明暗切换、切换保留表单值；Brand/RadarArt
+  品牌视觉组件
+- **登录页重设计**：欢迎语/副标题/验证码刷新与重试提示、RadarArt 雷达视觉主视觉
+- **场景列表增强**：状态筛选（全部/已启用/已停用/待构建）与名称搜索、空态文案
+- **新建场景对话框重设计**：「创建场景」/「从模板创建」入口、决策降级策略 radio 提示
+  直白化（「依赖服务异常时，拒绝本次请求」）
+- **e2e**：appearance.spec.ts 主题切换测试（直连 Vite 无需账号，覆盖主题保留表单值/
+  跨标签同步/系统明暗响应）
+
+### Fixed（缺陷）
+
+- 新建场景弹窗 footer 改数组形式——antd footer 函数签名的 {CancelBtn,OkBtn} 解构
+  在运行时得 undefined（React #130），改全版本稳定的数组+手写按钮
+
 ## [7.4.0] - 2026-12-15
 
 > **What's new**: The first open-source risk engine to turn "are these rules
