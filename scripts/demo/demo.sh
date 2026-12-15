@@ -46,18 +46,18 @@ curl -sf -X POST -H "$AUTH" "$BASE_URL/services/v1/scenario/build/$SCENARIO_ID" 
 curl -sf -X POST -H "$AUTH" "$BASE_URL/services/v1/scenario/enable/$SCENARIO_ID" > /dev/null
 echo "built and enabled"
 
-echo "==> [4/6] Send sample events (2 normal + 1 high-amount fraud-like)"
+echo "==> [4/6] Send 5 sample events (same IP/device -> aggregate accumulates -> rules fire on later events)"
 NOW_MS=$(( $(date +%s) * 1000 ))
-for i in 1 2 3; do
-  if [ "$i" = 3 ]; then AMOUNT=5000; IP="45.12.33.7"; else AMOUNT=200; IP="223.104.3.66"; fi
+for i in 1 2 3 4 5; do
   REQ_ID="demo-$NOW_MS-$i"
   RESP=$(curl -sf -X POST "$BASE_URL/services/v1/upload" -H "Content-Type: application/json" -d "{
     \"guid\": \"$SCENARIO_GUID\",
     \"reqId\": \"$REQ_ID\",
     \"jsonInfo\": {\"eventId\":\"$REQ_ID\",\"eventTime\":$NOW_MS,\"userId\":\"demo-$i\",
-      \"amount\":$AMOUNT,\"userIP\":\"$IP\",\"deviceId\":\"demo-device\",\"mobile\":\"13800138000\"}
+      \"amount\":300,\"userIP\":\"223.104.3.66\",\"deviceId\":\"demo-device\",\"mobile\":\"13800138000\"}
   }")
-  echo "  sent $REQ_ID: $(echo "$RESP" | head -c 120)..."
+  RISK=$(echo "$RESP" | grep -o '"risk":"[a-z]*"' | head -1)
+  echo "  sent $REQ_ID: ${RISK:-}"
 done
 
 echo "==> [5/6] Push one label (FRAUD_CONFIRMED on the high-amount event)"
