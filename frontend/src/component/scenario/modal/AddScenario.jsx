@@ -47,18 +47,20 @@ export default function AddScenario({ tData, reload, openLibrary }) {
                 okText={t('action.create')} confirmLoading={saving}
                 closable={!saving} keyboard={!saving} maskClosable={!saving}
                 cancelButtonProps={{ disabled: saving }}
-                footer={(props) => {
-                    const { CancelBtn, OkBtn } = props;
-                    return (
-                    <div className="create-actions">
-                        <Button type="link" icon={<ApartmentOutlined />} disabled={saving}
-                            onClick={() => { setOpen(false); openLibrary(); }}>
-                            {t('action.template')}
-                        </Button>
-                        <CancelBtn /><OkBtn />
-                    </div>
-                    );
-                }}
+                footer={[
+                    <Button key="template" type="link" icon={<ApartmentOutlined />} disabled={saving}
+                        onClick={() => { setOpen(false); openLibrary(); }}>
+                        {t('action.template')}
+                    </Button>,
+                    <Button key="cancel" disabled={saving}
+                        onClick={() => { setOpen(false); }}>
+                        {t('common:cancel')}
+                    </Button>,
+                    <Button key="ok" type="primary" loading={saving}
+                        onClick={form.submit}>
+                        {t('action.create')}
+                    </Button>,
+                ]}
             >
                 <Form form={form} layout="vertical" preserve={false} disabled={saving}
                     initialValues={{ degradePolicy: 'FAIL_CLOSED' }} onFinish={createScenario}
