@@ -161,7 +161,7 @@ class Field extends React.Component{
                     	<EditField scenarioId={this.props.params.id} indexedAll={this.state.indexedAll} row={r} reload={this.fetchTableData}/>
                         <span className="ant-divider"></span>
                         <Popconfirm placement="bottomRight" title={t('field:list.deleteConfirm')} onConfirm={this.deleteModel.bind(this,r.id)}>
-                            <Tooltip title={t('field:list.delete')}><a style={{color:'#FD5B5B'}}>{t('field:list.delete')}</a></Tooltip>
+                            <Tooltip title={t('field:list.delete')}><a style={{color:'var(--danger)'}}>{t('field:list.delete')}</a></Tooltip>
                         </Popconfirm>
                     </span>
                 );
@@ -171,7 +171,7 @@ class Field extends React.Component{
         return (
                     <div className="ant-layout-content">
                         <div id="header">
-                            <Form  inline="true">
+                            <Form layout="inline">
                                 <FormItem label={t('field:list.fieldNameLabel')}>
                                     <Input value={this.state.fieldName} name="fieldName" id="blue" onChange={this.handleChange}/>
                                 </FormItem>                                

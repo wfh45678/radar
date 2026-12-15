@@ -1,6 +1,6 @@
 import React from 'react';
-import {Card,Form,Input,Button,Alert,Col,message,Modal} from 'antd';
-import {LockOutlined} from '@ant-design/icons';
+import {Form,Input,Button,Alert,Modal} from 'antd';
+import {LockOutlined, UserOutlined, SafetyCertificateOutlined, ReloadOutlined, ArrowRightOutlined, ExportOutlined} from '@ant-design/icons';
 import {withTranslation} from 'react-i18next';
 
 const FormItem = Form.Item;
@@ -9,11 +9,12 @@ import './Login.less';
 import {fetchVersion} from './utils/fetchUtil';
 import {trim} from './utils/validateUtil';
 import Register from './register';
+import Brand from './common/Brand';
+import RadarArt from './common/RadarArt';
+import ThemeSwitch from './common/ThemeSwitch';
 import LangSwitch from './common/LangSwitch';
 
 class Login extends React.Component{
-
-    captchaRef = React.createRef();
 
     state={
         username:'',
@@ -21,20 +22,18 @@ class Login extends React.Component{
         captcha:'',
         rd:Math.random(),
 
+        submitting:false,
         showMsg:false,
         msg:''
     }
 
     handleChange=(e)=>{
-        var name = e.target.name;
-        var value = e.target.value;
-        var state = this.state;
-        state[name] = trim(value);
-        this.setState(state);
+        this.setState({[e.target.name]:trim(e.target.value), showMsg:false});
     }
 
-    handleLogin=()=>{
+    handleLogin=async ()=>{
         const { t } = this.props;
+        if (this.state.submitting) return;
         if(!this.state.username){
             this.setState({
                 showMsg:true,
@@ -61,92 +60,85 @@ class Login extends React.Component{
         formData.append("loginName",this.state.username);
         formData.append("passwd",this.state.password);
         formData.append("captcha",this.state.captcha);
-        const hide = message.loading(t('common:loading'), 0);
-        fetch(fetchVersion+'/user/login',{credentials: 'include',method: 'POST',
-	        headers:{'X-Lang': this.props.i18n.language === 'en' ? 'en' : 'zh'},
-	        body:formData})
-	        .then((res) => {
-	        	hide();
-	        	if(res.ok){
-		            return res.json();
-	            }
-	            else{
-	            	Modal.error({
-				    	title: t('common:error.title'),
-				    	content: t('common:error.content'),
-				 	});
-	            }
-	        })
-	        .then((data)=>{
-                if(data.success){
-                    localStorage.setItem('x-auth-token',data.data['x-auth-token'])
-                    window.location.href="#/scenarioList";
-                }
-                else{
-                    this.captchaRef.current.click();
-                    this.setState({
-                        msg:data.msg,
-                        showMsg:true
-                    });
-                }
-            })
-	        .catch((e) => {
-	            console.log(e.message);
-	        });
-
-    }
-
-    handleClick=(event)=>{
-        this.setState({
-            rd:Math.random()
-        })
-    }
-
-    handleKeyDown=(event)=>{
-        if(event.keyCode==13){
-            this.handleLogin();
+        this.setState({submitting:true, showMsg:false});
+        try {
+            const response = await fetch(fetchVersion+'/user/login', {
+                credentials: 'include', method: 'POST',
+                headers: {'X-Lang': this.props.i18n.language === 'en' ? 'en' : 'zh'},
+                body: formData,
+            });
+            if (!response.ok) throw new Error(response.statusText);
+            const data = await response.json();
+            if (data.success) {
+                localStorage.setItem('x-auth-token',data.data['x-auth-token']);
+                window.location.href = '#/scenarioList';
+            } else {
+                this.handleClick();
+                this.setState({msg:data.msg, showMsg:true});
+            }
+        } catch {
+            Modal.error({title:t('common:error.title'), content:t('common:error.content')});
+        } finally {
+            this.setState({submitting:false});
         }
+    }
+
+    handleClick=()=>{
+        this.setState({
+            rd:Math.random(), captchaError:false, captcha:''
+        })
     }
 
     render(){
         const { t } = this.props;
-        const formItemLayout = {
-            labelCol: { span: 7 },
-            wrapperCol: { span: 13 },
-        };
-
+        const { username, password, captcha, captchaError, rd, showMsg, msg } = this.state;
         return (
-            <div className="middleBox" onKeyDown={this.handleKeyDown}>
-                <Card>
-                    <div style={{textAlign:"right",marginBottom:-30}}><LangSwitch/></div>
-                    <h2 style={{textAlign:"center",paddingBottom:10,borderBottom:"1px dashed #ececec"}}><LockOutlined />&nbsp;&nbsp;{t('common:app.title')}</h2>
-                    <Form layout="horizontal" style={{marginTop:30}}>
-                        <FormItem {...formItemLayout} label={t('common:login.username')}>
-                            <Input size="large" type="text" name="username" value={this.state.username} onChange={this.handleChange}/>
-                        </FormItem>
-                        <FormItem {...formItemLayout} label={t('common:login.password')}>
-                            <Input type="password" name="password" value={this.state.password} onChange={this.handleChange}/>
-                        </FormItem>
-
-                        <FormItem {...formItemLayout} label={t('common:login.captcha')} style={{marginBottom:12}}>
-                            <Col span={8}>
-                            <Input style={{width:60}} size="large" type="text" name="captcha" value={this.state.captcha} onChange={this.handleChange}/>
-                            </Col>
-                            <Col span={12}>
-                            <span><img id="captcha" ref={this.captchaRef} src={fetchVersion+"/common/getCaptcha?"+this.state.rd} onClick={this.handleClick}/> </span>
-                            </Col>
-                        </FormItem>
-
-                        <FormItem wrapperCol={{ span: 13, offset: 7 }}>
-                            <div style={this.state.showMsg?{display:"block"}:{display:"none"}}><Alert message={this.state.msg} type="error" /></div>
-                            <Button type="primary" onClick={this.handleLogin}>{t('common:login.loginBtn')}</Button> &nbsp;&nbsp;&nbsp;&nbsp;<Register/>
-                        </FormItem>
-                        <FormItem  wrapperCol={{ span: 13, offset: 5 }}>
-                            <span>Radar is open source licence</span>
-                        </FormItem>
-                    </Form>
-                </Card>
-            </div>
+            <main className="login-page">
+                <section className="login-visual">
+                    <Brand />
+                    <div className="login-intro">
+                        <div className="login-kicker">RISK DECISION ENGINE</div>
+                        <h1>{t('common:app.title')}</h1>
+                        <p>{t('common:login.tagline')}</p>
+                    </div>
+                    <RadarArt />
+                    <a className="source-link" href="https://gitee.com/freshday/radar" target="_blank" rel="noreferrer">
+                        Radar Open Source <ExportOutlined />
+                    </a>
+                </section>
+                <section className="login-panel">
+                    <div className="login-tools">
+                        <Brand /><ThemeSwitch /><LangSwitch />
+                    </div>
+                    <div className="login-box">
+                        <h2>{t('common:login.heading')}</h2>
+                        <p>{t('common:login.intro')}</p>
+                        <Form layout="vertical" size="large" onFinish={this.handleLogin}>
+                            <FormItem label={t('common:login.username')} htmlFor="login-user">
+                                <Input id="login-user" prefix={<UserOutlined />} autoComplete="username"
+                                    placeholder={t('common:login.pleaseUsername')} name="username" value={username} onChange={this.handleChange} />
+                            </FormItem>
+                            <FormItem label={t('common:login.password')} htmlFor="login-password">
+                                <Input.Password id="login-password" prefix={<LockOutlined />} autoComplete="current-password"
+                                    placeholder={t('common:login.pleasePassword')} name="password" value={password} onChange={this.handleChange} />
+                            </FormItem>
+                            <FormItem label={t('common:login.captcha')} htmlFor="login-captcha">
+                                <div className="captcha-row">
+                                    <Input id="login-captcha" prefix={<SafetyCertificateOutlined />} autoComplete="off"
+                                        placeholder={t('common:login.pleaseCaptcha')} name="captcha" value={captcha} onChange={this.handleChange} />
+                                    <button type="button" className="captcha-button" onClick={this.handleClick} title={t('common:login.refresh')} aria-label={t('common:login.refresh')}>
+                                        {captchaError ? t('common:login.retry') : <img id="captcha" src={fetchVersion+"/common/getCaptcha?"+rd} onError={()=>this.setState({captchaError:true})} alt={t('common:login.captcha')} />}
+                                        <ReloadOutlined />
+                                    </button>
+                                </div>
+                            </FormItem>
+                            {showMsg && <Alert message={msg} type="error" showIcon />}
+                            <Button type="primary" block htmlType="submit" loading={this.state.submitting}>{t('common:login.loginBtn')} <ArrowRightOutlined aria-hidden="true" /></Button>
+                        </Form>
+                        <div className="login-register">{t('common:login.newUser')}<Register /></div>
+                    </div>
+                </section>
+            </main>
         );
     }
 }

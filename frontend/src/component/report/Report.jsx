@@ -1,7 +1,7 @@
 import React from 'react';
-import {Breadcrumb, Menu, Form, Select} from 'antd';
+import {Empty, Menu, Form, Select} from 'antd';
 import {FileTextOutlined, PushpinOutlined, SafetyCertificateOutlined, FundViewOutlined, DashboardOutlined, PieChartOutlined, ExperimentOutlined} from '@ant-design/icons';
-import {withTranslation,Trans} from 'react-i18next';
+import {withTranslation} from 'react-i18next';
 
 const FormItem=Form.Item;
 
@@ -14,7 +14,6 @@ class Report extends React.Component{
 		super(props);
 
 		this.state={
-			current:'',
 
             scenarioList:[],
             scenarioId:'',
@@ -25,11 +24,8 @@ class Report extends React.Component{
 	}
 
 	handleClick=(e)=>{
-		window.location.href='/#/'+e.key;
-		this.setState({
-			current:e.key
-		})
-	}
+        window.location.hash = `/${e.key}`;
+    }
 
     handleSelect=(name,value)=>{
         let state=this.state;
@@ -57,34 +53,8 @@ class Report extends React.Component{
     }
 
     componentDidMount(){
-        let key='';
-        let scenarioId='';
-        switch(this.props.location.pathname.split('/')[1]){
-            case 'event':
-                key='event';break;
-            case 'graph':
-                key='graph';break;
-            case 'ruleid':
-                key='event';
-                scenarioId=this.props.location.pathname.split('/')[2];
-                break;
-            case 'health':
-                key='health';break;
-            case 'anomaly':
-                key='anomaly';break;
-            case 'watch':
-                key='watch';break;
-            case 'backtest':
-                key='backtest';break;
-            case 'label-effect':
-                key='label-effect';break;
-            case 'dashboard':
-                key='dashboard';break;
-        }
-        this.setState({
-            current:key
-        });
-
+        const [, page, id] = this.props.location.pathname.split('/');
+        const scenarioId = page === 'ruleid' ? id : '';
         FetchUtil('/scenario/list','GET',{},
             (data) => {
                 this.setState({
@@ -112,7 +82,7 @@ class Report extends React.Component{
     getItems=()=>{
         const { t } = this.props;
         if(this.state.scenarioId==''){
-            return t('report:layout.selectScenario');
+            return <Empty description={t('report:layout.selectScenario')} />;
         }
         // 原 rr3 cloneElement 注入子页 props，router 6/7 下走 Outlet context
         const ctx={
@@ -128,23 +98,22 @@ class Report extends React.Component{
 
 	render() {
         const { t } = this.props;
+        const page = this.props.location.pathname.split('/')[1];
         return (
             <div className="ant-layout-wrapper">
-                <div className="ant-layout-breadcrumb">
-                    <Breadcrumb items={[t('report:layout.breadcrumb.home'), t('report:layout.breadcrumb.reports')]}/>
-                </div>
-                <div className="ant-layout-container">
-                    <div style={{lineHeight:"46px",padding:"0 20px 0",margin:"0 24px",borderBottom:"1px solid #e9e9e9"}}>
-                        <Form layout="inline">
+                <div className="page-heading">
+                    <h1>{t('report:layout.breadcrumb.reports')}</h1>
+                    <Form layout="inline">
                             <FormItem label={t('report:layout.scenarioLabel')}>
-                                <Select dropdownMatchSelectWidth={false} value={this.state.scenarioId} onChange={this.handleSelect.bind(this,'scenarioId')} style={{width:100}}
+                                <Select popupMatchSelectWidth={false} value={this.state.scenarioId} onChange={this.handleSelect.bind(this,'scenarioId')} style={{width:200}}
                                     options={this.state.scenarioList.map((info)=>({label:info.label, value:info.id+''}))}
                                 />
                             </FormItem>
-                        </Form>
-                    </div>
-                    <div className="ant-layout-header" style={{padding:"0 24px 24px"}}>
-                        <Menu onClick={this.handleClick} selectedKeys={[this.state.current]} mode="horizontal"
+                    </Form>
+                </div>
+                <div className="ant-layout-container">
+                    <div className="workspace-menu">
+                        <Menu onClick={this.handleClick} selectedKeys={[page === 'ruleid' ? 'event' : page]} mode="horizontal"
                             items={[
                               { key:'event', label:<><FileTextOutlined />{t('report:layout.menu.event')}</> },
                               { key:'graph', label:<><PushpinOutlined />{t('report:layout.menu.graph')}</> },

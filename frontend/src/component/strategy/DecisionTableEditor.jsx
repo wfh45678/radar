@@ -182,7 +182,7 @@ class DecisionTableEditor extends Component{
                     <Tag color={typeInfo.color} style={{marginLeft:12}}>{t('strategy:type.'+typeInfo.value)}</Tag>
                     <span style={{fontSize:18,fontWeight:'bold',marginLeft:8}}>{this.state.strategy.strategyName}</span>
                     <Tooltip title={<span>{t('strategy:table.tip.flow')}</span>}>
-                        <QuestionCircleOutlined style={{marginLeft:8,color:'#999'}}/>
+                        <QuestionCircleOutlined style={{marginLeft:8,color:'var(--muted)'}}/>
                     </Tooltip>
                     <span style={{float:'right'}}>
                         <Button icon={<HistoryOutlined/>} onClick={()=>this.setState({historyOpen:true})}>{t('strategy:table.btn.history')}</Button>

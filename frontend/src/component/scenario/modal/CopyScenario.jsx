@@ -122,7 +122,7 @@ class CopyScenario extends React.Component{
 
 		return (
 			<span>
-				<Tooltip title={t('scenario:copy.action.tip')} onClick={this.showModal}><a>{t('scenario:copy.action.open')}</a></Tooltip>
+				<Tooltip title={t('scenario:copy.action.tip')}><button type="button" className="text-action" onClick={this.showModal}>{t('scenario:copy.action.open')}</button></Tooltip>
 				<Modal title={t('scenario:copy.title')} open={this.state.open} onOk={this.handleSubmit.bind(this,isValidated)} onCancel={this.handleCancel}>
                     <Form>
                     	<FormItem {...formItemLayout} label={t('scenario:copy.form.origin')}>

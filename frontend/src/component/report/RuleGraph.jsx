@@ -1,8 +1,12 @@
 import React from 'react';
-import {Form,Button,Table,Pagination,Input,Select,Modal,DatePicker,Cascader} from 'antd';
+import {Form,Button,Table,Select,DatePicker} from 'antd';
 import { Link } from 'react-router';
-import {withTranslation,Trans} from 'react-i18next';
-import * as echarts from 'echarts';
+import {withTranslation} from 'react-i18next';
+import * as echarts from 'echarts/core';
+import {BarChart} from 'echarts/charts';
+import {GridComponent, LegendComponent, TooltipComponent} from 'echarts/components';
+import {CanvasRenderer} from 'echarts/renderers';
+import {ThemeContext} from '../../appearance';
 import dayjs from 'dayjs';
 
 
@@ -11,9 +15,11 @@ const RangePicker = DatePicker.RangePicker;
 
 import {FetchUtil} from '../utils/fetchUtil';
 import {withOutletCtx} from '../utils/routerUtil';
-import {trim} from '../utils/validateUtil';
+echarts.use([BarChart, GridComponent, LegendComponent, TooltipComponent, CanvasRenderer]);
 
 class RuleGraph extends React.Component{
+    static contextType = ThemeContext;
+    chartRef = React.createRef();
 
 	
 	constructor(props){
@@ -62,29 +68,17 @@ class RuleGraph extends React.Component{
     }
 
     componentDidMount=()=>{
-    	this.fetchTableData(this.props.scenarioId);
+        this.chart = echarts.init(this.chartRef.current);
+        this.observer = new ResizeObserver(() => this.chart.resize());
+        this.observer.observe(this.chartRef.current);
+        this.fetchTableData(this.props.scenarioId);
     }
 
-    handleSelect=(name,value)=>{
-    	var state = this.state;
-        state[name] = trim(value);
-        this.setState(state);
- 		let param={};
-        param.beginTime=this.state.beginTime.format('YYYY-MM-DD HH:mm:ss');
-        param.endTime=this.state.endTime.format('YYYY-MM-DD HH:mm:ss');
-		FetchUtil('/rule/hitsSort/'+value,'POST',JSON.stringify(param),
-			(data) => {
-				console.log(data.data.hits);
-				this.setState({
-					countList:data.data.hits.map((hit)=>{return hit.count}),
-					ruleLabelList:data.data.hits.map((hit)=>{return hit.ruleLable}),
-					tData:data.data.hits
-				});
-
-				this.setState({loading:false});
-			}
-		);
+    componentWillUnmount() {
+        this.observer.disconnect();
+        this.chart.dispose();
     }
+
     handleSearch = () => {
         this.setState({loading:true});
  		this.fetchTableData(this.props.scenarioId);
@@ -145,15 +139,15 @@ class RuleGraph extends React.Component{
 				<div id="serachCond">
                         <Form layout="inline">
                             <FormItem label={t('report:graph.filter.timeLabel')}>
-								<Select dropdownMatchSelectWidth={false} showSearch placeholder={t('report:graph.filter.rangePlaceholder')} value={this.state.rangeSelect} onChange={this.handleChangeDate} style={{width:100,marginRight:10}}
+								<Select popupMatchSelectWidth={false} showSearch placeholder={t('report:graph.filter.rangePlaceholder')} value={this.state.rangeSelect} onChange={this.handleChangeDate} style={{width:100,marginRight:10}}
 						options={[{label:t('report:graph.filter.range3d'), value:'-3'},{label:t('report:graph.filter.range7d'), value:'-7'},{label:t('report:graph.filter.range1m'), value:'-1'}]}
 					/>
-                            	<RangePicker value={[this.state.beginTime,this.state.endTime]} showTime format="YYYY/MM/DD HH:mm:ss" onChange={this.handleCalendar} />
+                                <RangePicker allowClear={false} value={[this.state.beginTime,this.state.endTime]} showTime format="YYYY/MM/DD HH:mm:ss" onChange={this.handleCalendar} />
                             </FormItem>
                             <Button type="primary" onClick={this.handleSearch}>{t('report:graph.filter.search')}</Button>
                         </Form>
 					</div>
-            	<div id="echartsMain" style={{width:900,height:400}}></div>
+                <div id="echartsMain" ref={this.chartRef} style={{width:"100%",height:400}}></div>
             	<div id="table">
 					<Table
 						dataSource={this.state.tData}
@@ -169,47 +163,54 @@ class RuleGraph extends React.Component{
 		);
 	}
 
-	// componentDidUpdate 合并实现：scenarioId 变更重取数据 + echarts 重绘（见上方方法声明，
-	// 此处箭头字段会覆盖原型方法，因此两段逻辑都放在这里）
 	componentDidUpdate=(prevProps)=>{
 		const { t } = this.props;
 		if(prevProps && prevProps.scenarioId!=this.props.scenarioId){
 			this.fetchTableData(this.props.scenarioId);
 		}
-		// 基于准备好的dom元素，初始化echarts实例
-		let myChart = echarts.init(document.getElementById('echartsMain'));
-		// 绘制图表
-		myChart.setOption({
-			tooltip : {
+        const {accent, ink, line, muted, page} = this.context.palette;
+        this.chart.setOption({
+            color: [accent],
+            textStyle: {color: ink},
+            tooltip: {
+                backgroundColor: page,
+                borderColor: line,
+                textStyle: {color: ink},
 				trigger: 'axis',
 				axisPointer : {            // 坐标轴指示器，坐标轴触发有效
 					type : 'shadow'        // 默认为直线，可选为：'line' | 'shadow'
 				}
 			},
 			legend: {
+                textStyle: {color: ink},
 				data: [t('report:graph.hits')]
 			},
 			grid: {
 				left: '3%',
-				right: '4%',
+				right: 46,
 				bottom: '3%',
 				containLabel: true
 			},
 			xAxis:  {
-				type: 'value'
+				type: 'value',
+                axisLabel: {color: muted},
+                splitLine: {lineStyle: {color: line}}
 			},
 			yAxis: {
 				type: 'category',
+                axisLabel: {color: muted},
+                axisLine: {lineStyle: {color: line}},
 				data: this.state.ruleLabelList
 			},
 			series: [
 				{
 					name: t('report:graph.hits'),
 					type: 'bar',
-					stack: 'total',
+					barMaxWidth: 40,
+                    itemStyle: {borderRadius: [0, 6, 6, 0]},
 					label: {
 						show: true,
-						position: 'right'
+						position: 'right', color: ink
 					},
 					data: this.state.countList
 				}

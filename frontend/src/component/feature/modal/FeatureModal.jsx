@@ -360,7 +360,7 @@ class FeatureModal extends React.Component {
                             <Input name="comment" value={s.comment} onChange={this.handleChange} maxLength={128}/>
                         </FormItem>
 
-                        <div style={{borderTop: '1px dashed #ddd', margin: '8px 0 16px'}}></div>
+                        <div style={{borderTop: '1px dashed var(--line)', margin: '8px 0 16px'}}></div>
 
                         {(s.type === 'ENRICH' || s.type === 'MODEL') && (
                             <div>
@@ -437,7 +437,7 @@ class FeatureModal extends React.Component {
                                                         onChange={(e) => this.updateScopeCondition(i, 'value', e.target.value)}/>}
                                             </Col>
                                             <Col span={2}>
-                                                <a style={{color: '#FD5B5B'}} onClick={() => this.removeScopeCondition(i)}>{t('feature:modal.delete')}</a>
+                                                <a style={{color: 'var(--danger)'}} onClick={() => this.removeScopeCondition(i)}>{t('feature:modal.delete')}</a>
                                             </Col>
                                         </Row>
                                     ))}
@@ -474,7 +474,7 @@ class FeatureModal extends React.Component {
                                                 <Button size="small" onClick={() => this.updateOperand(i, 'const', o.const !== undefined ? o.column : '')}>
                                                     {o.const !== undefined ? t('feature:modal.toVariable') : t('feature:modal.toConstant')}
                                                 </Button>
-                                                {' '}<a style={{color: '#FD5B5B'}} onClick={this.removeOperand.bind(this, i)}>{t('feature:modal.delete')}</a>
+                                                {' '}<a style={{color: 'var(--danger)'}} onClick={this.removeOperand.bind(this, i)}>{t('feature:modal.delete')}</a>
                                             </Col>
                                         </Row>
                                     ))}

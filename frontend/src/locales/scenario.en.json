@@ -1,5 +1,10 @@
 {
   "list": {
+    "status": {"title":"Status", "all":"All", "active":"Active", "inactive":"Inactive", "pending":"Unbuilt"},
+    "search": "Search scenarios",
+    "noMatch": "No matching scenarios",
+    "empty": "No scenarios yet. Start with a template or import a scenario.",
+    "clear": "Clear filters",
     "msg": {
       "copied": "Copied!",
       "deleted": "Deleted!",
@@ -193,7 +198,7 @@
     "empty": "No templates available"
   },
   "add": {
-    "title": "Edit Scenario",
+    "title": "Create Scenario",
     "action": {
       "open": "Create Scenario"
     },

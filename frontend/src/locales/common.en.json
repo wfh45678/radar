@@ -7,7 +7,12 @@
   "app": {
     "title": "Risk Control Engine Admin"
   },
+  "theme": {
+    "title": "Theme", "blue": "Aurora Blue", "jade": "Jade", "violet": "Iris", "night": "Midnight", "auto": "System"
+  },
   "frame": {
+    "scenarios": "Scenarios",
+    "source": "Source code",
     "home": "Home",
     "reports": "Reports",
     "plugins": "Plugins",
@@ -30,6 +35,12 @@
     "notLoginContent": "Please return to the login page and sign in again"
   },
   "login": {
+    "heading": "Welcome back",
+    "intro": "Sign in to the Radar console",
+    "newUser": "New to Radar?",
+    "refresh": "Refresh captcha",
+    "retry": "Try again",
+    "tagline": "Manage scenarios and strategies. Track risk decisions in real time.",
     "username": "Username",
     "password": "Password",
     "captcha": "Captcha",

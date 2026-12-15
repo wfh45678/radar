@@ -148,7 +148,7 @@ class EditScenario extends React.Component{
 
 		return (
 			<span>
-				<Tooltip title={t('scenario:edit.action.open')} onClick={this.showModal}><a>{t('scenario:edit.action.open')}</a></Tooltip>
+				<Tooltip title={t('scenario:edit.action.open')}><button type="button" className="text-action" onClick={this.showModal}>{t('scenario:edit.action.open')}</button></Tooltip>
 				<Modal title={t('scenario:edit.title')} open={this.state.open} onOk={this.handleSubmit.bind(this,isValidated)} onCancel={this.handleCancel}>
                     <Form>
 						<FormItem required={true} {...formItemLayout} label={t('scenario:edit.form.scenarioName')} help={validate.label.help} validateStatus={validate.label.status}>

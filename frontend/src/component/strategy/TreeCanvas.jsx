@@ -6,9 +6,9 @@ const ZOOM_MIN=0.2, ZOOM_MAX=2;
 
 // 显示名经 i18n：渲染点用 t('strategy:treeCanvas.decision.' + key)（label 静态常量无法响应 languageChanged）
 const DECISIONS={
-    pass:{color:'#52c41a'},
-    review:{color:'#fa8c16'},
-    reject:{color:'#ff4d4f'}
+    pass:{color:'var(--success)'},
+    review:{color:'var(--warning)'},
+    reject:{color:'var(--danger)'}
 };
 
 const truncate=(s,n)=>{
@@ -152,7 +152,7 @@ class TreeCanvas extends Component{
         return (
             <g>
                 <rect x={x} y={y} width={w} height={18} rx={9} fill={color}/>
-                <text x={x+w/2} y={y+13} textAnchor="middle" fill="#fff" fontSize={11}>{text}</text>
+                <text x={x+w/2} y={y+13} textAnchor="middle" fill="var(--surface)" fontSize={11}>{text}</text>
             </g>
         );
     }
@@ -162,27 +162,27 @@ class TreeCanvas extends Component{
         const isLeaf=n.type==='LEAF';
         const decisionKey=(isLeaf&&DECISIONS[n.decision])?n.decision:'pass';
         const decision=isLeaf?{key:decisionKey,color:DECISIONS[decisionKey].color}:null;
-        const border=isLeaf?decision.color:'#1890ff';
+        const border=isLeaf?decision.color:'var(--accent)';
         const isRoot=n.id===this.props.rootId;
         return (
             <g key={n.id} transform={'translate('+pos.x+','+pos.y+')'}
                 onClick={(e)=>this.onNodeClick(e,n.id)} style={{cursor:'pointer'}}>
                 <rect width={NODE_W} height={NODE_H} rx={8}
-                    fill={selected?'#f9f0ff':'#fff'}
-                    stroke={selected?'#722ed1':(orphan?'#fa8c16':border)}
+                    fill={selected?'var(--tint)':'var(--surface)'}
+                    stroke={selected?'var(--accent)':(orphan?'var(--warning)':border)}
                     strokeWidth={selected?2.5:1.5}
                     strokeDasharray={orphan&&!selected?'5,3':undefined}/>
-                <text x={10} y={22} fontSize={13} fontWeight={600} fill="#262626">
+                <text x={10} y={22} fontSize={13} fontWeight={600} fill="var(--ink)">
                     {truncate(n.label||(isLeaf?t('strategy:treeCanvas.unnamedLeaf'):t('strategy:treeCanvas.unnamed')),14)}
                 </text>
-                {isRoot?this.renderPill(NODE_W-44,8,'#722ed1',t('strategy:treeCanvas.root')):null}
+                {isRoot?this.renderPill(NODE_W-44,8,'var(--accent)',t('strategy:treeCanvas.root')):null}
                 {isLeaf?(
                     <g>
                         {this.renderPill(10,32,decision.color,t('strategy:treeCanvas.decision.'+decision.key))}
-                        <text x={68} y={46} fontSize={12} fill="#8c8c8c">{t('strategy:treeCanvas.score', {n: n.score==null?0:n.score})}</text>
+                        <text x={68} y={46} fontSize={12} fill="var(--muted)">{t('strategy:treeCanvas.score', {n: n.score==null?0:n.score})}</text>
                     </g>
                 ):(
-                    <text x={10} y={46} fontSize={12} fill="#8c8c8c">{t('strategy:treeCanvas.condition')}{orphan?t('strategy:treeCanvas.orphan'):''}</text>
+                    <text x={10} y={46} fontSize={12} fill="var(--muted)">{t('strategy:treeCanvas.condition')}{orphan?t('strategy:treeCanvas.orphan'):''}</text>
                 )}
             </g>
         );
@@ -214,13 +214,13 @@ class TreeCanvas extends Component{
         return (
             <div ref={this.containerRef}
                 style={{position:'relative',width:'100%',height:520,overflow:'hidden',
-                    border:'1px solid #f0f0f0',borderRadius:4,
-                    background:'#fafafa',cursor:panning?'grabbing':'default'}}
+                    border:'1px solid var(--line)',borderRadius:4,
+                    background:'var(--page)',cursor:panning?'grabbing':'default'}}
                 onMouseMove={this.onMouseMove} onMouseUp={this.onMouseUp} onMouseLeave={this.onMouseUp}>
                 <div style={{position:'absolute',right:8,top:8,zIndex:2}}>
                     <button onClick={this.fitView}
-                        style={{padding:'2px 10px',fontSize:12,border:'1px solid #d9d9d9',
-                            borderRadius:4,background:'#fff',cursor:'pointer'}}>{t('strategy:treeCanvas.fitView')}</button>
+                        style={{padding:'2px 10px',fontSize:12,border:'1px solid var(--line)',
+                            borderRadius:4,background:'var(--surface)',cursor:'pointer'}}>{t('strategy:treeCanvas.fitView')}</button>
                 </div>
                 <svg width="100%" height="100%" style={{display:'block'}}>
                     <rect data-bg="1" x={-100000} y={-100000} width={200000} height={200000}
@@ -228,10 +228,10 @@ class TreeCanvas extends Component{
                     <g transform={'translate('+tx+','+ty+') scale('+scale+')'}>
                         {edges.map(e=>(
                             <g key={e.key}>
-                                <path d={e.d} fill="none" stroke="#bfbfbf" strokeWidth={1.5}/>
+                                <path d={e.d} fill="none" stroke="var(--muted)" strokeWidth={1.5}/>
                                 <rect x={e.lx-11} y={e.ly-10} width={22} height={17} rx={3}
-                                    fill="#fff" stroke={e.label===yesLabel?'#52c41a':'#ff7a45'} strokeWidth={1}/>
-                                <text x={e.lx} y={e.ly+2} textAnchor="middle" fontSize={11} fill="#595959">
+                                    fill="var(--surface)" stroke={e.label===yesLabel?'var(--success)':'var(--warning)'} strokeWidth={1}/>
+                                <text x={e.lx} y={e.ly+2} textAnchor="middle" fontSize={11} fill="var(--muted)">
                                     {e.label}
                                 </text>
                             </g>

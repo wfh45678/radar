@@ -201,7 +201,7 @@ class DistributionWatch extends Component{
                                     ))}
                                   </div>
                                 : null}
-                            {s.watchList.length===0?<span style={{color:'#999'}}>{t('report:watch.emptyCandidates')}</span>:null}
+                            {s.watchList.length===0?<span style={{color:'var(--muted)'}}>{t('report:watch.emptyCandidates')}</span>:null}
                         </div>
                     </Card>
                     {s.report

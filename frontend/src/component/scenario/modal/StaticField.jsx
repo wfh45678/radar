@@ -29,15 +29,17 @@ class StaticField extends React.Component{
 			fieldTypes:[]
 		}
 
+
+	}
+
+	showModal=()=>{
 		FetchUtil('/common/fieldtypes','GET','',
 	    	(data) => {
 	            this.setState({
 	            	fieldTypes:data.data.fields
 	            })
 	        });
-	}
 
-	showModal=()=>{
 		this.setState({
 			open:true,
 
@@ -273,7 +275,7 @@ class StaticField extends React.Component{
 
 		return (
 			<span>
-				<Tooltip title={t('scenario:staticField.action.create')}><a onClick={this.showModal}>{t('scenario:staticField.action.create')}</a></Tooltip>
+				<Tooltip title={t('scenario:staticField.action.create')}><button type="button" className="text-action" onClick={this.showModal}>{t('scenario:staticField.action.create')}</button></Tooltip>
 				<Modal title={t('scenario:staticField.title')} open={this.state.open} onOk={this.handleSubmit.bind(this,isValidated)} onCancel={this.handleCancel}>
                     <Form>
                         <FormItem required={true} {...formItemLayout} label={t('scenario:staticField.form.entityName')} help={validate.entityName.help} validateStatus={validate.entityName.status}>

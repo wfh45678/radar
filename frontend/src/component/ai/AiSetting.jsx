@@ -148,25 +148,22 @@ class AiSetting extends Component{
         const { t } = this.props;
         const s=this.state;
         return (
-            <div className="ant-layout-content">
-                <div className="ant-layout-header" style={{padding:"0 24px"}}>
-                    <span style={{fontWeight:'bold',fontSize:15}}>{t('ai:setting.title')}</span>
-                    <Tag color="purple" style={{marginLeft:8}}>v6.0</Tag>
-                </div>
-                <div style={{padding:24,maxWidth:880}}>
+            <div className="ant-layout-wrapper ai-settings">
+                <div className="page-heading"><h1>{t('ai:setting.title')}</h1></div>
+                <div className="ant-layout-container">
                     <Alert type="info" showIcon message={t('ai:setting.privacyNote')}/>
                     <Spin spinning={s.loading}>
                         <Card style={{marginTop:16}} title={<span>{t('ai:setting.accessTitle')}</span>}
                             extra={<Tag color={s.status?'green':'default'}>{s.status?t('ai:setting.statusOn'):t('ai:setting.statusOff')}</Tag>}>
                             <Row gutter={8}>
-                                <Col span={20}>
+                                <Col span={24}>
                                     <Card type="inner" title={t('ai:setting.endpoint')} style={{marginBottom:16}}>
                                         <Input addonBefore="BASE_URL" name="baseUrl" value={s.baseUrl}
                                             onChange={this.handleChange} style={{marginBottom:12}}
                                             placeholder={t('ai:setting.baseUrlPlaceholder')}/>
-                                        <div style={{marginBottom:12,display:'flex',gap:8,alignItems:'center'}}>
-                                            <span style={{flexShrink:0,fontSize:13,color:'#666'}}>{t('ai:setting.model')}</span>
-                                            <AutoComplete style={{flex:1}} value={s.model}
+                                        <div style={{marginBottom:12,display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
+                                            <span style={{flexShrink:0,fontSize:13,color:'var(--muted)'}}>{t('ai:setting.model')}</span>
+                                            <AutoComplete style={{flex:1,minWidth:120}} value={s.model}
                                                 options={s.modelOptions.map(v=>({value:v}))}
                                                 filterOption={(input,option)=>(option?option.value||'':'').toLowerCase().includes(input.toLowerCase())}
                                                 onChange={(v)=>this.setState({model:v})}
@@ -177,24 +174,24 @@ class AiSetting extends Component{
                                         <Input.Password addonBefore="API Key" name="plainApiKey"
                                             value={s.plainApiKey} onChange={this.handleChange}
                                             placeholder={s.apiKeyMasked?t('ai:setting.apiKeySaved',{mask:s.apiKeyMasked}):'sk-...'}/>
-                                        <div style={{color:'#999',marginTop:6,fontSize:12}}>
+                                        <div style={{color:'var(--muted)',marginTop:6,fontSize:12}}>
                                             {t('ai:setting.apiKeyHint')}
                                         </div>
                                     </Card>
                                     <Card type="inner" title={t('ai:setting.genParams')} style={{marginBottom:16}}>
-                                        <Row gutter={16}>
-                                            <Col span={6}>
+                                        <Row gutter={[16, 12]}>
+                                            <Col xs={24} sm={12} lg={6}>
                                                 <span>{t('ai:setting.timeout')}</span>
                                                 <InputNumber min={5000} max={600000} value={s.timeoutMs}
                                                     onChange={(v)=>this.setState({timeoutMs:v})}/>
                                             </Col>
-                                            <Col span={6}>
+                                            <Col xs={24} sm={12} lg={6}>
                                                 <span>{t('ai:setting.temperature')}</span>
                                                 <InputNumber min={0} max={2} step={0.1} value={s.temperature}
                                                     onChange={(v)=>this.setState({temperature:v})}/>
                                                 <Tooltip title={t('ai:setting.temperatureTip')}><QuestionCircleOutlined style={{marginLeft:4}}/></Tooltip>
                                             </Col>
-                                            <Col span={6}>
+                                            <Col xs={24} sm={12} lg={6}>
                                                 <span>{t('ai:setting.maxTokens')}</span>
                                                 <InputNumber min={64} max={8192} value={s.maxTokens}
                                                     onChange={(v)=>this.setState({maxTokens:v})}/>
@@ -202,25 +199,25 @@ class AiSetting extends Component{
                                         </Row>
                                     </Card>
                                     <Card type="inner" title={t('ai:setting.behavior')}>
-                                        <Row gutter={16}>
-                                            <Col span={8}>
+                                        <Row gutter={[16, 12]}>
+                                            <Col xs={24} md={8}>
                                                 {t('ai:setting.maskSensitive')}
                                                 <Switch checked={s.maskSensitive}
                                                     onChange={(v)=>this.setState({maskSensitive:v})}/>
                                                 <Tooltip title={t('ai:setting.maskTip')}><QuestionCircleOutlined style={{marginLeft:4}}/></Tooltip>
                                             </Col>
-                                            <Col span={8}>
+                                            <Col xs={24} md={8}>
                                                 {t('ai:setting.reasoning')}
                                                 <Switch checked={s.reasoning}
                                                     onChange={(v)=>this.setState({reasoning:v})}/>
                                                 <Tooltip title={t('ai:setting.reasoningTip')}><QuestionCircleOutlined style={{marginLeft:4}}/></Tooltip>
-                                                <span style={{color:'#999',marginLeft:4}}>{t('ai:setting.defaultOff')}</span>
+                                                <span style={{color:'var(--muted)',marginLeft:4}}>{t('ai:setting.defaultOff')}</span>
                                             </Col>
-                                            <Col span={8}>
+                                            <Col xs={24} md={8}>
                                                 {t('ai:setting.enable')}
                                                 <Switch checked={s.status}
                                                     onChange={(v)=>this.setState({status:v})}/>
-                                                <span style={{color:'#999',marginLeft:4}}>{t('ai:setting.disableHint')}</span>
+                                                <span style={{color:'var(--muted)',marginLeft:4}}>{t('ai:setting.disableHint')}</span>
                                             </Col>
                                         </Row>
                                     </Card>

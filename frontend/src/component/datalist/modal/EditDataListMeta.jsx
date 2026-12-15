@@ -146,7 +146,7 @@ class EditDataListMeta extends React.Component{
 							<span className="addRule" style={{display:"block",marginBottom:10}} onClick={this.addField}><PlusOutlined />&nbsp;{t('datalist:editMeta.modal.addField')}</span>
 						</Col>
 						}
-						{this.state.initialList.length ?<Col span={25} offset={2} style={{fontSize:14,marginBottom:10,color:'#f00'}}><span >{t('datalist:editMeta.modal.limitTip')}</span></Col>:<Col span={1} offset={1}>
+						{this.state.initialList.length ?<Col span={25} offset={2} style={{fontSize:14,marginBottom:10,color:'var(--danger)'}}><span >{t('datalist:editMeta.modal.limitTip')}</span></Col>:<Col span={1} offset={1}>
 							<Tooltip placement="right" title={t('datalist:editMeta.modal.limitTip')}>
 								<QuestionCircleOutlined style={{fontSize:16,marginBottom:10}}/>
 							</Tooltip>

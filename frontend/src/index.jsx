@@ -1,7 +1,8 @@
 import React, { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createHashRouter, RouterProvider, Navigate, Outlet, useParams } from 'react-router';
-import { ConfigProvider } from 'antd';
+import { Spin } from 'antd';
+import { AppearanceProvider } from './appearance';
 import zhCN from 'antd/locale/zh_CN';
 import enUS from 'antd/locale/en_US';
 import { useTranslation } from 'react-i18next';
@@ -45,7 +46,6 @@ import StrategyDetail from './component/strategy/StrategyDetail';
 
 import Report from './component/report/Report';
 import ListEvent from './component/report/ListEvent';
-import RuleGraph from './component/report/RuleGraph';
 import ListRule from './component/report/ListRule';
 import DashBoard from './component/report/dashboard';
 import ConfigCenter from './component/config/ConfigCenter';
@@ -61,6 +61,9 @@ import Index from './component/Index';
 import Login from './component/Login';
 
 import './main.less';
+
+// Keep the chart renderer off the login and scenario management pages.
+const RuleGraph = React.lazy(() => import('./component/report/RuleGraph'));
 
 function App() {
   return <Outlet />;
@@ -108,7 +111,7 @@ const router = createHashRouter([
             element: <Report />,
             children: [
               { path: 'event', element: <ListEvent /> },
-              { path: 'graph', element: <RuleGraph /> },
+              { path: 'graph', element: <React.Suspense fallback={<Spin />}><RuleGraph /></React.Suspense> },
               { path: 'rule', element: <ListRule /> },
               { path: 'ruleid/:scenarioId/:ruleId/:strategyName', element: <ListEvent /> },
               { path: 'dashboard', element: <DashBoard /> },
@@ -139,11 +142,13 @@ function Root() {
   const lang = i18n.language === 'en' ? 'en' : 'zh';
   useEffect(() => {
     dayjs.locale(DAYJS_LOCALES[lang]);
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = `Radar · ${i18n.t('common:app.title')}`;
   }, [lang]);
   return (
-    <ConfigProvider locale={ANTD_LOCALES[lang]}>
+    <AppearanceProvider locale={ANTD_LOCALES[lang]}>
       <RouterProvider router={router} />
-    </ConfigProvider>
+    </AppearanceProvider>
   );
 }
 

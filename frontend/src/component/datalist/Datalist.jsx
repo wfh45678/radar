@@ -123,7 +123,7 @@ class Datalist extends React.Component{
                         <Tooltip title={t('datalist:list.action.manageContentTip')}><Link to={"/datalistRecord/"+this.props.params.id+"/"+r.id}>{t('datalist:list.action.manageContent')}</Link></Tooltip>
                         <span className="ant-divider"></span>
                         <Popconfirm placement="bottomRight" title={t('datalist:list.action.deleteConfirm')} onConfirm={this.deleteModel.bind(this,r.id)}>
-                            <Tooltip title={t('datalist:list.action.deleteTip')}><a style={{color:'#FD5B5B'}}>{t('datalist:list.action.delete')}</a></Tooltip>
+                            <Tooltip title={t('datalist:list.action.deleteTip')}><a style={{color:'var(--danger)'}}>{t('datalist:list.action.delete')}</a></Tooltip>
                         </Popconfirm>
                     </span>
                 );

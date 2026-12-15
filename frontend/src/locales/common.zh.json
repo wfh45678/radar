@@ -7,7 +7,12 @@
   "app": {
     "title": "风控引擎管理平台"
   },
+  "theme": {
+    "title": "主题", "blue": "极光蓝", "jade": "松石绿", "violet": "鸢尾紫", "night": "深空黑", "auto": "跟随系统"
+  },
   "frame": {
+    "scenarios": "场景管理",
+    "source": "开源仓库",
     "home": "回到首页",
     "reports": "统计报表",
     "plugins": "插件管理",
@@ -30,6 +35,12 @@
     "notLoginContent": "请返回登录页面重新登录"
   },
   "login": {
+    "heading": "欢迎回来",
+    "intro": "登录 Radar 管理控制台",
+    "newUser": "还没有账号？",
+    "refresh": "刷新验证码",
+    "retry": "点击重试",
+    "tagline": "统一管理场景与策略，实时洞察风险决策。",
     "username": "用户名",
     "password": "密码",
     "captcha": "验证码",

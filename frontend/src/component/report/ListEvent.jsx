@@ -276,7 +276,7 @@ class ListEvent extends React.Component{
 		let data=[];
 		for(var Key in hitsDetail){
 			for(var subKey in hitsDetail[Key]){
-				data.push(hitsDetail[Key][subKey]);
+				data.push({...hitsDetail[Key][subKey], key: data.length});
 			}
 		}
 		const columnsStrategy=[{
@@ -298,17 +298,11 @@ class ListEvent extends React.Component{
 			dataIndex:'risk'
 		}];
 		let dataStrategy=[];
-		for(var Keys in strategies){
-			strategies[Keys].name = Keys;
-			if(strategies[Keys].risk === 'pass'){
-				strategies[Keys].risk = t('report:event.risk.pass');
-			}else if(strategies[Keys].risk === 'review'){
-				strategies[Keys].risk = t('report:event.risk.review');
-			}else if(strategies[Keys].risk === 'reject'){
-				strategies[Keys].risk = t('report:event.risk.reject');
-			}
-			dataStrategy.push(strategies[Keys]);
-		}
+        for (const [name, strategy] of Object.entries(strategies || {})) {
+            const risk = ['pass', 'review', 'reject'].includes(strategy.risk)
+                ? t(`report:event.risk.${strategy.risk}`) : strategy.risk;
+            dataStrategy.push({...strategy, name, risk, key: name});
+        }
 
 		Modal.info({
 		    title: t('report:event.detail.title'),
@@ -401,8 +395,8 @@ class ListEvent extends React.Component{
 		columns=columns.concat(getChildren([],this.props.fieldList));
 
         let dataList=[];
-        this.state.tData.map((info)=>{
-        	let data={};
+        this.state.tData.map((info, index)=>{
+            let data={id: info.id ?? index};
 
         	for(var Key in info.fields){
         		data['fields'+Key]=info.fields[Key];
@@ -440,22 +434,21 @@ class ListEvent extends React.Component{
                     <div id="header">
                         <Form layout="inline">
                             <FormItem label={t('report:event.filter.timeLabel')}>
-								<Select dropdownMatchSelectWidth={false} showSearch placeholder={t('report:event.filter.rangePlaceholder')} value={this.state.rangeSelect} onChange={this.handleChangeDate} style={{width:100,marginRight:10}}
+								<Select popupMatchSelectWidth={false} showSearch placeholder={t('report:event.filter.rangePlaceholder')} value={this.state.rangeSelect} onChange={this.handleChangeDate} style={{width:100,marginRight:10}}
 									options={[{label:t('report:event.filter.range3d'), value:'-3'},{label:t('report:event.filter.range7d'), value:'-7'},{label:t('report:event.filter.range1m'), value:'-1'}]}
 								/>
-                            	<RangePicker value={[this.state.beginTime,this.state.endTime]} showTime format="YYYY/MM/DD HH:mm:ss" onChange={this.handleCalendar} />
+                                <RangePicker allowClear={false} value={[this.state.beginTime,this.state.endTime]} showTime format="YYYY/MM/DD HH:mm:ss" onChange={this.handleCalendar} />
                             </FormItem>
 
                             <Button type="primary" onClick={this.handleSearch}>{t('report:event.filter.search')}</Button>
                             {' '}
                             <ExportField eventFieldList={this.props.eventFieldList} getTerm={this.buildTermParam} disabled={this.state.exportDisabled}/>
-                            &nbsp;&nbsp;&nbsp;&nbsp;
                             <a onClick={this.toggleAdvance}>{t('report:event.filter.advanced')}</a>
                         </Form>
                         {this.state.showAdvance?
                         <Form layout="inline" style={{marginTop:5}}>
                             <FormItem label={t('report:event.filter.typeLabel')}>
-                                <Select dropdownMatchSelectWidth={false} placeholder={t('report:event.filter.rangePlaceholder')} value={this.state.searchType} onChange={this.handleSelect.bind(this,'searchType')} style={{marginRight:10}}
+                                <Select popupMatchSelectWidth={false} placeholder={t('report:event.filter.rangePlaceholder')} value={this.state.searchType} onChange={this.handleSelect.bind(this,'searchType')} style={{marginRight:10}}
                                     options={[{label:t('report:event.filter.typeAll'), value:''},{label:t('report:event.filter.typeField'), value:'field'},{label:t('report:event.filter.typeRule'), value:'rule'},{label:t('report:event.filter.typeRisk'), value:'risk'}]}
                                 />
                             </FormItem>
@@ -478,12 +471,12 @@ class ListEvent extends React.Component{
                             :this.state.searchType=='rule'?
                             <span>
                                 <FormItem label={t('report:event.filter.strategyLabel')}>
-                                    <Select dropdownMatchSelectWidth={false} value={this.state.strategyName} onChange={this.handleSelect.bind(this,'strategyName')} style={{width:100}}
+                                    <Select popupMatchSelectWidth={false} value={this.state.strategyName} onChange={this.handleSelect.bind(this,'strategyName')} style={{width:100}}
                                         options={this.props.strategyList.map((info)=>({label:info.label, value:info.value}))}
                                     />
                                 </FormItem>
                                 <FormItem label={t('report:event.filter.ruleLabel')}>
-                                    <Select dropdownMatchSelectWidth={false} value={this.state.ruleId} onChange={this.handleSelect.bind(this,'ruleId')} style={{width:100}}
+                                    <Select popupMatchSelectWidth={false} value={this.state.ruleId} onChange={this.handleSelect.bind(this,'ruleId')} style={{width:100}}
                                         options={ruleList==undefined?[]:ruleList.map((info)=>({label:info.label, value:info.type}))}
                                     />
                                 </FormItem>
@@ -491,12 +484,12 @@ class ListEvent extends React.Component{
                             :this.state.searchType=='risk'?
                             <span>
                                 <FormItem label={t('report:event.filter.strategyLabel')}>
-                                    <Select dropdownMatchSelectWidth={false} value={this.state.strategyName} onChange={this.handleSelect.bind(this,'strategyName')} style={{width:100}}
+                                    <Select popupMatchSelectWidth={false} value={this.state.strategyName} onChange={this.handleSelect.bind(this,'strategyName')} style={{width:100}}
                                         options={this.props.strategyList.map((info)=>({label:info.label, value:info.value}))}
                                     />
                                 </FormItem>
                                 <FormItem label={t('report:event.filter.decisionLabel')}>
-                                    <Select dropdownMatchSelectWidth={false} value={this.state.risk} onChange={this.handleSelect.bind(this,'risk')} style={{width:100}}
+                                    <Select popupMatchSelectWidth={false} value={this.state.risk} onChange={this.handleSelect.bind(this,'risk')} style={{width:100}}
                                         options={[{label:t('report:event.risk.pass'), value:'pass'},{label:t('report:event.risk.review'), value:'review'},{label:t('report:event.risk.reject'), value:'reject'}]}
                                     />
                                 </FormItem>
@@ -513,7 +506,10 @@ class ListEvent extends React.Component{
                             columns={columns} 
                             size="middle"
                             bordered
-                            onRowClick={this.showModal}
+                            onRow={record => ({
+                                onClick: () => this.showModal(record),
+                                style: {cursor: 'pointer'},
+                            })}
                             pagination={false}
                             loading={this.state.loading}
                             scroll={{ x: true }}

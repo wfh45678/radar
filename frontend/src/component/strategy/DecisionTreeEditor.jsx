@@ -303,7 +303,7 @@ class DecisionTreeEditor extends Component{
                         <Input addonBefore={t('strategy:tree.panel.reason')} value={node.reason}
                             onChange={(e)=>this.updateNode(node.id,'reason',e.target.value)}
                             placeholder={t('strategy:tree.panel.reasonPlaceholder')}/>
-                        <div style={{marginTop:10,color:'#999'}}>
+                        <div style={{marginTop:10,color:'var(--muted)'}}>
                             {t('strategy:tree.panel.parent', {name: parent?(parent.label||parent.id):t('strategy:tree.panel.orphanParent')})}
                         </div>
                     </div>
@@ -341,8 +341,8 @@ class DecisionTreeEditor extends Component{
                     : null}
 
                 <Spin size="large" spinning={this.state.loading}>
-                    <Row gutter={12}>
-                        <Col span={10}>
+                    <Row gutter={[12, 12]}>
+                        <Col xs={24} lg={10}>
                             <Card size="small" title={<span><ApartmentOutlined/> {t('strategy:tree.treeTitle')}</span>}
                                 extra={
                                     <span>
@@ -358,7 +358,7 @@ class DecisionTreeEditor extends Component{
                                 }
                             </Card>
                         </Col>
-                        <Col span={14}>
+                        <Col xs={24} lg={14}>
                             <Card size="small" title={t('strategy:tree.editTitle')}>
                                 {this.renderNodePanel()}
                             </Card>

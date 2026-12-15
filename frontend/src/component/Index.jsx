@@ -1,77 +1,62 @@
-import React from 'react';
-import { Link, Outlet } from 'react-router';
-
-import {Tooltip,Dropdown} from 'antd';
-import {HomeOutlined, LineChartOutlined, ApiOutlined, RobotOutlined, LogoutOutlined, UserOutlined, KeyOutlined} from '@ant-design/icons';
-import {withTranslation} from 'react-i18next';
+import React, { useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router';
+import { Dropdown } from 'antd';
+import { AppstoreOutlined, LineChartOutlined, ApiOutlined, RobotOutlined, LogoutOutlined, UserOutlined, KeyOutlined, StarOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import './Index.less';
-import {FetchUtil} from './utils/fetchUtil';
+import { FetchUtil } from './utils/fetchUtil';
 import ChangePasswordModal from './common/ChangePasswordModal';
 import LangSwitch from './common/LangSwitch';
+import ThemeSwitch from './common/ThemeSwitch';
+import Brand from './common/Brand';
 
-class Index extends React.Component{
-    constructor(props){
-        super(props);
-        this.state={
-            pwdVisible:false
-        };
-    }
-    handleLogout=()=>{
-      FetchUtil('/user/logout','GET','',
-            (data) => {
-                window.location.href="#/login";
-                localStorage.setItem('x-auth-token','')
-            });
-    }
+const sections = [
+  { title: 'scenarios', path: 'scenarioList', icon: <AppstoreOutlined />, pages: ['scenario', 'field', 'feature', 'strategy', 'datalist', 'datalistRecord', 'ruleList', 'strategyDetail', 'historyRecordList'] },
+  { title: 'reports', path: 'report', icon: <LineChartOutlined />, pages: ['event', 'graph', 'rule', 'ruleid', 'dashboard', 'health', 'anomaly', 'watch', 'backtest', 'label-effect'] },
+  { title: 'plugins', path: 'plugins', icon: <ApiOutlined /> },
+  { title: 'aiSetting', path: 'aiSetting', icon: <RobotOutlined /> },
+];
 
-    render(){
-        const { t } = this.props;
-
-        return (
-
-
-      <div className="ant-layout-ceiling-demo">
-      <div className="ant-layout-header">
-        <div className="ant-layout-wrapper">
-          <div className="ant-layout-logo">
-            <Tooltip title={t('common:frame.home')}><Link to="/scenarioList"><HomeOutlined /></Link></Tooltip>
-          </div>
-          <div className="ant-layout-logo">
-            <Tooltip title={t('common:frame.reports')}><Link to="/report"><LineChartOutlined /></Link></Tooltip>
-          </div>
-          <div className="ant-layout-logo">
-            <Tooltip title={t('common:frame.plugins')}><Link to="/plugins"><ApiOutlined /></Link></Tooltip>
-          </div>
-          <div className="ant-layout-logo">
-            <Tooltip title={t('common:frame.aiSetting')}><Link to="/aiSetting"><RobotOutlined /></Link></Tooltip>
-          </div>
-
-          <div className="ant-layout-logo" style={{float:"right",marginRight:0}}>
-            <Dropdown menu={{items:[
-                {key:'pwd',icon:<KeyOutlined />,label:t('common:frame.changePwd'),onClick:()=>this.setState({pwdVisible:true})},
-                {type:'divider'},
-                {key:'logout',icon:<LogoutOutlined />,label:t('common:frame.logout'),onClick:this.handleLogout}
-            ]}} trigger={['click']}>
-              <a onClick={(e)=>e.preventDefault()}>
-                <Tooltip title={t('common:frame.account')}><UserOutlined /></Tooltip>
-              </a>
-            </Dropdown>
-          </div>
-          <div className="ant-layout-logo" style={{float:"right",marginRight:28}}>
-            <LangSwitch/>
-          </div>
-          <div className="ant-layout-logo" style={{float:"right",marginRight:100}}>
-               <a target="_blank" href='https://gitee.com/freshday/radar'><img src='https://gitee.com/freshday/radar/badge/star.svg?theme=gvp' alt='star'></img></a>
-          </div>
-        </div>
-      </div>
-      <div className="ant-layout-main">
-          <Outlet />
-        </div>
-      <ChangePasswordModal visible={this.state.pwdVisible} onCancel={()=>this.setState({pwdVisible:false})}/>
-    </div>
-        );
-    }
+function handleLogout() {
+  FetchUtil('/user/logout', 'GET', '', () => {
+    window.location.href = '#/login';
+    localStorage.setItem('x-auth-token', '');
+  });
 }
 
-export default withTranslation()(Index);
+export default function Index() {
+  const { t } = useTranslation();
+  const page = useLocation().pathname.split('/')[1];
+  const [pwdVisible, setPwdVisible] = useState(false);
+  const items = [
+    { key: 'pwd', icon: <KeyOutlined />, label: t('common:frame.changePwd'), onClick: () => setPwdVisible(true) },
+    { type: 'divider' },
+    { key: 'logout', icon: <LogoutOutlined />, label: t('common:frame.logout'), onClick: handleLogout },
+  ];
+  return (
+    <>
+      <header className="console-header">
+        <div className="console-bar ant-layout-wrapper">
+          <Link className="home-link" to="/scenarioList" title={t('common:frame.home')}><Brand /></Link>
+          <nav>
+            {sections.map(({ title, path, icon, pages }) => (
+              <Link key={path} to={`/${path}`} aria-current={page === path || pages?.includes(page) ? 'page' : undefined}>
+                {icon}{t(`common:frame.${title}`)}
+              </Link>
+            ))}
+          </nav>
+          <div className="console-tools">
+            <a className="tool-button source-link" href="https://gitee.com/freshday/radar" target="_blank" rel="noreferrer" title={t('common:frame.source')}><StarOutlined />Gitee</a>
+            <ThemeSwitch />
+            <LangSwitch />
+            <Dropdown menu={{ items }} trigger={['click']} placement="bottomRight">
+              <button className="tool-button account" type="button" aria-label={t('common:frame.account')}><UserOutlined /></button>
+            </Dropdown>
+          </div>
+        </div>
+      </header>
+      <main className="ant-layout-main"><Outlet /></main>
+      <ChangePasswordModal visible={pwdVisible} onCancel={() => setPwdVisible(false)} />
+    </>
+  );
+}

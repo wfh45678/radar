@@ -85,8 +85,7 @@ componentDidMount () {
     return (
       <div style={{display: 'inline-block'}}>
         <Button
-          type="primary"
-          style={{marginLeft: 10}}
+          type="link"
           onClick={this.registerHandler}
         >
          {t('common:register.btn')}

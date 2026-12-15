@@ -112,7 +112,7 @@ class ImportScenario extends React.Component {
 		const fileRow = this.state.file ? this.state.file.name : t('scenario:import.form.noFile');
 		return (
 			<span>
-				<Button onClick={this.showModal}>{t('scenario:import.action.open')}</Button>
+				<Button icon={<UploadOutlined />} onClick={this.showModal}>{t('scenario:import.action.open')}</Button>
 				<Modal title={t('scenario:import.title')} open={this.state.open} onOk={this.handleSubmit}
 					onCancel={this.handleCancel} confirmLoading={this.state.submitting}
 					okText={t('scenario:import.okText')}>
@@ -122,7 +122,7 @@ class ImportScenario extends React.Component {
 								disabled={this.state.submitting}>
 								<Button icon={<UploadOutlined/>}>{t('scenario:import.form.chooseFile')}</Button>
 							</Upload>
-							<span style={{marginLeft:8, color:'#888'}}>{fileRow}</span>
+							<span style={{marginLeft:8, color:'var(--muted)'}}>{fileRow}</span>
 						</FormItem>
 						<FormItem required {...{labelCol:{span:6},wrapperCol:{span:16}}} label={t('scenario:import.form.label')}>
 							<Input name="label" value={this.state.label} onChange={this.handleChange} maxLength={32}

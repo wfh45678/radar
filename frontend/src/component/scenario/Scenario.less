@@ -1,12 +1,76 @@
-#header {
-    margin-bottom: 10px;
-    padding: 10px 0;
-    padding-left: 20px;
-    background: #ECECEC;
-    border-radius: 5px;
-    overflow: hidden;
+.text-action {
+  color: var(--accent); border: 0; padding: 0; background: transparent;
+  &:hover { text-decoration: underline; }
+  &.danger { color: var(--danger); }
 }
-
-i{
-	cursor:pointer
+.scenario-toolbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 14px;
+  margin-bottom: 22px; flex-wrap: wrap;
+  .ant-input-affix-wrapper { width: min(100%, 278px); height: 38px; }
+  .ant-input-prefix { margin-right: 8px; color: var(--muted); font-size: 16px; }
+}
+.status-filter {
+  display: flex; gap: 4px; flex-wrap: wrap;
+  button {
+    display: flex; gap: 7px; align-items: center; border-radius: 8px; padding: 7px 13px;
+    background: transparent; color: var(--muted); border: 0; white-space: nowrap;
+    span { font-size: 12px; font-weight: 600; line-height: 20px; min-width: 20px; background: var(--page); border-radius: 6px; }
+    &:hover { color: var(--accent); }
+    &[aria-pressed='true'] {
+      color: var(--accent); background: var(--tint); font-weight: 600;
+      span { background: var(--accent); color: var(--surface); }
+    }
+  }
+}
+.scenario-list {
+  .ant-table-tbody > tr > td.ant-table-cell { padding-block: 16px; }
+  .ant-table-thead > tr > th { font-size: 13px; font-weight: 500; }
+  .ant-empty { margin-block: 54px; }
+}
+.scenario-empty {
+  display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto;
+  font-size: 42px; border-radius: 24px; transform: rotate(-8deg);
+  background: linear-gradient(140deg, var(--tint), var(--surface)); border: 1px solid var(--line);
+  color: var(--accent); box-shadow: 8px 8px var(--tint);
+}
+.scenario-index, .scenario-field { color: var(--muted); font-variant-numeric: tabular-nums; }
+.scenario-field { font: 13px/1.6 Consolas, monospace; overflow-wrap: anywhere; }
+.field-label { display: none; }
+.scenario-name > div {
+  display: flex; align-items: center; gap: 10px; font-weight: 600; min-width: 134px; overflow-wrap: anywhere;
+  .anticon { color: var(--accent); background: var(--tint); padding: 8px; font-size: 17px; border-radius: 9px; }
+  a { color: var(--ink); &:hover { color: var(--accent); } }
+}
+.status-dot {
+  display: inline-flex; gap: 7px; align-items: center; padding: 3px 10px; border-radius: 20px;
+  font-size: 12px; white-space: nowrap; color: var(--muted); background: color-mix(in srgb, currentColor 10%, transparent);
+  &::before { content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+  &.active { color: var(--success); }
+  &.pending { color: var(--warning); }
+}
+.scenario-actions > div {
+  display: flex; align-items: center; gap: clamp(10px, 1.2vw, 24px); white-space: nowrap;
+  .enter-scenario { font-weight: 500; .anticon { font-size: 12px; } }
+}
+.scenario-key button { color: var(--muted); white-space: nowrap; &:hover { color: var(--accent); } }
+@media (max-width: 980px) {
+  .scenario-list {
+    .ant-table-thead, .scenario-index { display: none; }
+    .ant-table-wrapper .ant-table.ant-table-middle .ant-table-tbody > tr.ant-table-row {
+      display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px;
+      padding-block: 16px; border-top: 1px solid var(--line);
+      > td.ant-table-cell { padding: 0; border: 0; background: transparent; }
+    }
+    .scenario-state { justify-self: end; }
+    .scenario-field { grid-column: 1 / -1; }
+    .field-label { display: inline-block; width: 108px; font: 13px var(--font); }
+    .scenario-key { grid-area: 2 / 2; justify-self: end; }
+    .scenario-field:nth-child(4) { grid-column: 1; }
+    .scenario-actions { grid-column: 1 / -1; margin-top: 4px; }
+    .scenario-actions > div { gap: 12px; flex-wrap: wrap; }
+  }
+}
+@media (max-width: 760px) {
+  .scenario-toolbar { margin-bottom: 14px; .ant-input-affix-wrapper { width: 100%; } }
+  .status-filter { width: 100%; justify-content: space-between; gap: 0; button { padding: 6px 4px; font-size: 13px; gap: 3px; } }
 }

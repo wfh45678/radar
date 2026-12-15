@@ -120,7 +120,7 @@ class FeatureList extends React.Component {
                         <span className="ant-divider"></span>
                         <Popconfirm placement="bottomRight" title={t('feature:list.deleteConfirm')}
                             onConfirm={this.deleteFeature.bind(this, r.id)}>
-                            <Tooltip title={t('feature:list.delete')}><a style={{color: '#FD5B5B'}}>{t('feature:list.delete')}</a></Tooltip>
+                            <Tooltip title={t('feature:list.delete')}><a style={{color: 'var(--danger)'}}>{t('feature:list.delete')}</a></Tooltip>
                         </Popconfirm>
                         <span className="ant-divider"></span>
                         <Switch checkedChildren={t('feature:list.on')} unCheckedChildren={t('feature:list.off')} checked={r.status > 0}
@@ -144,7 +144,7 @@ class FeatureList extends React.Component {
                         <FeatureModal scenarioId={this.props.params.id} reload={this.fetchTableData}/>
                         {' '}
                         <Tooltip title={t('feature:list.referenceTip')}>
-                            <a style={{color: '#999'}}>{t('feature:list.reference')}</a>
+                            <a style={{color: 'var(--muted)'}}>{t('feature:list.reference')}</a>
                         </Tooltip>
                     </Form>
                 </div>

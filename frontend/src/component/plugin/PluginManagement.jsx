@@ -1,5 +1,5 @@
 import React from 'react';
-import {Breadcrumb, Button, Table, Tag, Tooltip, Upload, Switch, Popconfirm, message} from 'antd';
+import {Button, Table, Tag, Tooltip, Upload, Switch, Popconfirm, message} from 'antd';
 import {ReloadOutlined, UploadOutlined} from '@ant-design/icons';
 import {withTranslation} from 'react-i18next';
 
@@ -19,6 +19,9 @@ class PluginManagement extends React.Component {
             loading: true,
             uploading: false
         };
+    }
+
+    componentDidMount() {
         this.fetchList();
     }
 
@@ -112,11 +115,11 @@ class PluginManagement extends React.Component {
             {title: t('plugin:column.desc'), dataIndex: 'desc', key: 'desc'},
             {
                 title: t('plugin:column.version'), dataIndex: 'version', key: 'version',
-                render: (v) => v ? <Tag>{v}</Tag> : <span style={{color: '#ccc'}}>-</span>
+                render: (v) => v ? <Tag>{v}</Tag> : <span style={{color: 'var(--muted)'}}>-</span>
             },
             {
                 title: t('plugin:column.provider'), dataIndex: 'provider', key: 'provider',
-                render: (v) => v || <span style={{color: '#ccc'}}>-</span>
+                render: (v) => v || <span style={{color: 'var(--muted)'}}>-</span>
             },
             {
                 title: t('plugin:column.source'), dataIndex: 'source', key: 'source', width: 90,
@@ -124,7 +127,7 @@ class PluginManagement extends React.Component {
             },
             {
                 title: t('plugin:column.jarFile'), dataIndex: 'jarFile', key: 'jarFile',
-                render: (v) => v || <span style={{color: '#ccc'}}>-</span>
+                render: (v) => v || <span style={{color: 'var(--muted)'}}>-</span>
             },
             {
                 title: t('plugin:column.enabled'), dataIndex: 'enabled', key: 'enabled', width: 80,
@@ -143,7 +146,7 @@ class PluginManagement extends React.Component {
                         <span>
                             {t('plugin:metrics.summary', {success: m.success || 0, fail: m.fail || 0})}
                             {m.notFound ? <Tooltip title={t('plugin:metrics.notFoundTip')}><Tag color="red">{t('plugin:metrics.missing', {n: m.notFound})}</Tag></Tooltip> : null}
-                            {m.count ? <span style={{color: '#888'}}>{t('plugin:metrics.avg', {n: Math.round(m.avgMillis)})}</span> : null}
+                            {m.count ? <span style={{color: 'var(--muted)'}}>{t('plugin:metrics.avg', {n: Math.round(m.avgMillis)})}</span> : null}
                         </span>
                     );
                 }
@@ -155,39 +158,41 @@ class PluginManagement extends React.Component {
                         ? (
                             <Popconfirm title={t('plugin:delete.confirm', {key: record.key})}
                                 onConfirm={() => this.handleDelete(record)}>
-                                <a style={{color: '#f5222d'}}>{t('plugin:action.delete')}</a>
+                                <a style={{color: 'var(--danger)'}}>{t('plugin:action.delete')}</a>
                             </Popconfirm>
                         )
-                        : <span style={{color: '#ccc'}}>-</span>
+                        : <span style={{color: 'var(--muted)'}}>-</span>
                 )
             }
         ];
 
         return (
             <div className="ant-layout-wrapper">
-                <div className="ant-layout-breadcrumb">
-                    <Breadcrumb items={[t('plugin:breadcrumb.home'), t('plugin:breadcrumb.title')]}/>
-                </div>
-                <div className="ant-layout-container">
-                    <div style={{marginBottom: 12}}>
+                <div className="page-heading">
+                    <h1>{t('plugin:breadcrumb.title')}</h1>
+                    <div className="page-actions">
                         <Upload beforeUpload={this.handleUpload} showUploadList={false}
                             accept=".jar" disabled={this.state.uploading}>
                             <Button type="primary" icon={<UploadOutlined/>} loading={this.state.uploading}>
                                 {t('plugin:upload.button')}
                             </Button>
                         </Upload>
-                        <Button icon={<ReloadOutlined/>} style={{marginLeft: 8}}
+                        <Button icon={<ReloadOutlined/>}
                             onClick={this.handleReload}>
                             {t('plugin:reload.button')}
                         </Button>
+                    </div>
+                </div>
+                <div className="ant-layout-container">
+                    <div className="plugin-info">
                         <Tooltip title={hotReload
                             ? t('plugin:reload.hotOnTip')
                             : t('plugin:reload.hotOffTip')}>
-                            <Tag color={hotReload ? 'green' : 'orange'} style={{marginLeft: 8, cursor: 'default'}}>
+                            <Tag color={hotReload ? 'green' : 'orange'} >
                                 {hotReload ? t('plugin:reload.hotOn') : t('plugin:reload.hotOff')}
                             </Tag>
                         </Tooltip>
-                        <span style={{color: '#999', marginLeft: 8}}>
+                        <span>
                             {t('plugin:dir.label', {dir: this.state.config.pluginsDir || '-'})}
                         </span>
                     </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import {Button, Modal, Tag, Tooltip, message, Spin} from 'antd';
+import {Button, Input, Modal, Tag, Tooltip, message, Spin} from 'antd';
 import {ApartmentOutlined} from '@ant-design/icons';
 import {withTranslation} from 'react-i18next';
 
@@ -98,7 +98,7 @@ class TemplateLibrary extends React.Component {
 				<Button onClick={this.showModal} icon={<ApartmentOutlined />}>{t('scenario:library.action.open')}</Button>
 				<Modal title={t('scenario:library.title')} open={this.state.open} onCancel={this.handleCancel}
 					footer={null} width={680}>
-					<div style={{marginBottom:10, color:'#999', fontSize:12}}>
+					<div style={{marginBottom:10, color:'var(--muted)', fontSize:12}}>
 						{this.sourceBadge(this.state.sourceStatus)}
 						<span style={{marginLeft:8}}>{t('scenario:library.intro')}</span>
 					</div>
@@ -112,23 +112,23 @@ class TemplateLibrary extends React.Component {
 					<Spin spinning={this.state.loading}>
 						{this.state.templates.map((tpl)=>{
 							return (
-								<div key={tpl.key} style={{border:'1px solid #eee', borderRadius:6, padding:'10px 12px', marginBottom:10}}>
+								<div key={tpl.key} style={{border:'1px solid var(--line)', borderRadius:6, padding:'10px 12px', marginBottom:10}}>
 									<div>
 										<span style={{fontWeight:'bold', marginRight:8}}>{tpl.name}</span>
 										{this.sourceTagOf(tpl.source)}
 										{(tpl.tags||[]).map((t,i)=><Tag key={i} color="purple">{t}</Tag>)}
 										<Tooltip title={t('scenario:library.tip.key', {key: tpl.key, version: (tpl.minRadarVersion || '3.2.0')})}>
-											<span style={{color:'#bbb', fontSize:12}}>{tpl.key}</span>
+											<span style={{color:'var(--muted)', fontSize:12}}>{tpl.key}</span>
 										</Tooltip>
 									</div>
-									<div style={{color:'#666', margin:'6px 0', fontSize:12, lineHeight:'18px'}}>{tpl.description}</div>
-									<div style={{display:'flex', alignItems:'center'}}>
-										<span style={{color:'#888', fontSize:12, flex:1}}>
+									<div style={{color:'var(--muted)', margin:'6px 0', fontSize:12, lineHeight:'18px'}}>{tpl.description}</div>
+									<div style={{display:'flex', gap:8, flexWrap:'wrap', alignItems:'center'}}>
+										<span style={{color:'var(--muted)', fontSize:12, flex:1}}>
 											{t('scenario:library.stats', {rules: tpl.stats?.rules || 0, features: tpl.stats?.features || 0, fields: tpl.stats?.fields || 0})}
 										</span>
-										<span style={{width:300, display:'inline-flex', alignItems:'center'}}>
-											<span style={{color:'#999', marginRight:6, whiteSpace:'nowrap', flexShrink:0}}>{t('scenario:library.card.label')}</span>
-											<input id={'tpl-label-' + tpl.key} className="ant-input" style={{height:24, flex:1}} maxLength={32}
+										<span style={{width:300, maxWidth:'100%', display:'inline-flex', alignItems:'center'}}>
+											<span style={{color:'var(--muted)', marginRight:6, whiteSpace:'nowrap', flexShrink:0}}>{t('scenario:library.card.label')}</span>
+											<Input id={'tpl-label-' + tpl.key} size="small" style={{flex:1, minWidth:0}} maxLength={32}
 												placeholder={tpl.name}/>
 											<Button size="small" type="primary" style={{marginLeft:6}}
 												loading={this.state.creating===tpl.key}
@@ -142,7 +142,7 @@ class TemplateLibrary extends React.Component {
 							);
 						})}
 						{!this.state.loading && this.state.templates.length===0 ? (
-							<div style={{color:'#999', textAlign:'center', padding:'30px 0'}}>{t('scenario:library.empty')}</div>
+							<div style={{color:'var(--muted)', textAlign:'center', padding:'30px 0'}}>{t('scenario:library.empty')}</div>
 						) : null}
 					</Spin>
 				</Modal>

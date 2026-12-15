@@ -1,11 +1,10 @@
 import React from 'react';
-import {Breadcrumb, Form, Row, Col, Switch, Modal, Input, Button, Table, Tooltip, Pagination, Select, Popconfirm, message, Menu} from 'antd';
+import {Switch, Modal, Button, Menu} from 'antd';
 import {withLocation} from '../utils/routerUtil';
-import {AppstoreOutlined, CopyOutlined, FileTextOutlined, PictureOutlined, SolutionOutlined} from '@ant-design/icons';
+import {AppstoreOutlined, ArrowLeftOutlined, FileTextOutlined, DatabaseOutlined, SolutionOutlined, BuildOutlined} from '@ant-design/icons';
 import { Link, Outlet } from 'react-router';
 import dayjs from 'dayjs';
 import {withTranslation} from 'react-i18next';
-const FormItem = Form.Item;
 const confirm = Modal.confirm;
 
 import {FetchUtil} from '../utils/fetchUtil';
@@ -17,7 +16,6 @@ class Scenario extends React.Component{
         this.state={
         	model:null,
 
-        	current:'',
             disable: false,
             open: false
 
@@ -56,33 +54,11 @@ class Scenario extends React.Component{
 
 
     componentDidMount() {
-        let key='';
-        switch(this.props.location.pathname.split('/')[1]){
-            case 'field':
-                key='field';break;
-            case 'preItem':
-                key='preItem';break;
-            case 'datalist':
-            case 'datalistRecord':
-                key='datalist';break;
-            case 'abstractionList':
-                key='abstractionList';break;
-            case 'strategy':
-            case 'ruleList':
-            case 'historyRecordList':
-                key='strategy';break;
-        }
-        this.setState({
-            current:key
-        });
         this.fetchData();
     }
 
-    handleClick=(e)=>{
-    	window.location.href='/#/'+e.key+'/'+this.props.location.pathname.split('/')[2];
-    	this.setState({
-    		current:e.key
-    	})
+    handleClick=({key})=>{
+        window.location.hash = `/${key}/${this.props.location.pathname.split('/')[2]}`;
     };
 
     handleBuild=()=>{
@@ -155,27 +131,34 @@ class Scenario extends React.Component{
 
     render(){
         const { t } = this.props;
+        const { model, checked, disable } = this.state;
+        const page = this.props.location.pathname.split('/')[1];
+        const current = {datalistRecord:'datalist', ruleList:'strategy', historyRecordList:'strategy', strategyDetail:'strategy'}[page] || page;
         return (
-            <div className="ant-layout-wrapper"> 
-                <div className="ant-layout-breadcrumb">
-                    <Breadcrumb items={[t('scenario:detail.breadcrumb.home'), this.state.model==null?'':<Link to={"/scenario/"+this.state.model.id}>{t('scenario:detail.breadcrumb.scenario', {label: this.state.model.label})}</Link>]}/>
+            <div className="ant-layout-wrapper">
+                <div className="page-heading">
+                    <div className="scenario-title">
+                        <Link to="/scenarioList" title={t('common:frame.scenarios')}><ArrowLeftOutlined /></Link>
+                        <div>
+                            <h1>{model?.label}</h1>
+                            {model && <span>{t('scenario:detail.header.createTime')}{dayjs(model.createTime).format('YYYY-MM-DD HH:mm:ss')}</span>}
+                        </div>
+                    </div>
+                    <div className="page-actions">
+                        {disable && <Switch aria-label={t('scenario:list.status.title')} checkedChildren={t('scenario:detail.switch.on')}
+                            unCheckedChildren={t('scenario:detail.switch.off')} checked={checked} onChange={this.onChange} />}
+                        <Button type="primary" icon={<BuildOutlined />} onClick={this.handleBuild}>{t('scenario:detail.build.button')}</Button>
+                    </div>
                 </div>
                 <div className="ant-layout-container">
-                    <div style={{lineHeight:"46px",padding:"0 20px 0",margin:"0 24px",borderBottom:"1px solid #e9e9e9"}}>
-                        {this.state.model==null?'':<span style={{marginRight:20}}>{t('scenario:detail.header.scenario', {label: this.state.model.label})}</span>}
-                        {this.state.model==null?'':<span style={{marginRight:20}}>{t('scenario:detail.header.createTime')}{dayjs(this.state.model.createTime).format('YYYY-MM-DD HH:mm:ss')}</span>}
-                        {this.state.disable===false?'':<Switch checkedChildren={t('scenario:detail.switch.on')} unCheckedChildren={t('scenario:detail.switch.off')} defaultChecked={this.state.checked} checked={this.state.checked} disabled={this.state.disabled} onChange={this.onChange} />}
-                        <Button type="primary" onClick={this.handleBuild}  style={{float:"right",marginTop:9}}>{t('scenario:detail.build.button')}</Button>
-                    </div>
-                    <div className="ant-layout-header" style={{padding:"0 24px 24px"}}>
-
-                    	<Menu onClick={this.handleClick}
-					        selectedKeys={[this.state.current]}
+                    <div className="workspace-menu">
+                        <Menu onClick={this.handleClick}
+                            selectedKeys={[current]}
 					        mode="horizontal"
 					        items={[
 					          { key:'field', label:<><FileTextOutlined />{t('scenario:detail.menu.field')}</> },
 					          { key:'feature', label:<><AppstoreOutlined />{t('scenario:detail.menu.feature')}</> },
-					          { key:'datalist', label:<><AppstoreOutlined />{t('scenario:detail.menu.datalist')}</> },
+					          { key:'datalist', label:<><DatabaseOutlined />{t('scenario:detail.menu.datalist')}</> },
 					          { key:'strategy', label:<><SolutionOutlined />{t('scenario:detail.menu.strategy')}</> },
 					        ]}
 					      />

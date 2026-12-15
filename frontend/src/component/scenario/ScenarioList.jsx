@@ -1,8 +1,8 @@
 import React from 'react';
-import {Breadcrumb,Form,Input,Table,Tooltip,Pagination,Popconfirm,message,Modal} from 'antd';
+import {Button,Empty,Input,Table,Tooltip,Popconfirm,message,Modal} from 'antd';
 import { Link } from 'react-router';
 import {withTranslation} from 'react-i18next';
-const FormItem = Form.Item;
+import {SearchOutlined, EyeOutlined, BlockOutlined, ArrowRightOutlined, RadarChartOutlined} from '@ant-design/icons';
 
 import AddScenario from './modal/AddScenario';
 import EditScenario from './modal/EditScenario';
@@ -14,88 +14,18 @@ import TemplateLibrary from './modal/TemplateLibrary';
 import './Scenario.less';
 
 import {FetchUtil} from '../utils/fetchUtil';
-import {trim} from '../utils/validateUtil';
+
+const statusKeys = ['pending', 'active', 'inactive'];
 
 class ScenarioList extends React.Component{
-    constructor(props){
-        super(props);
+    state = { scenarioName: '', status: 'all', tData: [], loading: true };
 
-        this.state={
-            scenarioName:'',
-            status:"1",
-
-            tData:[],
-            pageNo:1,
-            rowCount:0,
-
-            loading:true
-        }
-
-    }
-
-    // 获取表格数据
-    fetchTableData=()=>{
-        const pageSize=1000;
+    fetchTableData = () => {
         this.setState({loading:true});
-
-        var param={};
-        param.pageNo=this.state.pageNo;
-        param.pageSize=pageSize;
-        param.label=this.state.scenarioName;
-        //param.status=this.state.status;   默认查询不传递该参数，否则只有单一数据，不完整
-
-        FetchUtil('/scenario','POST',JSON.stringify(param),
-            (data)=>{
-                this.setState({loading:false});
-                this.setState({
-                    tData:data.data.page.list,
-                    pageNo:data.data.page.pageNum,
-                    rowCount:data.data.page.rowCount
-                }); 
-            });
-    }
-
-    selectPage=(page)=>{
-        this.setState({
-            pageNo:page
-        },()=>{this.fetchTableData()});
-    }
-
-    handleChange=(e)=>{
-        var name = e.target.name;
-        var value = e.target.value;
-        var state = this.state;
-        state[name] = trim(value);
-        this.setState(state);
-    }
-
-    handleSearch=()=>{
-        this.setState({
-            pageNo:1
-        },()=>{this.fetchTableData()});
-    }
-
-    copyModel=(r)=>{
-        const { t } = this.props;
-        var param={};
-        param.id=r.id;
-        param.scenarioName=r.scenarioName;
-        param.label=r.label;
-        param.entityName=r.entityName;
-        param.entryName=r.entryName;
-        param.guid=r.guid;
-        param.referenceDate=r.referenceDate;
-        param.status=r.status;
-        FetchUtil('/scenario/copy','POST',JSON.stringify(param),
-            (data) => {
-                if(data.success){
-                    message.success(t('scenario:list.msg.copied'));
-                }
-                else{
-                    message.error(data.msg);
-                }
-                this.fetchTableData();
-            })
+        // Keep the full list available for duplicate checks in the edit dialogs.
+        FetchUtil('/scenario', 'POST', JSON.stringify({pageNo:1, pageSize:1000}), data => {
+            this.setState({loading:false, tData:data.data.page.list});
+        });
     }
 
     componentDidMount() {
@@ -153,117 +83,87 @@ class ScenarioList extends React.Component{
 
     render(){
         const { t } = this.props;
-        let showGuid=function(guid){
-            Modal.info({
-                title: t('scenario:list.guid.title'),
-                content: 'guid:'+guid,
-            });
-        }
-        /*定义表格列*/
+        const { tData, scenarioName, status, loading } = this.state;
+        const query = scenarioName.trim().toLowerCase();
+        const matches = tData.filter(row => (row.label || '').toLowerCase().includes(query));
+        const rows = status === 'all' ? matches : matches.filter(row => statusKeys[row.status] === status);
+        const counts = {all:matches.length, active:0, inactive:0, pending:0};
+        matches.forEach(row => {
+            const key = statusKeys[row.status];
+            if (key) counts[key]++;
+        });
         const columns = [
-        {
-            title: t('scenario:list.column.index'),
-            dataIndex: 'id',
-            render:(v,r,i)=>{
-                return i+1;
-            }
-        },
-        {
-            title: t('scenario:list.column.scenarioName'),
-            dataIndex: 'label'
-        },
-        {
-            title: t('scenario:list.column.entityName'),
-            dataIndex: 'entityName'
-        }, {
-            title: t('scenario:list.column.eventId'),
-            dataIndex: 'entryName'
-        }, {
-            title: t('scenario:list.column.uniqueKey'),
-            dataIndex: 'guid',
-            render:(v,r,i)=>{
-                return <a onClick={showGuid.bind(this,r.guid)}>{t('scenario:list.column.view')}</a>;
-            }
-        },{
-            title: t('scenario:list.column.eventTime'),
-            dataIndex: 'referenceDate'
-        },{
-            title: t('scenario:list.column.actions'),
-            dataIndex: 'handle',
-            render:
-                (v,r,i) => {
-                    return(
-                    <span>
-                        {r.entityName?
-                        <Tooltip title={t('scenario:list.action.enter')}><Link to={"/field/"+r.id}>{t('scenario:list.action.enter')}</Link></Tooltip>
-                        :
-                        <StaticField row={r} reload={this.fetchTableData}/>
-                        }
-                        <span className="ant-divider"></span>
-                        {r.entityName?
-                            <CopyScenario tData={this.state.tData} row={r} reload={this.fetchTableData}/>
-                        :
-                        ''
-                        }
-                        {r.entityName?<span className="ant-divider"></span>:''}
-                        <Tooltip title={t('scenario:list.action.exportTip')}><a onClick={this.exportModel.bind(this,r)}>{t('scenario:list.action.export')}</a></Tooltip>
-                        <span className="ant-divider"></span>
-
-                        <EditScenario tData={this.state.tData} row={r} reload={this.fetchTableData}/><span className="ant-divider"></span>
-                        <Popconfirm placement="bottomRight" title={t('scenario:list.delete.confirm')} onConfirm={this.deleteModel.bind(this,r.id)}>
-                            <Tooltip title={t('scenario:list.action.delete')}><a style={{color:'#FD5B5B'}}>{t('scenario:list.action.delete')}</a></Tooltip>
-                        </Popconfirm>
-                    </span>
-                );
-                }
-        }];
+            {
+                title: t('scenario:list.column.index'), dataIndex: 'id', width: 68, align: 'center', className: 'scenario-index',
+                render: (_, row, i) => i + 1,
+            },
+            {
+                title: t('scenario:list.column.scenarioName'), dataIndex: 'label', className: 'scenario-name',
+                render: (label, row) => <div><BlockOutlined />{row.entityName ? <Link to={`/field/${row.id}`}>{label}</Link> : label}</div>,
+            },
+            {
+                title: t('scenario:list.status.title'), dataIndex: 'status', className: 'scenario-state',
+                render: value => statusKeys[value] ? <span className={`status-dot ${statusKeys[value]}`}>{t(`scenario:list.status.${statusKeys[value]}`)}</span> : '—',
+            },
+            ...[['entityName', 'entityName'], ['entryName', 'eventId'], ['referenceDate', 'eventTime']].map(([dataIndex, label]) => ({
+                title: t(`scenario:list.column.${label}`), dataIndex, className: 'scenario-field',
+                render: value => <><span className="field-label">{t(`scenario:list.column.${label}`)}</span>{value || '—'}</>,
+            })),
+            {
+                title: t('scenario:list.column.uniqueKey'), dataIndex: 'guid', className: 'scenario-key',
+                render: guid => <button className="text-action" type="button" onClick={() => Modal.info({
+                    title: t('scenario:list.guid.title'), content: `guid: ${guid}`,
+                })}><EyeOutlined /> {t('scenario:list.column.view')}</button>,
+            },
+            {
+                title: t('scenario:list.column.actions'), key: 'actions', className: 'scenario-actions',
+                render: (_, row) => <div>
+                    {row.entityName ? <Link className="enter-scenario" to={`/field/${row.id}`}>{t('scenario:list.action.enter')} <ArrowRightOutlined /></Link>
+                        : <StaticField row={row} reload={this.fetchTableData} />}
+                    <EditScenario tData={tData} row={row} reload={this.fetchTableData} />
+                    {row.entityName && <CopyScenario tData={tData} row={row} reload={this.fetchTableData} />}
+                    <Tooltip title={t('scenario:list.action.exportTip')}>
+                        <button type="button" className="text-action" onClick={() => this.exportModel(row)}>{t('scenario:list.action.export')}</button>
+                    </Tooltip>
+                    <Popconfirm placement="bottomRight" title={t('scenario:list.delete.confirm')} onConfirm={() => this.deleteModel(row.id)}>
+                        <button type="button" className="text-action danger">{t('scenario:list.action.delete')}</button>
+                    </Popconfirm>
+                </div>,
+            },
+        ];
 
         return (
-            <div className="ant-layout-wrapper"> 
-                <div className="ant-layout-breadcrumb">
-                    <Breadcrumb items={[{title:t('scenario:list.breadcrumb.home')},{title:t('scenario:list.breadcrumb.title')}]}/>
-                </div>
-                <div className="ant-layout-container">
-                    <div className="ant-layout-content">
-                        <div id="header">
-                            <Form layout="inline">
-                                        <FormItem label={t('scenario:list.form.scenarioName')}>
-                                            <Input value={this.state.scenarioName} name="scenarioName" id="blue" onChange={this.handleChange}/>
-                                        </FormItem>
-                                        {' '}
-                                        <AddScenario tData={this.state.tData} reload={this.fetchTableData} />
-                                        {' '}
-                                        <ImportScenario reload={this.fetchTableData}/>
-                                        {' '}
-                                        <TemplateLibrary reload={this.fetchTableData}/>
-                            </Form>
-                        </div>
-
-                        <div id="table">
-                            <Table
-                                dataSource={this.state.tData.filter((item,index,array)=>{
-                                    let reg = new RegExp('('+ this.state.scenarioName+')','gi');
-                                    if(this.state.scenarioName){
-                                        return (reg.test(item.label));
-                                    }else {
-                                        return true;
-                                    }
-                                })}
-                                columns={columns} 
-                                size="middle" 
-                                pagination={false}
-                                loading={this.state.loading}
-                                rowKey={record => record.id}
-                            />
-                            <div style={{display:"none",width:"100%",marginTop:16,height:40}}>
-                                <div style={{float:"right"}}>
-                                <Pagination onChange={this.selectPage} defaultCurrent={this.state.pageNo} total={this.state.rowCount} />
-                                </div>
-                            </div>                   
-                        </div>
+            <div className="ant-layout-wrapper scenario-list">
+                <div className="page-heading">
+                    <h1>{t('common:frame.scenarios')}</h1>
+                    <div className="page-actions">
+                        <TemplateLibrary reload={this.fetchTableData} />
+                        <ImportScenario reload={this.fetchTableData} />
+                        <AddScenario tData={tData} reload={this.fetchTableData} />
                     </div>
                 </div>
-          </div>
+                <section className="ant-layout-container">
+                    <div className="scenario-toolbar">
+                        <div role="group" aria-label={t('scenario:list.status.title')} className="status-filter">
+                            {Object.keys(counts).map(key => <button key={key} type="button" aria-pressed={status === key}
+                                onClick={() => this.setState({status:key})}>
+                                {t(`scenario:list.status.${key}`)} <span>{counts[key]}</span>
+                            </button>)}
+                        </div>
+                        <Input prefix={<SearchOutlined />} allowClear value={scenarioName} name="scenarioName"
+                            placeholder={t('scenario:list.search')} aria-label={t('scenario:list.search')}
+                            onChange={e => this.setState({scenarioName:e.target.value})} />
+                    </div>
+                    <div id="table">
+                        <Table dataSource={rows} columns={columns} size="middle" pagination={false} loading={loading} rowKey="id"
+                            locale={{emptyText: loading ? null : <Empty
+                                image={<div className="scenario-empty">{tData.length ? <SearchOutlined /> : <RadarChartOutlined />}</div>}
+                                description={t(tData.length ? 'scenario:list.noMatch' : 'scenario:list.empty')}>
+                                {tData.length > 0 && <Button onClick={() => this.setState({scenarioName:'', status:'all'})}>{t('scenario:list.clear')}</Button>}
+                            </Empty>}} />
+                    </div>
+                </section>
+            </div>
         );
     }
 }

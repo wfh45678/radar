@@ -12,7 +12,7 @@ export default function ImportResultContent({ id, warnings }) {
       <p>{t('scenario:result.intro', { id })}</p>
       {warnings && warnings.length > 0 ? (
         <>
-          <p style={{ color: '#fa8c16' }}>{t('scenario:result.warnings', { n: warnings.length })}</p>
+          <p style={{ color: 'var(--warning)' }}>{t('scenario:result.warnings', { n: warnings.length })}</p>
           <ul style={{ textAlign: 'left', paddingLeft: 20 }}>
             {warnings.map((w, i) => (
               <li key={i}>{w}</li>

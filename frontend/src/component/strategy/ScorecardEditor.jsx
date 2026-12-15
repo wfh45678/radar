@@ -235,7 +235,7 @@ class ScorecardEditor extends Component{
                 title:t('strategy:scorecard.bin.col.action'), width:60,
                 render:(v,b,bi)=>(
                     <Popconfirm title={t('strategy:scorecard.bin.deleteConfirm')} onConfirm={this.removeBin.bind(this,featureIndex,bi)}>
-                        <a style={{color:'#FD5B5B'}}><DeleteOutlined/></a>
+                        <a style={{color:'var(--danger)'}}><DeleteOutlined/></a>
                     </Popconfirm>
                 )
             }
@@ -269,7 +269,7 @@ class ScorecardEditor extends Component{
                 <Spin size="large" spinning={this.state.loading}>
                     <Card size="small" title={t('strategy:scorecard.initialScore.title')} style={{marginBottom:12}}>
                         <InputNumber value={this.state.initialScore} onChange={(v)=>this.setState({initialScore:v})}/>
-                        <span style={{color:'#999',marginLeft:8}}>{t('strategy:scorecard.initialScore.hint')}</span>
+                        <span style={{color:'var(--muted)',marginLeft:8}}>{t('strategy:scorecard.initialScore.hint')}</span>
                     </Card>
 
                     {this.state.features.map((f,fi)=>(
@@ -277,7 +277,7 @@ class ScorecardEditor extends Component{
                             title={<span>{t('strategy:scorecard.feature.title', {n: fi+1, name: f.label||t('strategy:scorecard.feature.unnamed')})}</span>}
                             extra={
                                 <Popconfirm title={t('strategy:scorecard.feature.deleteConfirm')} onConfirm={this.removeFeature.bind(this,fi)}>
-                                    <a style={{color:'#FD5B5B'}}><DeleteOutlined/> {t('strategy:scorecard.feature.delete')}</a>
+                                    <a style={{color:'var(--danger)'}}><DeleteOutlined/> {t('strategy:scorecard.feature.delete')}</a>
                                 </Popconfirm>
                             }
                             key={fi}>
@@ -307,7 +307,7 @@ class ScorecardEditor extends Component{
                                     <span style={{marginRight:4}}>{t('strategy:scorecard.feature.defaultScore')}</span>
                                     <InputNumber value={f.defaultScore} onChange={this.updateFeature.bind(this,fi,'defaultScore')}/>
                                     <Tooltip title={t('strategy:scorecard.feature.defaultScoreTip')}>
-                                        <QuestionCircleOutlined style={{color:'#999',marginLeft:4}}/>
+                                        <QuestionCircleOutlined style={{color:'var(--muted)',marginLeft:4}}/>
                                     </Tooltip>
                                 </Col>
                             </Row>
@@ -317,7 +317,7 @@ class ScorecardEditor extends Component{
                                     locale={{emptyText:<Empty description={t('strategy:scorecard.bin.empty')}/>}}/>
                                 <Button size="small" type="dashed" icon={<PlusOutlined/>}
                                     style={{marginTop:8}} onClick={this.addBin.bind(this,fi)}>{t('strategy:scorecard.bin.add')}</Button>
-                                <span style={{color:'#999',marginLeft:8}}>{t('strategy:scorecard.bin.hint')}</span>
+                                <span style={{color:'var(--muted)',marginLeft:8}}>{t('strategy:scorecard.bin.hint')}</span>
                             </div>
                         </Card>
                     ))}

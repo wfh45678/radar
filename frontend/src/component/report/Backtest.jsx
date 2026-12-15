@@ -77,8 +77,8 @@ class Backtest extends Component{
 	deltaRender=(prod,sand)=>{
 		if(prod==null||sand==null){ return '-'; }
 		const d=sand-prod;
-		if(d>0){ return <span style={{color:'#cf1322'}}>+{d}</span>; }
-		if(d<0){ return <span style={{color:'#3f8600'}}>{d}</span>; }
+		if(d>0){ return <span style={{color:'var(--danger)'}}>+{d}</span>; }
+		if(d<0){ return <span style={{color:'var(--success)'}}>{d}</span>; }
 		return '0';
 	}
 

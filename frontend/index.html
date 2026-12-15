@@ -3,7 +3,16 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>风控引擎管理平台</title>
+    <title>Radar · 风控引擎管理平台</title>
+    <script>
+      // Set the canvas color before the application bundle loads.
+      try {
+        const choice = localStorage.getItem('radar-theme');
+        if (choice === 'night' || (choice === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      } catch {}
+    </script>
     <link rel="shortcut icon" href="/images/anquan.png">
   </head>
   <body>

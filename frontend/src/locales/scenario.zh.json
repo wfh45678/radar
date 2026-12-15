@@ -1,5 +1,10 @@
 {
   "list": {
+    "status": {"title":"状态", "all":"全部", "active":"已启用", "inactive":"已停用", "pending":"待构建"},
+    "search": "搜索场景名称",
+    "noMatch": "没有符合条件的场景",
+    "empty": "暂无场景，可从模板库创建或导入已有场景",
+    "clear": "清空筛选",
     "msg": {
       "copied": "复制成功!",
       "deleted": "删除成功!",
@@ -193,7 +198,7 @@
     "empty": "暂无可用模板"
   },
   "add": {
-    "title": "编辑场景",
+    "title": "新建场景",
     "action": {
       "open": "新建场景"
     },

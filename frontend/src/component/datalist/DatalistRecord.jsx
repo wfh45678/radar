@@ -120,7 +120,7 @@ class DatalistRecord extends React.Component{
                         <EditDataListRecord metaList={this.state.metaList} dataListId={this.props.params.datalistId} row={r} reload={this.fetchTableData}/>
                         <span className="ant-divider"></span>
                         <Popconfirm placement="bottomRight" title={t('datalist:recordList.action.deleteConfirm')} onConfirm={this.deleteModel.bind(this,r.id)}>
-                            <Tooltip title={t('datalist:recordList.action.deleteTip')}><a style={{color:'#FD5B5B'}}>{t('datalist:recordList.action.delete')}</a></Tooltip>
+                            <Tooltip title={t('datalist:recordList.action.deleteTip')}><a style={{color:'var(--danger)'}}>{t('datalist:recordList.action.delete')}</a></Tooltip>
                         </Popconfirm>
                     </span>
                 );

@@ -41,13 +41,13 @@ class AiExplainModal extends Component{
                     <Button key="close" type="primary" onClick={onClose}>{t('ai:explain.close')}</Button>
                 ]}>
                 {error
-                    ? <div style={{color:'#ff4d4f',whiteSpace:'pre-wrap',padding:12}}>{t('ai:explain.errorPrefix',{error:error})}</div>
+                    ? <div style={{color:'var(--danger)',whiteSpace:'pre-wrap',padding:12}}>{t('ai:explain.errorPrefix',{error:error})}</div>
                     : <div style={{whiteSpace:'pre-wrap',minHeight:120,maxHeight:520,overflow:'auto',
-                        background:'#fafafa',padding:12,borderRadius:4,fontSize:13,lineHeight:1.7}}>
+                        background:'var(--page)',padding:12,borderRadius:4,fontSize:13,lineHeight:1.7}}>
                         {text}
-                        {!done?<span style={{color:'#1890ff'}}>▍</span>:null}
+                        {!done?<span style={{color:'var(--accent)'}}>▍</span>:null}
                     </div>}
-                <div style={{color:'#999',marginTop:8,fontSize:12}}>
+                <div style={{color:'var(--muted)',marginTop:8,fontSize:12}}>
                     {t('ai:explain.disclaimer')}
                 </div>
             </Modal>

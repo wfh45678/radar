@@ -1,6 +1,6 @@
 import React from 'react';
 import {Button,Select,Form,Row,Col,Modal,Input,Tooltip,message ,Radio} from 'antd';
-import {QuestionCircleOutlined} from '@ant-design/icons';
+import {PlusOutlined, QuestionCircleOutlined} from '@ant-design/icons';
 import {withTranslation} from 'react-i18next';
 
 const FormItem = Form.Item;
@@ -116,10 +116,10 @@ class AddScenario extends React.Component{
 
 		return (
 			<span>
-				<Button onClick={this.showModal} type="primary">{t('scenario:add.action.open')}</Button>
+				<Button icon={<PlusOutlined />} onClick={this.showModal} type="primary">{t('scenario:add.action.open')}</Button>
 				<Modal title={t('scenario:add.title')} open={this.state.open} onOk={this.handleSubmit.bind(this,isValidated)} onCancel={this.handleCancel}>
                     <Form>
-						<div style={{color:'#999', marginBottom:12, fontSize:12}}>{t('scenario:add.tip.libraryHint')}</div>
+						<div style={{color:'var(--muted)', marginBottom:12, fontSize:12}}>{t('scenario:add.tip.libraryHint')}</div>
 						<FormItem {...formItemLayout} label={t('scenario:add.form.degradePolicy')}
 							help={this.state.degradePolicy==='FAIL_OPEN'?t('scenario:add.tip.degradeOpenHelp'):''}>
 							<Radio.Group value={this.state.degradePolicy}

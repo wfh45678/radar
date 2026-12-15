@@ -81,7 +81,7 @@ class HistoryRecord extends React.Component{
         const ruleHistory=this.props.ruleHistory;
 
         return (
-            <div ref="content" className="down" style={{border:'1px solid #d9d9d9',borderRadius:'5px',padding:'10px',height:this.state.height,overflow:'hidden'}}>
+            <div ref="content" className="down" style={{border:'1px solid var(--line)',borderRadius:'5px',padding:'10px',height:this.state.height,overflow:'hidden'}}>
                 <div style={{padding:'0 0 20px 20px',cursor:'pointer'}} onClick={this.handleClick}>{t('strategy:historyRecord.modifiedBy', {user: ruleHistory.userCode})}</div>
                 <div ref="content1" style={{width:750}}>
                     <Form>

@@ -1,69 +1,108 @@
-.ant-layout-ceiling-demo {
-  height: 100%;
-}
-
-.ant-layout-ceiling {
-  font-size: 12px;
-  height: 30px;
-  line-height: 30px;
-  background-color: #242736;
-  color: #ddd;
-}
-
-.ant-layout-ceiling .right {
-  float: right;
-}
-
-.ant-layout-ceiling ul li {
-  display: inline-block;
-  margin: 0 4px;
-}
-
-.ant-layout-ceiling-demo .ant-layout-wrapper {
-  padding: 0 50px;
-}
-
-.ant-layout-ceiling-demo .ant-layout-header {
-  background: #fff;
-  height: 64px;
-}
-
-.ant-layout-ceiling-demo .ant-layout-logo {
-  width:36px;
-  height: 32px;
-  border-radius: 6px;
-  margin: 16px 28px 16px 0;
-  float: left;
-  font-size: 26px;
-  text-align:center;
-}
-
 .ant-layout-wrapper {
-  padding: 0 50px;
+  box-sizing: border-box;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding-inline: clamp(28px, 4.5vw, 88px);
 }
-
-.ant-layout-breadcrumb {
-  margin: 7px 0 -17px 24px;
+.console-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.console-bar {
+  display: flex; align-items: center; min-height: 68px;
+  .home-link { display: flex; margin-right: clamp(32px, 5vw, 96px); }
+  nav {
+    display: flex; align-self: stretch; gap: clamp(18px, 2.5vw, 48px);
+    a {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      position: relative; color: var(--muted); font-size: 15px; font-weight: 500; white-space: nowrap;
+      .anticon { font-size: 17px; }
+      &:hover, &[aria-current] { color: var(--accent); }
+      &[aria-current] { font-weight: 600; }
+      &[aria-current]::after {
+        content: ''; position: absolute; inset: auto 0 -1px; height: 3px;
+        background: currentColor; border-radius: 3px 3px 0 0;
+      }
+    }
+  }
 }
-
+.console-tools {
+  display: flex; margin-left: auto; align-items: center; gap: 4px;
+  .account { width: 36px; border-radius: 50%; background: var(--tint); color: var(--accent); margin-left: 12px; }
+}
+.ant-layout-main { padding-block: 32px 54px; }
+.page-heading {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin: 0 0 22px;
+  h1 { font-size: 26px; line-height: 1.4; margin: 0; overflow-wrap: anywhere; }
+}
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.page-actions .ant-btn { height: 38px; }
 .ant-layout-container {
-  background: #fff;
-  margin: 24px 0;
-  position: relative;
-  padding-top: 24px;
-  overflow: hidden;
+  --inset: 24px;
+  background: var(--surface); padding: var(--inset); border: 1px solid var(--line);
+  border-radius: 16px; box-shadow: var(--shadow); position: relative;
 }
-
-.ant-layout-content {
-  background: #fff;
-  padding:0 24px 24px;
+.workspace-menu { margin-bottom: var(--inset); }
+.workspace-menu .ant-menu-title-content { display: inline-flex; align-items: center; gap: 7px; }
+.workspace-menu .ant-menu-horizontal { line-height: 48px; }
+.workspace-menu .ant-menu-horizontal > .ant-menu-item { padding-inline: 14px; }
+.ant-layout-content { min-width: 0; }
+#header, #serachCond {
+  margin-bottom: 18px; padding: 14px 16px; background: var(--page); border-radius: 10px;
+  .ant-form-inline { align-items: center; gap: 10px; }
+  .ant-form-item { margin-inline-end: 0; }
 }
-
-.ant-divider {
-    margin: 0 4px;
-    color: #999;
-    display: inline-block;
-    height: 8px;
-    width: 1px;
-    background: #ccc;
+span.ant-divider:empty {
+  display: inline-block; vertical-align: middle; margin: 0 8px; width: 1px; height: 12px; background: var(--line);
+}
+.ant-layout-container .ant-table-content { overflow-x: auto; }
+.ant-layout-container .ant-table-thead th { white-space: nowrap; }
+.ant-layout-container .ant-table:not(.ant-table-bordered) .ant-table-tbody > tr:last-child > td { border-bottom-color: transparent; }
+@media (max-width: 1120px) {
+  .console-tools .source-link { display: none; }
+  .ant-layout-wrapper { padding-inline: 24px; }
+}
+@media (max-width: 960px) {
+  .console-bar { flex-wrap: wrap; padding-top: 14px; row-gap: 8px; }
+  .console-bar nav { order: 3; width: 100%; height: 46px; overflow-x: auto; }
+  .console-bar nav a[aria-current]::after { bottom: 0; }
+  .ant-layout-container { --inset: 16px; }
+  .ant-layout-main { padding-top: 22px; }
+  .ant-layout-content { overflow-x: auto; }
+}
+@media (max-width: 600px) {
+  .ant-layout-wrapper { padding-inline: 14px; }
+  .console-bar .home-link { margin-right: 6px; }
+  .console-bar nav { justify-content: space-between; gap: 12px; }
+  .console-bar nav a { font-size: 14px; }
+  .console-bar nav a .anticon, .console-tools .tool-label, .console-tools .tool-arrow { display: none; }
+  .console-tools .account { margin-left: 0; }
+  .page-heading { margin-bottom: 16px; }
+  .page-heading h1 { font-size: 22px; }
+  .page-actions { gap: 8px; }
+  .page-actions .ant-btn { padding-inline: 10px; gap: 5px; height: 34px; }
+  .ant-layout-container { --inset: 12px; border-radius: 12px; }
+}
+.scenario-title {
+  display: flex; align-items: center; gap: 14px;
+  > a { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 17px; }
+  > div > span { color: var(--muted); font-size: 13px; }
+}
+.plugin-info { color: var(--muted); overflow-wrap: anywhere; margin-bottom: 18px; }
+.ai-settings { max-width: 1200px; }
+.ai-settings .ant-card-head-title { white-space: normal; }
+.page-heading .ant-form-inline > .ant-form-item { margin: 0; }
+@media (max-width: 600px) {
+  .ai-settings .ant-card .ant-card-body { padding: 14px; }
+  .ai-settings .ant-card .ant-card-head { padding-inline: 14px; }
+}
+@media (max-width: 820px) {
+  #header, #serachCond {
+    .ant-form-item:has(.ant-picker-range) {
+      width: 100%; min-width: 0;
+      .ant-form-item-row { flex-direction: column; align-items: stretch; gap: 6px; }
+      .ant-form-item-label { text-align: left; padding: 0; }
+      .ant-form-item-control { min-width: 0; }
+      .ant-form-item-control-input-content { display: flex; flex-wrap: wrap; gap: 8px; }
+      .ant-picker-range { width: 100%; min-width: 0; }
+      .ant-picker-input input { font-size: 12px; }
+    }
+  }
 }

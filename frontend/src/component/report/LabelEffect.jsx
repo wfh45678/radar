@@ -8,7 +8,7 @@ import {withOutletCtx} from '../utils/routerUtil';
 const ratioRender=(v)=>{
     if(v==null||v===-1){ return '-'; }
     const pct=v;
-    const color=pct>=50?'#cf1322':(pct>=20?'#d46b08':'#3f8600');
+    const color=pct>=50?'var(--danger)':(pct>=20?'var(--warning)':'var(--success)');
     return <span style={{fontWeight:'bold',color:color}}>{pct}%</span>;
 };
 
@@ -65,17 +65,17 @@ class LabelEffect extends Component{
 		const m=this.state.effect?.model||{};
 		return (
 			<Row gutter={12}>
-				<Col span={5}><Card size="small"><Statistic title={t('report:labelEffect.stat.labelled')} value={m.labelled==null?'-':m.labelled}/></Card></Col>
-				<Col span={5}><Card size="small"><Statistic title={t('report:labelEffect.stat.coverage')}
+				<Col xs={24} sm={12} lg={5}><Card size="small"><Statistic title={t('report:labelEffect.stat.labelled')} value={m.labelled==null?'-':m.labelled}/></Card></Col>
+				<Col xs={24} sm={12} lg={5}><Card size="small"><Statistic title={t('report:labelEffect.stat.coverage')}
 					value={m.coverage==null||m.coverage===-1?t('report:labelEffect.unknown'):m.coverage+'%'}
-					suffix={m.totalDecisions!=null?<span style={{fontSize:12,color:'#999'}}>/ {m.totalDecisions}</span>:null}/></Card></Col>
-				<Col span={5}><Card size="small"><Statistic title={<span>{t('report:labelEffect.stat.precision')}<Tooltip title={t('report:labelEffect.tip.precision')}><QuestionCircleOutlined style={{fontSize:12,color:'#999',marginLeft:4}}/></Tooltip></span>}
+					suffix={m.totalDecisions!=null?<span style={{fontSize:12,color:'var(--muted)'}}>/ {m.totalDecisions}</span>:null}/></Card></Col>
+				<Col xs={24} sm={12} lg={5}><Card size="small"><Statistic title={<span>{t('report:labelEffect.stat.precision')}<Tooltip title={t('report:labelEffect.tip.precision')}><QuestionCircleOutlined style={{fontSize:12,color:'var(--muted)',marginLeft:4}}/></Tooltip></span>}
 					valueRender={(v)=>ratioRender(v)} value={m.precision==null?null:m.precision}/></Card></Col>
-				<Col span={5}><Card size="small"><Statistic title={<span>{t('report:labelEffect.stat.fpRate')}<Tooltip title={t('report:labelEffect.tip.fpRate')}><QuestionCircleOutlined style={{fontSize:12,color:'#999',marginLeft:4}}/></Tooltip></span>}
+				<Col xs={24} sm={12} lg={5}><Card size="small"><Statistic title={<span>{t('report:labelEffect.stat.fpRate')}<Tooltip title={t('report:labelEffect.tip.fpRate')}><QuestionCircleOutlined style={{fontSize:12,color:'var(--muted)',marginLeft:4}}/></Tooltip></span>}
 					valueRender={(v)=>ratioRender(v)} value={m.falsePositiveRate==null?null:m.falsePositiveRate}/></Card></Col>
-				<Col span={4}><Card size="small"><Statistic title={t('report:labelEffect.stat.decisionSplit')}
+				<Col xs={24} sm={12} lg={4}><Card size="small"><Statistic title={t('report:labelEffect.stat.decisionSplit')}
 					value={m.rejected==null?'-':`${m.rejected}/${m.reviewed}/${m.passed}`}
-					suffix={<span style={{fontSize:12,color:'#999'}}>{m.primaryStrategy||''}</span>}/></Card></Col>
+					suffix={<span style={{fontSize:12,color:'var(--muted)'}}>{m.primaryStrategy||''}</span>}/></Card></Col>
 			</Row>
 		);
 	}
@@ -101,14 +101,14 @@ class LabelEffect extends Component{
 			{title:t('report:labelEffect.col.fpRate'),dataIndex:'falsePositiveRate',width:110,render:ratioRender}
 		];
 		return (
-			<div style={{padding:'0 24px 24px'}}>
+			<div className="ant-layout-content">
 				<div style={{marginBottom:12}}>
 					<span>{t('report:labelEffect.window')}</span>
 					<InputNumber min={1} max={365} value={s.windowDays} style={{width:90,margin:'0 8px'}}
 						onChange={(v)=>this.handleState('windowDays',v)}/>
-					<span style={{color:'#999',marginRight:8}}>{t('report:labelEffect.days')}</span>
+					<span style={{color:'var(--muted)',marginRight:8}}>{t('report:labelEffect.days')}</span>
 					<Button type="primary" loading={s.loading} onClick={this.fetchEffect}>{t('report:labelEffect.query')}</Button>
-					<Tooltip title={t('report:labelEffect.tip.source')}><QuestionCircleOutlined style={{color:'#999',marginLeft:8}}/></Tooltip>
+					<Tooltip title={t('report:labelEffect.tip.source')}><QuestionCircleOutlined style={{color:'var(--muted)',marginLeft:8}}/></Tooltip>
 				</div>
 				{s.loadError&&!eff?<Alert type="warning" showIcon style={{marginBottom:12}} message={s.loadError}/>:null}
 				{eff?(

@@ -1,14 +1,61 @@
-body{
-    margin:0;
-    padding:0;
-    
+:root {
+  --danger: #cc384d;
+  --success: #088568;
+  --warning: #ad5e0c;
+  --shadow: 0 4px 18px rgba(29, 47, 91, .04);
 }
-
-html,body{
-    height:100%;
-    background: #ececec;
+:root[data-theme='night'] {
+  --danger: #ff8794;
+  --success: #5ddaba;
+  --warning: #ffbb65;
+  --shadow: 0 4px 16px rgba(0, 0, 0, .12);
 }
-
-#react-content{
-    height:100%;  
+html, body, #react-content { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; cursor: pointer; }
+button { color: inherit; font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font: 700 26px/1.2 'Segoe UI', sans-serif;
+  letter-spacing: -.9px;
+  svg { width: 34px; color: var(--accent); }
+}
+.tool-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 11px;
+  height: 36px;
+  border-radius: 9px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 14px;
+  white-space: nowrap;
+  &:hover, &.ant-dropdown-open { background: var(--tint); color: var(--accent); }
+  .anticon { font-size: 17px; }
+  .tool-arrow { font-size: 10px; }
+}
+.theme-option {
+  min-width: 150px;
+  display: grid;
+  grid-template-columns: 30px 1fr 16px;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 2px;
+  .theme-sample { height: 19px; border-radius: 5px; }
+  .anticon-desktop { font-size: 17px; justify-self: center; }
+  .theme-check { color: var(--accent); }
 }

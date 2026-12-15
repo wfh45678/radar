@@ -163,7 +163,7 @@ class Strategy extends React.Component{
                         </Tooltip>
                         <span className="ant-divider"></span>
                         <Popconfirm placement="bottomRight" title={t('strategy:strategyList.action.deleteConfirm')} onConfirm={this.deleteStrategy.bind(this,r.id)}>
-                            <Tooltip title={t('strategy:strategyList.action.delete')}><a style={{color:'#FD5B5B'}}>{t('strategy:strategyList.action.delete')}</a></Tooltip>
+                            <Tooltip title={t('strategy:strategyList.action.delete')}><a style={{color:'var(--danger)'}}>{t('strategy:strategyList.action.delete')}</a></Tooltip>
                         </Popconfirm>
                         <span className="ant-divider"></span>
                         <Switch checkedChildren={t('strategy:strategyList.switch.on')} unCheckedChildren={t('strategy:strategyList.switch.off')}  checked={r.status > 0} onChange={this.changeStatus.bind(this, r.id)} />
