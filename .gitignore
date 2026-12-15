@@ -30,3 +30,6 @@ __pycache__/
 *.egg-info/
 radar-python-sdk/dist/
 radar-python-sdk/build/
+
+# Java/Maven 构建产物（radar-java-sdk，v7.4；主工程与各工程 target 由上方既有规则覆盖）
+radar-java-sdk/target/
