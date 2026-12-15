@@ -72,6 +72,12 @@ public class UserApiController {
     @org.springframework.beans.factory.annotation.Value("${sys.conf.captcha-enabled:true}")
     private boolean captchaEnabled;
 
+    @jakarta.annotation.PostConstruct
+    void logCaptchaSwitch() {
+        org.slf4j.LoggerFactory.getLogger(UserApiController.class)
+                .info("captcha switch resolved: sys.conf.captcha-enabled={}", captchaEnabled);
+    }
+
     @PostMapping("/user/login")
     public CommonResult login(String loginName, String passwd, String captcha) {
         CommonResult ret = new CommonResult();
