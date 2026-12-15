@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Radar 决策 SDK（Java，v7.4 方向四）：独立工程不入主 reactor（与 radar-plugin-api 同级）。
+         零第三方依赖：HTTP 走 java.net.http，JSON 用内置 MiniJson（有限子集解析器）。
+         只覆盖引擎调用侧（decide/getScore/syncStatus/syncLabel），不含管理端 API。 -->
+    <groupId>cn.riskengine</groupId>
+    <artifactId>radar-sdk-java</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>Radar SDK Java</name>
+    <description>
+        Radar 实时风控决策引擎官方 Java 客户端：单笔决策（含命中明细透出）/ 批量 / 回查 /
+        状态与标签回流，异常四分类（连接/鉴权/引擎/响应），连接失败安全重试（读超时不重试）。
+    </description>
+    <url>https://gitee.com/freshday/radar</url>
+
+    <licenses>
+        <license>
+            <name>Mulan Permissive Software License, Version 2 (PSL-2.0)</name>
+            <url>https://license.coscl.org.cn/MulanPSL2</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>wangfeihu</id>
+            <name>wangfeihu</name>
+        </developer>
+    </developers>
+
+    <scm>
+        <url>https://gitee.com/freshday/radar</url>
+    </scm>
+
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <junit.version>5.10.2</junit.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+            </plugin>
+            <!-- Central 发布四件套（同 radar-plugin-api）：sources + javadoc + GPG + Portal 上传，
+                 仅 deploy 阶段生效，日常 install/编译不受影响 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>3.3.1</version>
+                <executions>
+                    <execution>
+                        <id>attach-sources</id>
+                        <goals><goal>jar-no-fork</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.11.2</version>
+                <configuration>
+                    <charset>UTF-8</charset><encoding>UTF-8</encoding><docencoding>UTF-8</docencoding>
+                    <doclint>none</doclint><failOnError>false</failOnError>
+                </configuration>
+                <executions>
+                    <execution><id>attach-javadocs</id><goals><goal>jar</goal></goals></execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-gpg-plugin</artifactId>
+                <version>3.2.6</version>
+                <executions>
+                    <execution>
+                        <id>sign-artifacts</id><phase>verify</phase><goals><goal>sign</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.sonatype.central</groupId>
+                <artifactId>central-publishing-maven-plugin</artifactId>
+                <version>0.6.0</version>
+                <extensions>true</extensions>
+                <configuration>
+                    <publishingServerId>central-portal</publishingServerId>
+                    <autoPublish>true</autoPublish>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

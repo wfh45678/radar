@@ -1,0 +1,5 @@
+# Created at 2026-12-15T09:41:42.513
+Boot Manifest-JAR contains absolute paths in classpath 'D:\git\radar-opensource\radar\radar-java-sdk\target\test-classes'
+Hint: <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
+'other' has different root
+

@@ -84,6 +84,14 @@ jobs:
           echo "$GPG_PRIVATE_KEY" | gpg --batch --import
           mvn -B -f radar-plugin-api/pom.xml deploy -s /tmp/ci/settings.xml -gs /tmp/ci/settings.xml
 
+          # radar-sdk-java（v7.4 决策 Java SDK，复用同一 Central 账号与 GPG）
+          SDK_VERSION=$(grep -oPm1 '(?<=<version>)[^<]+' radar-java-sdk/pom.xml)
+          if curl -fsSL "https://repo1.maven.org/maven2/cn/riskengine/radar-sdk-java/maven-metadata.xml" | grep -q "<version>$SDK_VERSION</version>"; then
+            echo "radar-sdk-java $SDK_VERSION 已存在于 Central，跳过发布"
+          else
+            mvn -B -f radar-java-sdk/pom.xml deploy -s /tmp/ci/settings.xml -gs /tmp/ci/settings.xml
+          fi
+
       # 同 ci.yml：Maven Central 偶发边缘假 404 防御——预取 + 三连退避重试（发布件构建撞 CDN 抖动同样致命）
       - name: Warm Maven repository (retry transient Central 404)
         run: |
