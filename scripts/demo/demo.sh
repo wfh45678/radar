@@ -60,6 +60,8 @@ for i in 1 2 3 4 5; do
   echo "  sent $REQ_ID: ${RISK:-}"
 done
 
+echo "  waiting 6s for ES async refresh..."
+sleep 6
 echo "==> [5/6] Push one label (FRAUD_CONFIRMED on the high-amount event)"
 curl -sf -X POST "$BASE_URL/services/v1/syncLabel" -H "Content-Type: application/json" -d "{
   \"guid\": \"$SCENARIO_GUID\",
