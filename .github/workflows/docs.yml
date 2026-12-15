@@ -41,7 +41,7 @@ jobs:
           npm run build
 
       - name: Upload pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           # vitepress 工程根即 docs/（见 docs/config.mts 头注），产物在 docs/.vitepress/dist
           # ——原路径 docs-site/ 不存在，upload 恒 exit 2（此前一直被上游构建失败掩盖）
