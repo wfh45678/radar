@@ -2,7 +2,10 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
-## [Unreleased]
+## [8.0.1] - 2026-12-21
+
+> **防重放版**：三 SDK（Java/Go/Python）自动携带防重放头——服务端开启防重放开关后
+> SDK 调用方零改造可用。引擎服务端零改动，功能与 API 零变更。
 
 ### Added（功能）
 
