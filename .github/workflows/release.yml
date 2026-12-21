@@ -64,11 +64,6 @@ jobs:
             echo "未配置 CENTRAL_PORTAL_USERNAME secret，跳过 SDK Central 发布"
             exit 0
           fi
-          VERSION=$(grep -oPm1 '(?<=<version>)[^<]+' radar-plugin-api/pom.xml)
-          if curl -fsSL "https://repo1.maven.org/maven2/cn/riskengine/radar-plugin-api/maven-metadata.xml" | grep -q "<version>$VERSION</version>"; then
-            echo "radar-plugin-api $VERSION 已存在于 Central，跳过发布"
-            exit 0
-          fi
           mkdir -p /tmp/ci
           cat > /tmp/ci/settings.xml <<EOF
           <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
@@ -82,9 +77,18 @@ jobs:
           </settings>
           EOF
           echo "$GPG_PRIVATE_KEY" | gpg --batch --import
-          mvn -B -f radar-plugin-api/pom.xml deploy -s /tmp/ci/settings.xml -gs /tmp/ci/settings.xml
+
+          VERSION=$(grep -oPm1 '(?<=<version>)[^<]+' radar-plugin-api/pom.xml)
+          if curl -fsSL "https://repo1.maven.org/maven2/cn/riskengine/radar-plugin-api/maven-metadata.xml" | grep -q "<version>$VERSION</version>"; then
+            echo "radar-plugin-api $VERSION 已存在于 Central，跳过发布"
+          else
+            mvn -B -f radar-plugin-api/pom.xml deploy -s /tmp/ci/settings.xml -gs /tmp/ci/settings.xml
+          fi
 
           # radar-sdk-java（v7.4 决策 Java SDK，复用同一 Central 账号与 GPG）
+          # 坑（2026-12-21）：plugin-api 守卫曾用 exit 0 退出整个 step，其后加入的
+          # radar-sdk-java 段成了死代码——v7.4.0~v8.0.1 的 SDK 均未实际上传（step 绿
+          # 为假阳性，Portal 无 deployment）。守卫必须 if/else 跳过自身，不得 exit。
           SDK_VERSION=$(grep -oPm1 '(?<=<version>)[^<]+' radar-java-sdk/pom.xml)
           if curl -fsSL "https://repo1.maven.org/maven2/cn/riskengine/radar-sdk-java/maven-metadata.xml" | grep -q "<version>$SDK_VERSION</version>"; then
             echo "radar-sdk-java $SDK_VERSION 已存在于 Central，跳过发布"
