@@ -1,8 +1,9 @@
-"""RadarClient 单测：决策调用 / 结果对象化 / 异常分类 / 重试语义。"""
+"""RadarClient 单测：决策调用 / 结果对象化 / 异常分类 / 重试语义 / 防重放头。"""
 
 from __future__ import annotations
 
 import json
+import time
 
 import pytest
 
@@ -98,6 +99,52 @@ class TestErrorClassification:
             with pytest.raises(RadarConnectionError, match="超时"):
                 radar_client.decide(guid="g", event={})
         assert len(stub_server.seen) == 1
+
+
+class TestAntiReplayHeaders:
+    """防重放头：自动携带 / nonce 每次不同 / 用户同名头优先 / 重试生成新 nonce。"""
+
+    def test_auto_attached_and_fresh_per_request(self, stub_server, client):
+        stub_server.routes = {("POST", "/services/v1/upload"): (200, GOOD_DECISION, 0)}
+        client.decide(guid="g-1", event={})
+        client.decide(guid="g-1", event={})
+
+        ts1, nonce1 = stub_server.seen[0][3]["X-Timestamp"], stub_server.seen[0][3]["X-Nonce"]
+        ts2, nonce2 = stub_server.seen[1][3]["X-Timestamp"], stub_server.seen[1][3]["X-Nonce"]
+        assert abs(int(ts1) - time.time()) < 5, f"X-Timestamp 应为当前 UTC epoch 秒: {ts1}"
+        assert abs(int(ts2) - time.time()) < 5, f"X-Timestamp 应为当前 UTC epoch 秒: {ts2}"
+        assert nonce1 and nonce2
+        assert nonce1 != nonce2, "每次请求 nonce 必须不同"
+
+    def test_user_same_name_headers_win(self, stub_server):
+        stub_server.routes = {("POST", "/services/v1/upload"): (200, GOOD_DECISION, 0)}
+        with RadarClient(
+            base_url=f"http://127.0.0.1:{stub_server.server_address[1]}",
+            timeout=5,
+            headers={"X-Timestamp": "1700000000", "X-Nonce": "user-nonce"},
+        ) as radar_client:
+            radar_client.decide(guid="g", event={})
+
+        assert stub_server.seen[0][3]["X-Timestamp"] == "1700000000"
+        assert stub_server.seen[0][3]["X-Nonce"] == "user-nonce"
+
+    def test_nonce_regenerated_on_retry_after_connection_drop(self, stub_server):
+        attempts = {"n": 0}
+
+        def route_status():
+            attempts["n"] += 1
+            return 0 if attempts["n"] == 1 else 200  # 首次断连 → 安全重试
+
+        stub_server.routes = {("POST", "/services/v1/upload"): (route_status, GOOD_DECISION, 0)}
+        with RadarClient(base_url=f"http://127.0.0.1:{stub_server.server_address[1]}",
+                         timeout=5, retries=2) as radar_client:
+            decision = radar_client.decide(guid="g", event={})
+        assert decision.success is True
+        assert len(stub_server.seen) == 2, "连接失败应重试一次"
+        nonce_first = stub_server.seen[0][3]["X-Nonce"]
+        nonce_second = stub_server.seen[1][3]["X-Nonce"]
+        assert nonce_first and nonce_second
+        assert nonce_first != nonce_second, "重试必须生成新 nonce"
 
 
 class TestGetScore:

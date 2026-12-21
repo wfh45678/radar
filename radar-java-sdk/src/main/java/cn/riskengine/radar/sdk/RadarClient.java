@@ -23,6 +23,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * <p>重试语义与官方 Python SDK 对齐：仅「连接建立失败」自动重试（未到达服务端，
  * 重试安全）；读超时不重试（事件可能已到达并落库，防重复事件）。</p>
  *
+ * <p>防重放头：每个请求自动携带 {@code X-Timestamp}（发送时刻 UTC epoch 秒）与
+ * {@code X-Nonce}（每次尝试新生成 UUID）——服务端开启防重放开关（企业版
+ * {@code radar.security.anti-replay.enabled}）时用于新鲜度与唯一性校验，未开启时
+ * 服务端原样忽略这两个头，附加无害。调用方传入同名头优先于自动值。</p>
+ *
  * <pre>{@code
  * try (RadarClient client = RadarClient.builder().baseUrl("http://radar-host:6580").build()) {
  *     DecisionResult decision = client.decide("<场景GUID>", "req-1",
@@ -84,7 +89,9 @@ public class RadarClient implements AutoCloseable {
             return this;
         }
 
-        /** 附加请求头（引擎默认无鉴权；网关/反代鉴权场景传如 {"X-API-KEY":"..."}）。 */
+        /** 附加请求头（引擎默认无鉴权；网关/反代鉴权场景传如 {"X-API-KEY":"..."}）。
+         *  SDK 每请求自动携带防重放头 X-Timestamp/X-Nonce（服务端未开启防重放时忽略），
+         *  传入同名头即覆盖自动值（高级用法：nonce 撞车会被服务端拒，风险自负）。 */
         public Builder headers(Map<String, String> headers) {
             this.headers.putAll(headers);
             return this;
@@ -192,15 +199,7 @@ public class RadarClient implements AutoCloseable {
     // ===== HTTP 与错误分类 =====
 
     private Map<String, Object> request(String method, String pathWithQuery, String jsonBody) {
-        HttpRequest.Builder request = HttpRequest.newBuilder()
-                .uri(URI.create(baseUrl + pathWithQuery))
-                .timeout(timeout);
-        headers.forEach(request::header);
-        request.method(method, jsonBody == null
-                ? HttpRequest.BodyPublishers.noBody()
-                : HttpRequest.BodyPublishers.ofString(jsonBody));
-
-        HttpResponse<String> response = sendWithRetry(request.build());
+        HttpResponse<String> response = sendWithRetry(method, pathWithQuery, jsonBody);
         int status = response.statusCode();
         if (status == 401 || status == 403) {
             throw new RadarAuthException("鉴权失败 (HTTP " + status + ")——检查网关/反代鉴权配置");
@@ -226,12 +225,21 @@ public class RadarClient implements AutoCloseable {
         }
     }
 
-    /** 连接建立失败可安全重试（服务端必然未收到请求）；读超时不重试（可能已落库，防重复事件）。 */
-    private HttpResponse<String> sendWithRetry(HttpRequest request) {
+    /** 连接建立失败可安全重试（服务端必然未收到请求）；读超时不重试（可能已落库，防重复事件）。
+     *  请求在每次尝试内构造：防重放头 X-Timestamp/X-Nonce 必须按尝试新生成（nonce 契约=每次请求唯一）。 */
+    private HttpResponse<String> sendWithRetry(String method, String pathWithQuery, String jsonBody) {
         int maxAttempts = retries + 1;
         for (int attempt = 0; attempt < maxAttempts; attempt++) {
+            HttpRequest.Builder request = HttpRequest.newBuilder()
+                    .uri(URI.create(baseUrl + pathWithQuery))
+                    .timeout(timeout);
+            headers.forEach(request::header);
+            applyAntiReplayHeaders(request);
+            request.method(method, jsonBody == null
+                    ? HttpRequest.BodyPublishers.noBody()
+                    : HttpRequest.BodyPublishers.ofString(jsonBody));
             try {
-                return http.send(request, HttpResponse.BodyHandlers.ofString());
+                return http.send(request.build(), HttpResponse.BodyHandlers.ofString());
             } catch (java.net.http.HttpTimeoutException e) {
                 throw new RadarConnectionException(
                         "请求超时（读超时不自动重试——事件可能已到达服务端，请用新 reqId 重试）: " + e.getMessage(), e);
@@ -246,6 +254,18 @@ public class RadarClient implements AutoCloseable {
             }
         }
         throw new RadarConnectionException("unreachable"); // 不可达
+    }
+
+    /** 防重放头按尝试新生成；用户 headers 中的同名键（任意大小写）优先于自动值。 */
+    private void applyAntiReplayHeaders(HttpRequest.Builder request) {
+        boolean userTimestamp = headers.keySet().stream().anyMatch(k -> k.equalsIgnoreCase("X-Timestamp"));
+        boolean userNonce = headers.keySet().stream().anyMatch(k -> k.equalsIgnoreCase("X-Nonce"));
+        if (!userTimestamp) {
+            request.setHeader("X-Timestamp", Long.toString(System.currentTimeMillis() / 1000L));
+        }
+        if (!userNonce) {
+            request.setHeader("X-Nonce", UUID.randomUUID().toString());
+        }
     }
 
     private static String snippet(String body) {

@@ -65,6 +65,22 @@ report = benchmark(client, guid="<场景GUID>", event=sample_event, total=200, m
 print(report.summary())   # total/ok/errors/qps/p50/p95/p99
 ```
 
+## 防重放头（X-Timestamp / X-Nonce）
+
+SDK 每个请求自动携带两个防重放头，无需任何配置：
+
+- `X-Timestamp`：发送时刻 UTC epoch 秒
+- `X-Nonce`：每次尝试新生成的 UUID hex（重试路径同样重新生成）
+
+服务端仅在开启防重放开关（企业版 `radar.security.anti-replay.enabled`，默认关）时校验
+这两个头（新鲜度 + 同窗口唯一性）；未开启时原样忽略，附加无害——开源引擎端点不受影响。
+
+注意事项：
+
+- 客户端时钟与服务器偏差需 ≤ 服务端窗口（`radar.security.anti-replay.window-seconds`，
+  默认 300s）——NTP 环境下无感知；
+- `headers` 中传入同名键会覆盖自动值（高级用法：nonce 撞车会被服务端拒，风险自负）。
+
 ## 异常处理
 
 按可处置性分四类，全部继承 `radar_sdk.RadarError`：
@@ -91,7 +107,7 @@ except RadarResponseError as e:
 | `base_url` | 必填 | 引擎地址，如 `http://radar-host:6580` |
 | `timeout` | 10.0 | 单请求超时（秒）；实时决策线上口径通常百毫秒级 |
 | `retries` | 1 | **连接阶段**失败重试次数（连接未建立=服务端必然未收到，重试安全）；**读超时不重试**（请求可能已到达并落库，防止重复事件） |
-| `headers` | None | 附加请求头。开源引擎端点默认无鉴权；引擎前置网关/反代鉴权时传 `{"X-API-KEY": "..."}` 即可 |
+| `headers` | None | 附加请求头。开源引擎端点默认无鉴权；引擎前置网关/反代鉴权时传 `{"X-API-KEY": "..."}` 即可。同名 `X-Timestamp`/`X-Nonce` 键覆盖自动防重放头（见上文） |
 
 ## 相关文档
 

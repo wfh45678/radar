@@ -48,7 +48,7 @@ class _StubHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         body = self.rfile.read(length) if length else b""
         with self.lock:
-            self.seen.append((method, self.path, body))
+            self.seen.append((method, self.path, body, dict(self.headers)))
         key = (method, self.path.split("?")[0])
         spec = self.routes.get(key)
         if spec is None:
@@ -58,6 +58,12 @@ class _StubHandler(BaseHTTPRequestHandler):
         status, payload, delay = spec
         if delay:
             threading.Event().wait(delay)
+        if callable(status):
+            status = status()
+        if status == 0:
+            # 约定：status=0 → 不发响应直接断连——模拟连接阶段失败（供重试语义测试用）
+            self.close_connection = True
+            return
         data = payload if isinstance(payload, bytes) else json.dumps(payload).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")

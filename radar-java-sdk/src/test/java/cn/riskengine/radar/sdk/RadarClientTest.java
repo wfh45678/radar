@@ -12,15 +12,17 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** RadarClient L1 单测（JDK HttpServer 手写桩，零外部服务）：决策/异常分类/重试语义/标签回流。 */
+/** RadarClient L1 单测（JDK HttpServer 手写桩，零外部服务）：决策/异常分类/重试语义/标签回流/防重放头。 */
 class RadarClientTest {
 
     private HttpServer server;
@@ -168,6 +170,82 @@ class RadarClientTest {
             assertEquals(1L, ((Number) data.get("id")).longValue());
             assertEquals(Boolean.FALSE, data.get("overwritten"));
         }
+    }
+
+    // ===== 防重放头（X-Timestamp / X-Nonce）=====
+
+    private void recordAntiReplayHeaders(HttpExchange exchange, List<String> timestamps,
+                                         List<String> nonces) throws IOException {
+        timestamps.add(exchange.getRequestHeaders().getFirst("X-Timestamp"));
+        nonces.add(exchange.getRequestHeaders().getFirst("X-Nonce"));
+        byte[] bytes = GOOD_DECISION.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", "application/json");
+        exchange.sendResponseHeaders(200, bytes.length);
+        try (OutputStream out = exchange.getResponseBody()) {
+            out.write(bytes);
+        }
+        exchange.close();
+    }
+
+    @Test
+    @DisplayName("防重放头：每请求自动携带 X-Timestamp（epoch 秒）与 X-Nonce，连续两次 nonce 不同")
+    void antiReplayHeadersAutoAttached() {
+        List<String> timestamps = new ArrayList<>();
+        List<String> nonces = new ArrayList<>();
+        server.createContext("/services/v1/upload", (HttpExchange exchange) ->
+                recordAntiReplayHeaders(exchange, timestamps, nonces));
+        try (RadarClient client = client()) {
+            client.decide("g", "r-1", "{}");
+            client.decide("g", "r-2", "{}");
+        }
+        assertEquals(2, timestamps.size());
+        long now = System.currentTimeMillis() / 1000L;
+        for (String ts : timestamps) {
+            assertTrue(ts != null && Math.abs(Long.parseLong(ts) - now) < 5,
+                    "X-Timestamp 应为当前 UTC epoch 秒: " + ts);
+        }
+        assertNotEquals(nonces.get(0), nonces.get(1), "每次请求 nonce 必须不同");
+    }
+
+    @Test
+    @DisplayName("防重放头：用户传入同名头优先，自动值不覆盖")
+    void antiReplayUserHeadersWin() {
+        List<String> timestamps = new ArrayList<>();
+        List<String> nonces = new ArrayList<>();
+        server.createContext("/services/v1/upload", (HttpExchange exchange) ->
+                recordAntiReplayHeaders(exchange, timestamps, nonces));
+        try (RadarClient client = RadarClient.builder().baseUrl(baseUrl())
+                .timeoutMs(2000).retries(0)
+                .headers(Map.of("X-Timestamp", "1700000000", "X-Nonce", "user-nonce")).build()) {
+            client.decide("g", "r", "{}");
+        }
+        assertEquals("1700000000", timestamps.get(0));
+        assertEquals("user-nonce", nonces.get(0));
+    }
+
+    @Test
+    @DisplayName("防重放头：连接失败重试后第二次尝试 nonce 不同于首次")
+    void antiReplayNonceRegeneratedOnRetry() {
+        List<String> timestamps = new ArrayList<>();
+        List<String> nonces = new ArrayList<>();
+        AtomicInteger handlerCalls = new AtomicInteger();
+        server.createContext("/services/v1/upload", (HttpExchange exchange) -> {
+            nonces.add(exchange.getRequestHeaders().getFirst("X-Nonce"));
+            if (handlerCalls.incrementAndGet() == 1) {
+                // 首次尝试：不发响应直接断连 → 客户端 IOException → 安全重试
+                exchange.close();
+                return;
+            }
+            recordAntiReplayHeaders(exchange, timestamps, nonces);
+        });
+        try (RadarClient client = RadarClient.builder().baseUrl(baseUrl())
+                .timeoutMs(2000).retries(1).build()) {
+            DecisionResult decision = client.decide("g", "r", "{}");
+            assertTrue(decision.isSuccess());
+        }
+        assertEquals(2, handlerCalls.get(), "连接失败应重试一次");
+        assertEquals(1, timestamps.size(), "第二次尝试才成功应答");
+        assertNotEquals(nonces.get(0), nonces.get(1), "重试必须生成新 nonce");
     }
 
     private String GUID() {

@@ -2,6 +2,18 @@
 
 本项目所有重要变更记录于此，格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [semver](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### Added（功能）
+
+- **三 SDK 防重放头自动携带（X-Timestamp / X-Nonce）**：radar-java-sdk 1.1.0 /
+  radar-python-sdk 0.2.0 / radar-go-sdk——每个请求自动携带防重放头 `X-Timestamp`
+  （发送时刻 UTC epoch 秒）与 `X-Nonce`（每次尝试新生成，重试路径同样重新生成）；
+  服务端仅在开启防重放开关（企业版 `radar.security.anti-replay.enabled`，默认关）时
+  校验，未开启时原样忽略附加无害——服务端开启开关后 SDK 调用方零改造可用；
+  用户 `headers`/`WithHeaders` 传入同名键覆盖自动值（高级用法，nonce 撞车会被服务端拒）；
+  三 SDK README 新增「防重放头」节；纯客户端改动，引擎服务端零改动。
+
 ## [8.0.0] - 2026-12-15
 
 > **视觉升级版**：管理端全面品牌视觉焕新——5 主题系统（跨标签同步/跟随系统明暗）、

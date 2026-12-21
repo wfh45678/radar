@@ -9,7 +9,7 @@
          只覆盖引擎调用侧（decide/getScore/syncStatus/syncLabel），不含管理端 API。 -->
     <groupId>cn.riskengine</groupId>
     <artifactId>radar-sdk-java</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <packaging>jar</packaging>
 
     <name>Radar SDK Java</name>

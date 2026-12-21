@@ -13,7 +13,7 @@ Radar 实时风控决策引擎官方 Java 客户端——**只覆盖决策调用
 <dependency>
   <groupId>cn.riskengine</groupId>
   <artifactId>radar-sdk-java</artifactId>
-  <version>1.0.0</version>
+  <version>1.1.0</version>
 </dependency>
 ```
 
@@ -49,6 +49,22 @@ List<Object> results = client.decideBatch(List.of(
         new RadarClient.DecisionRequest(guid, eventJson2)), 8);
 // 与输入顺序对齐；失败项为 RadarException
 ```
+
+## 防重放头（X-Timestamp / X-Nonce）
+
+SDK 每个请求自动携带两个防重放头，无需任何配置：
+
+- `X-Timestamp`：发送时刻 UTC epoch 秒
+- `X-Nonce`：每次尝试新生成的 UUID（重试路径同样重新生成）
+
+服务端仅在开启防重放开关（企业版 `radar.security.anti-replay.enabled`，默认关）时校验
+这两个头（新鲜度 + 同窗口唯一性）；未开启时原样忽略，附加无害——开源引擎端点不受影响。
+
+注意事项：
+
+- 客户端时钟与服务器偏差需 ≤ 服务端窗口（`radar.security.anti-replay.window-seconds`，
+  默认 300s）——NTP 环境下无感知；
+- `headers` 中传入同名头会覆盖自动值（高级用法：nonce 撞车会被服务端拒，风险自负）。
 
 ## 异常处理（四分类，均继承 RadarException）
 

@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import time
 import uuid
 from typing import Any
 
@@ -34,6 +35,9 @@ class RadarClient:
             不重试读超时——避免重复事件落库）。
         headers: 附加请求头。开源引擎端点默认无鉴权；若你的部署在引擎前置了
             网关/反代鉴权，在此传入如 ``{"X-API-KEY": "..."}`` 即可，SDK 不做协议假设。
+            SDK 每请求自动携带防重放头 ``X-Timestamp``（UTC epoch 秒）与 ``X-Nonce``
+            （每次尝试新生成；服务端未开启防重放时忽略），传入同名键即覆盖自动值
+            （高级用法：nonce 撞车会被服务端拒，风险自负）。
 
     Raises:
         ValueError: base_url 为空。
@@ -111,10 +115,17 @@ class RadarClient:
         url = self._base_url + path
         max_attempts = self._retries + 1
         for attempt in range(max_attempts):
+            # 防重放头每次尝试新生成（nonce 契约=每次请求唯一，含重试路径）；
+            # ``**self._headers`` 在后 → 用户 headers 里的同名键优先于自动值。
+            headers = {
+                "X-Timestamp": str(int(time.time())),
+                "X-Nonce": uuid.uuid4().hex,
+                **self._headers,
+            }
             try:
                 resp = self._session.request(
                     method, url, json=json_body, params=params,
-                    headers=self._headers, timeout=self._timeout,
+                    headers=headers, timeout=self._timeout,
                 )
                 return self._raise_for_status(resp)
             except requests.exceptions.ConnectionError as e:

@@ -20,7 +20,7 @@ class TestDecideBatch:
         assert all(not isinstance(r, RadarError) for r in batch.results)
         # 每笔自动生成的 req_id 唯一（从桩收到的请求体校验）
         import json as _json
-        req_ids = {_json.loads(body)["reqId"] for _, _, body in stub_server.seen}
+        req_ids = {_json.loads(body)["reqId"] for _, _, body, _ in stub_server.seen}
         assert len(req_ids) == 5
 
     def test_error_isolation_keeps_order(self, stub_server, client):

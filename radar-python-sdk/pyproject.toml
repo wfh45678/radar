@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "radar-sdk-py"
-version = "0.1.0"
+version = "0.2.0"
 description = "Official Python client for the Radar real-time risk decision engine"
 readme = "README.md"
 requires-python = ">=3.9"

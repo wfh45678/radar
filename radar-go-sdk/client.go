@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"time"
 )
 
@@ -17,6 +18,12 @@ import (
 // Retry semantics match the official Python SDK: only connection-setup
 // failures are retried (request never reached the server); read timeouts are
 // NOT retried (the event may have been persisted, avoiding duplicates).
+//
+// Every request automatically carries the anti-replay headers X-Timestamp
+// (UTC epoch seconds) and X-Nonce (fresh per attempt). The server validates
+// them only when radar.security.anti-replay.enabled is on; otherwise they are
+// ignored, so unconditional attachment is harmless. User-supplied same-name
+// headers take precedence.
 type Client struct {
 	baseURL string
 	timeout time.Duration
@@ -39,6 +46,9 @@ func WithRetries(n int) Option {
 }
 
 // WithHeaders adds extra request headers (e.g. gateway auth "X-API-KEY").
+// Same-name X-Timestamp/X-Nonce entries take precedence over the automatically
+// generated anti-replay headers (advanced usage: a colliding nonce gets
+// rejected by the server when anti-replay is on).
 func WithHeaders(h map[string]string) Option {
 	return func(c *Client) {
 		for k, v := range h {
@@ -89,6 +99,15 @@ func (c *Client) do(method, pathWithQuery string, jsonBody []byte) (map[string]a
 		}
 		for k, v := range c.headers {
 			req.Header.Set(k, v)
+		}
+		// Anti-replay headers are regenerated per attempt (nonce contract: unique
+		// per request, including retries). Header.Get canonicalizes the key, so
+		// user-supplied same-name headers in any casing are detected and win.
+		if req.Header.Get("X-Timestamp") == "" {
+			req.Header.Set("X-Timestamp", strconv.FormatInt(time.Now().Unix(), 10))
+		}
+		if req.Header.Get("X-Nonce") == "" {
+			req.Header.Set("X-Nonce", newNonce())
 		}
 		resp, doErr := c.http.Do(req)
 		if doErr != nil {
